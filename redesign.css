@@ -1,0 +1,39 @@
+/* AM Tracker — redesign layer. Loaded after design.css, before halloween.css (the seasonal skin still wins). */
+:root{--bg:#0e0c13;--card-bg:#1b1624;--card-border:#ffffff1f;--text-primary:#f1eaf8;--text-muted:#a59db3;--text-faint:#9b92aa;--pink:#dac4f0;--amber:#e3cfae;--cyan:#8ec5e6;--red:#f08fa0;--green:#8fd6ae;--input-bg:#120f19;--serif:"Source Serif 4",Georgia,serif;--glow:#b074ff}
+html,body{background:var(--bg)}
+body{background:radial-gradient(circle at 50% -8%,color-mix(in srgb,#7b5cff 30%,var(--bg)) 0,var(--bg) 56%) fixed var(--bg)}
+.mt-shell-detail{background:radial-gradient(circle at 50% -6%,color-mix(in srgb,var(--glow) 38%,transparent) 0,transparent 58%)}
+/* surfaces and buttons */
+.mt-paper{border-radius:28px;border:1px solid var(--card-border);background:linear-gradient(160deg,#33283f,#1b1624);box-shadow:0 20px 50px #6a4a9a26}
+.mt-primary-btn{min-height:48px;border-radius:26px;background:var(--pink);color:#1e1526;font-weight:700}
+.mt-ghost-btn{min-height:46px;border-radius:26px;border:1px solid #ffffff2e}
+.mt-icon-round,.mt-icon-btn{min-width:44px;min-height:44px;border-radius:22px}
+.mt-icon-round{background:#ffffff0a;border:1px solid #ffffff2e}
+.mt-brand-mark{border-radius:14px}
+.mt-filter-chip,.mt-sort-btn{min-height:40px;font-weight:700}
+.mt-filter-chip{padding:0 16px}
+/* serif headings */
+.mt-library-intro h1,.mt-empty-title,.mt-detail-title,.mt-editorial-score,.mt-comparison-score,.mt-hero-nick,.mt-cover-fallback,.mt-page-title,.mt-journey-heading h1,.mt-catalog-heading h1{font-family:var(--serif)}
+.mt-cover-title{font-family:var(--serif);font-size:14px;line-height:1.2}
+/* library: every cover glows in its own colour */
+.mt-grid-card .mt-cover{border:1px solid color-mix(in srgb,var(--g,#b074ff) 55%,transparent);box-shadow:inset 5px 0 0 #ffffff2e,0 12px 30px color-mix(in srgb,var(--g,#b074ff) 40%,transparent)}
+.mt-grid-card:hover .mt-cover{box-shadow:inset 5px 0 0 #ffffff2e,0 16px 38px color-mix(in srgb,var(--g,#b074ff) 55%,transparent)}
+/* title page: result first, big and warm */
+.mt-detail-body{display:flex;flex-direction:column}
+.mt-detail-body:has(.mt-view-actions) .mt-emotion-panel{order:40}
+.mt-status-badge{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;font-size:13px;font-weight:700}
+.mt-detail-overview{gap:18px;padding:20px;border-radius:32px;border:1px solid color-mix(in srgb,var(--glow) 50%,transparent);background:radial-gradient(circle at 18% 0,color-mix(in srgb,var(--glow) 38%,#241c2e),#1b1624 78%);box-shadow:0 24px 70px color-mix(in srgb,var(--glow) 30%,transparent)}
+.mt-detail-overview>:first-child{box-shadow:0 14px 34px color-mix(in srgb,var(--glow) 55%,transparent);transform:rotate(-3deg)}
+.mt-detail-overview strong{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;color:#e6d9f7}
+.mt-score-phrase{display:block;margin:4px 0 2px;font:italic 19px/1.2 var(--serif);color:var(--pink)}
+.mt-rating-summary-caption{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--pink)}
+.mt-radar-panel{border-color:color-mix(in srgb,var(--glow) 35%,var(--card-border))}
+/* navigation */
+.mt-tabbar-inner{border-radius:30px;border:1px solid #ffffff1f;background:#1b1624f2}
+.mt-tab-v2{border-radius:22px}
+.mt-tab-v2.active{background:#ffffff14;color:var(--pink)}
+.mt-journey-nav button,.mt-detail-nav button{min-height:46px;border-radius:22px}
+.mt-score-of{font:600 14px Manrope,sans-serif;color:var(--text-muted);letter-spacing:0}
+.mt-detail-overview>:first-child{flex:none;width:100px;height:146px;object-fit:cover}
+.mt-detail-body>.mt-ghost-btn:first-of-type{border-color:#e3cfae88;color:var(--amber)}
+.mt-score-picker-heading output{font-size:40px;line-height:1.1;text-align:center}

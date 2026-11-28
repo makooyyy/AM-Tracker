@@ -1029,7 +1029,7 @@
 
   var ANILIST_QUERY =
     "query ($search: String) { Page(page: 1, perPage: 8) { pageInfo { total } media(search: $search, type: MANGA, sort: SEARCH_MATCH) { " +
-    "id title { romaji english native } coverImage { large } genres countryOfOrigin format status } } }";
+    "id title { romaji english native } coverImage { large color } genres countryOfOrigin format status } } }";
 
   // Public AniList GraphQL endpoint — no API key needed, CORS-enabled for
   // browser use. Fetches a shortlist of matches so the user picks the right
@@ -1079,6 +1079,24 @@
       });
   }
 
+  // Glow colour of a title: the AniList average cover colour, lifted so dull averages still glow;
+  // without one, a stable colour derived from the title.
+  function glowColor(m) {
+    var hex = m && /^#[0-9a-f]{6}$/i.test(m.coverColor || "") ? m.coverColor : "";
+    if (!hex) {
+      var h = 0, str = String(m && m.title || "");
+      for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      return "hsl(" + (h % 360) + ",62%,64%)";
+    }
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hue = 0, sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (d) { hue = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = Math.round(hue * 60); if (hue < 0) hue += 360; }
+    return "hsl(" + hue + "," + Math.round(Math.max(0.55, Math.min(0.85, sat)) * 100) + "%," + Math.round(Math.max(0.58, Math.min(0.68, l + 0.12)) * 100) + "%)";
+  }
+  // The app's voice: one line for every result.
+  function scorePhrase(n) {
+    return n >= 95 ? "В самое сердце" : n >= 85 ? "Остаётся с тобой" : n >= 75 ? "Хорошо, и точка" : n >= 60 ? "Нормально, но без искры" : n >= 40 ? "Не то, что ждал" : "Мимо";
+  }
   function newManhwa(title, type, coverUrl) {
     return {
       id: uid(),
@@ -1093,6 +1111,7 @@
       emotionRatedAt: null,
       tags: [],
       coverUrl: coverUrl || "",
+      coverColor: "",
       genres: [],
       altTitles: { en: "", ja: "", ko: "", ru: "" },
       criteria: DEFAULT_CRITERIA.map(function (name) {
@@ -1394,6 +1413,7 @@
     m.tags = cleanStringList(m.tags);
     m.genres = cleanStringList(m.genres);
     m.coverUrl = typeof m.coverUrl === "string" ? m.coverUrl : "";
+    m.coverColor = /^#[0-9a-f]{6}$/i.test(m.coverColor || "") ? m.coverColor.toLowerCase() : "";
 
     var alt = isPlainObject(m.altTitles) ? m.altTitles : {};
     m.altTitles = {};
@@ -2595,7 +2615,7 @@
 
         var title = displayTitle(m);
         html +=
-          '<div class="mt-grid-card" style="animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
+          '<div class="mt-grid-card" style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
           (libraryUI.bulk?'<button class="mt-select-title" data-select-title="'+escapeHtml(m.id)+'" aria-pressed="'+libraryUI.selected.includes(m.id)+'">'+(libraryUI.selected.includes(m.id)?'✓ Выбрано':'Выбрать')+'</button>':'')+
           '<button class="mt-cover' + (m.coverUrl ? "" : " mt-cover-empty") + (isWinnerTitle ? " mt-cover-winner" : "") +
           '" style="' + coverStyle + '" data-open-id="' + m.id + '" aria-label="Открыть: ' + escapeHtml(title) + '">' +
@@ -2781,7 +2801,7 @@
       "Прочитал новые главы? «Оценить заново» сохранит старую оценку в историю и добавит новую в премию этого месяца</div>";
 
     var html = emotionPicker + ratingTabs + '<div class="mt-paper mt-radar-panel"><div class="mt-rating-summary"><span class="mt-section-eyebrow">ТВОЯ ОЦЕНКА</span><div class="mt-editorial-score" style="--score-color:' + scoreColor(shownAvg) + '">' +
-      (shownAvg === null ? '—' : Math.round(shownAvg)) + '<small>/ 100</small></div><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : 'Твой взгляд на эту историю') + '</span></div>' +
+      (shownAvg === null ? '—' : Math.round(shownAvg)) + '<small>/ 100</small></div><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : (shownAvg === null ? 'Твой взгляд на эту историю' : scorePhrase(Math.round(shownAvg)))) + '</span></div>' +
       (shownCriteria.length ? radarSvg(shownCriteria, { showValues: !editable }) : "") +
       emotionRecap + "</div>" + viewActions +
       (hideBars ? "" : '<div class="mt-paper mt-criteria-panel">');
@@ -3029,7 +3049,7 @@
       (state.statusPickerOpen ? renderStatusPicker(m) : "") +
       renderErrorBanner() +
       '<div class="mt-detail-body">' +
-      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'Без оценки':Math.round(ratedScore(m))+' / 100')+'</strong><small>'+escapeHtml(currentStatus.label)+'</small></div></div>'+
+      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'Без оценки':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div></div>'+
       '<nav class="mt-detail-nav" aria-label="Разделы тайтла">'+[['rating','Оценка'],['journal','Дневник']].map(function(x){return '<button data-detail-section="'+x[0]+'" aria-pressed="'+(usability.detailSection===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav><section data-detail-panel="rating">';
 
     var wins = awardsForManhwa(m);
@@ -3454,7 +3474,7 @@
   /* ---------- import of reading lists (AniList username / MAL XML) ---------- */
   var LIST_IMPORT_LIMIT = 1500;
   var listImport = { user: "", loading: false, error: "", source: "", fresh: [], known: 0, cut: false };
-  var LIST_IMPORT_QUERY = "query($u:String){MediaListCollection(userName:$u,type:MANGA){lists{entries{status progress score(format:POINT_10) media{id title{romaji english native} synonyms coverImage{large} genres countryOfOrigin}}}}}";
+  var LIST_IMPORT_QUERY = "query($u:String){MediaListCollection(userName:$u,type:MANGA){lists{entries{status progress score(format:POINT_10) media{id title{romaji english native} synonyms coverImage{large color} genres countryOfOrigin}}}}}";
 
   function renderListImport() {
     var li = listImport;
@@ -3518,7 +3538,7 @@
       '<div class="mt-list" style="padding-top:16px">' +
       renderShopEntry() +
       '<div class="mt-chip-row">' +
-      '<div class="mt-chip"><div class="mt-chip-value">' + state.manhwas.length + '</div><div class="mt-chip-label">манхв в списке</div></div>' +
+      '<div class="mt-chip"><div class="mt-chip-value">' + state.manhwas.length + '</div><div class="mt-chip-label">тайтлов в списке</div></div>' +
       '<div class="mt-chip"><div class="mt-chip-value" style="color:#C9BFA8">' +
       (overallAvg === null ? "—" : Math.round(overallAvg)) + '</div><div class="mt-chip-label">средняя оценка</div></div>' +
       "</div>";
@@ -4697,7 +4717,7 @@
   /* ---------- AniList catalog ---------- */
   var catalog = {search:'',country:'',genre:'',status:'',sort:'POPULARITY_DESC',items:[],page:0,more:false,started:false,loading:false,error:'',detail:null,addStatus:'plan',scroll:0,controller:null,observer:null,cooldown:0};
   var CATALOG_STATUSES=[['','Любой статус'],['RELEASING','Выходит'],['FINISHED','Завершён'],['NOT_YET_RELEASED','Анонсирован'],['HIATUS','На паузе'],['CANCELLED','Отменён']];
-  var CATALOG_QUERY='query Catalog($page:Int,$search:String,$country:CountryCode,$genre:String,$status:MediaStatus,$sort:[MediaSort]){Page(page:$page,perPage:24){pageInfo{hasNextPage} media(type:MANGA,format_in:[MANGA,ONE_SHOT],search:$search,countryOfOrigin:$country,genre:$genre,status:$status,sort:$sort){id title{english romaji native} synonyms coverImage{large} genres countryOfOrigin status averageScore chapters volumes description(asHtml:false) startDate{year}}}}';
+  var CATALOG_QUERY='query Catalog($page:Int,$search:String,$country:CountryCode,$genre:String,$status:MediaStatus,$sort:[MediaSort]){Page(page:$page,perPage:24){pageInfo{hasNextPage} media(type:MANGA,format_in:[MANGA,ONE_SHOT],search:$search,countryOfOrigin:$country,genre:$genre,status:$status,sort:$sort){id title{english romaji native} synonyms coverImage{large color} genres countryOfOrigin status averageScore chapters volumes description(asHtml:false) startDate{year}}}}';
   function catalogTitle(m){return m.title.english||m.title.romaji||m.title.native||'Без названия';}
   function catalogMatch(media){return state.manhwas.find(function(m){return !Features.unseenMedia([media],[m]).length;});}
   function catalogDescription(media){
@@ -4770,7 +4790,7 @@
     bind('catalog-add-status','change',function(e){catalog.addStatus=e.target.value;});
     bind('catalog-open-library','click',function(){var found=catalogMatch(catalog.detail);if(found)openTitle(found.id);});
     bind('catalog-add','click',function(){var media=catalog.detail;if(!media||catalogMatch(media))return;
-      var m=newManhwa(catalogTitle(media),typeFromCountryOfOrigin(media.countryOfOrigin),media.coverImage&&media.coverImage.large);
+      var m=newManhwa(catalogTitle(media),typeFromCountryOfOrigin(media.countryOfOrigin),media.coverImage&&media.coverImage.large);m.coverColor=/^#[0-9a-f]{6}$/i.test(media.coverImage&&media.coverImage.color||'')?media.coverImage.color.toLowerCase():'';
       m.status=STATUSES.some(function(s){return s.id===catalog.addStatus;})?catalog.addStatus:'plan';if(m.status==='done')m.completedAt=Date.now();
       m.anilistId=media.id;m.genres=(media.genres||[]).map(translateAniListGenre);m.altTitles={en:media.title.english||media.title.romaji||'',ja:media.countryOfOrigin==='JP'?media.title.native||'':'',ko:media.countryOfOrigin==='KR'?media.title.native||'':'',ru:''};
       m.collectionIds=catalog.addCollection?[catalog.addCollection]:[];
@@ -4890,7 +4910,7 @@
     var showTabs = !selected && !state.showChangelog;
     var revealManhwa = state.revealManhwaId ? findManhwa(state.revealManhwaId) : null;
     var seasonHeader=showTabs&&halloweenAppearance()?'<aside class="mt-season-header"><button id="season-event-open"><span aria-hidden="true">☾</span><span><small>AM TRACKER · ОСОБЫЙ ОБЛИК</small><strong>Ночь историй</strong></span></button><div class="mt-season-actions"><button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL + (bellHasBadge()?'<span class="mt-notify-dot"></span>':'') + '</button><button id="season-settings-open" aria-label="Настройки оформления" title="Изменить оформление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2-2 1.2-2-.6-2 3.4 1.5 1.4v3.2L2.5 15l2 3.4 2-.6 2 1.2.5 2h6l.5-2 2-1.2 2 .6 2-3.4-1.5-1.4v-3.2L21.5 9l-2-3.4-2 .6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></aside>':'';
-    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '"><div id="storage-notice"></div>' + seasonHeader + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
+    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + seasonHeader + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
       (selected?'<dialog id="chapter-quick-dialog" class="mt-chapter-sheet" aria-labelledby="chapter-sheet-title"><header><div><span class="mt-composer-eyebrow">МАЛЕНЬКАЯ ИСТОРИЯ · ТВОЯ ОЦЕНКА</span><h2 id="chapter-sheet-title">Оценить главу</h2></div><button class="mt-ghost-btn" id="chapter-sheet-close" aria-label="Закрыть">×</button></header><div id="chapter-sheet-body"></div></dialog>':'')+
       (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs();
     patchStorageNotice();
@@ -5209,7 +5229,7 @@
       var coverVal = coverInputEl ? coverInputEl.value.trim() : "";
       var m = newManhwa(val, state.pendingType, coverVal);
       var pickedMedia = state.aniListResults && state.aniListResults[state.aniListPickedIndex];
-      if (pickedMedia) m.anilistId = pickedMedia.id;
+      if (pickedMedia) { m.anilistId = pickedMedia.id; m.coverColor = /^#[0-9a-f]{6}$/i.test(pickedMedia.coverImage && pickedMedia.coverImage.color || "") ? pickedMedia.coverImage.color.toLowerCase() : ""; }
       if (state.pendingGenresDraft.length) m.genres = state.pendingGenresDraft.slice();
       if (state.pendingAltTitlesDraft) {
         m.altTitles.en = state.pendingAltTitlesDraft.en || "";
@@ -5801,6 +5821,7 @@
                 alt: { en: t.english || t.romaji || "", ja: media.countryOfOrigin === "JP" ? t.native || "" : "", ko: media.countryOfOrigin === "KR" ? t.native || "" : "", ru: "" },
                 type: typeFromCountryOfOrigin(media.countryOfOrigin) || "manga",
                 coverUrl: media.coverImage && media.coverImage.large || "",
+                coverColor: media.coverImage && media.coverImage.color || "",
                 genres: (media.genres || []).map(translateAniListGenre),
                 status: Features.listStatusToApp(en.status),
                 progress: Math.max(0, Math.floor(Number(en.progress) || 0)),
@@ -5842,6 +5863,7 @@
         m.createdAt = now - i;
         if (m.status === "done") m.completedAt = now;
         if (e.anilistId) m.anilistId = e.anilistId;
+        if (/^#[0-9a-f]{6}$/i.test(e.coverColor || "")) m.coverColor = e.coverColor.toLowerCase();
         if (e.genres && e.genres.length) m.genres = e.genres;
         if (e.alt) m.altTitles = e.alt;
         m.notes = Features.importNote(source, e);
