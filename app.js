@@ -1091,7 +1091,7 @@
     var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hue = 0, sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
     if (d) { hue = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hue = Math.round(hue * 60); if (hue < 0) hue += 360; }
-    return "hsl(" + hue + "," + Math.round(Math.max(0.55, Math.min(0.85, sat)) * 100) + "%," + Math.round(Math.max(0.58, Math.min(0.68, l + 0.12)) * 100) + "%)";
+    return "hsl(" + hue + "," + Math.round(Math.max(0.6, Math.min(0.85, sat + 0.1)) * 100) + "%," + Math.round(Math.max(0.52, Math.min(0.62, l + 0.08)) * 100) + "%)";
   }
   // The app's voice: one line for every result.
   function scorePhrase(n) {
@@ -2801,7 +2801,7 @@
       "Прочитал новые главы? «Оценить заново» сохранит старую оценку в историю и добавит новую в премию этого месяца</div>";
 
     var html = emotionPicker + ratingTabs + '<div class="mt-paper mt-radar-panel"><div class="mt-rating-summary"><span class="mt-section-eyebrow">ТВОЯ ОЦЕНКА</span><div class="mt-editorial-score" style="--score-color:' + scoreColor(shownAvg) + '">' +
-      (shownAvg === null ? '—' : Math.round(shownAvg)) + '<small>/ 100</small></div><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : (shownAvg === null ? 'Твой взгляд на эту историю' : scorePhrase(Math.round(shownAvg)))) + '</span></div>' +
+      (shownAvg === null ? '—' : Math.round(shownAvg)) + '<small>/ 100</small></div><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : 'Твой взгляд на эту историю') + '</span></div>' +
       (shownCriteria.length ? radarSvg(shownCriteria, { showValues: !editable }) : "") +
       emotionRecap + "</div>" + viewActions +
       (hideBars ? "" : '<div class="mt-paper mt-criteria-panel">');
@@ -3049,7 +3049,7 @@
       (state.statusPickerOpen ? renderStatusPicker(m) : "") +
       renderErrorBanner() +
       '<div class="mt-detail-body">' +
-      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'Без оценки':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div></div>'+
+      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'<span class="mt-score-none">Без оценки</span>':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div><h1 class="mt-hero-title" aria-hidden="true">'+escapeHtml(displayTitle(m))+'</h1></div>'+
       '<nav class="mt-detail-nav" aria-label="Разделы тайтла">'+[['rating','Оценка'],['journal','Дневник']].map(function(x){return '<button data-detail-section="'+x[0]+'" aria-pressed="'+(usability.detailSection===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav><section data-detail-panel="rating">';
 
     var wins = awardsForManhwa(m);

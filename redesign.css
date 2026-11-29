@@ -2,7 +2,7 @@
 :root.mt-skin-glow{--bg:#0e0c13;--card-bg:#1b1624;--card-border:#ffffff1f;--text-primary:#f1eaf8;--text-muted:#a59db3;--text-faint:#9b92aa;--pink:#dac4f0;--amber:#e3cfae;--cyan:#8ec5e6;--red:#f08fa0;--green:#8fd6ae;--input-bg:#120f19;--serif:"Source Serif 4",Georgia,serif;--glow:#b074ff}
 .mt-skin-glow,.mt-skin-glow body{background:var(--bg)}
 .mt-skin-glow body{background:radial-gradient(circle at 50% -8%,color-mix(in srgb,#7b5cff 30%,var(--bg)) 0,var(--bg) 56%) fixed var(--bg)}
-.mt-skin-glow .mt-shell-detail{background:radial-gradient(circle at 50% -6%,color-mix(in srgb,var(--glow) 38%,transparent) 0,transparent 58%)}
+.mt-skin-glow .mt-shell-detail{background:radial-gradient(ellipse 130% 44% at 50% 0,color-mix(in srgb,var(--glow) 24%,transparent),transparent)}
 /* surfaces and buttons */
 .mt-skin-glow .mt-paper{border-radius:28px;border:1px solid var(--card-border);background:linear-gradient(160deg,#33283f,#1b1624);box-shadow:0 20px 50px #6a4a9a26}
 .mt-skin-glow .mt-primary-btn{min-height:48px;border-radius:26px;background:var(--pink);color:#1e1526;font-weight:700}
@@ -22,7 +22,7 @@
 .mt-skin-glow .mt-detail-body{display:flex;flex-direction:column}
 .mt-skin-glow .mt-detail-body:has(.mt-view-actions) .mt-emotion-panel{order:40}
 .mt-skin-glow .mt-status-badge{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;font-size:13px;font-weight:700}
-.mt-skin-glow .mt-detail-overview{gap:18px;padding:20px;border-radius:32px;border:1px solid color-mix(in srgb,var(--glow) 50%,transparent);background:radial-gradient(circle at 18% 0,color-mix(in srgb,var(--glow) 38%,#241c2e),#1b1624 78%);box-shadow:0 24px 70px color-mix(in srgb,var(--glow) 30%,transparent)}
+.mt-skin-glow .mt-detail-overview{gap:18px;padding:20px;border-radius:32px;border:1px solid color-mix(in srgb,var(--glow) 38%,transparent);background:radial-gradient(circle at 18% 0,color-mix(in srgb,var(--glow) 28%,#241c2e),#1b1624 78%);box-shadow:0 24px 60px color-mix(in srgb,var(--glow) 20%,transparent)}
 .mt-skin-glow .mt-detail-overview>:first-child{box-shadow:0 14px 34px color-mix(in srgb,var(--glow) 55%,transparent);transform:rotate(-3deg)}
 .mt-skin-glow .mt-detail-overview strong{font-family:var(--serif);font-weight:400;font-size:52px;line-height:1.05;color:#e6d9f7}
 .mt-skin-glow .mt-score-phrase{display:block;margin:4px 0 2px;font:italic 19px/1.2 var(--serif);color:var(--pink)}
@@ -41,3 +41,33 @@
 .mt-score-phrase{display:none}
 .mt-skin-glow .mt-score-phrase{display:block}
 .mt-appearance-art.glow{background:radial-gradient(circle at 30% 20%,#dac4f0,#7b5cff 60%,#2b1b5e);color:#1e1526}
+
+/* ---- «Сияние»: details carried over from the approved mockup ---- */
+.mt-hero-title{display:none}
+.mt-skin-glow :is(h1,h2){font-family:var(--serif);font-weight:400;letter-spacing:0}
+.mt-skin-glow .mt-panel-title,.mt-skin-glow .mt-profile-page .mt-panel-title{font:400 22px/1.2 var(--serif);letter-spacing:0;text-transform:none}
+.mt-skin-glow .mt-collection-heading h2{font-size:32px;line-height:1.1}
+.mt-skin-glow .mt-library-stats strong{font:400 26px/1 var(--serif)}
+.mt-skin-glow .mt-journey-heading{overflow:visible}
+.mt-skin-glow .mt-journey-heading:before{display:none}
+.mt-skin-glow .mt-journey-panel p{font-size:14px;line-height:1.55}
+.mt-skin-glow .mt-hero-since,.mt-skin-glow .mt-hero-main small{text-shadow:0 1px 10px #000c,0 0 2px #0008}
+/* title page: round back button and status chips on one line, title inside the hero card */
+.mt-skin-glow .mt-detail-head{padding:20px 18px 0;height:64px}
+.mt-skin-glow .mt-detail-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mt-skin-glow #back-btn{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff2e;border-radius:22px;background:#ffffff0a}
+.mt-skin-glow .mt-detail-status{margin-top:-44px;padding:0 18px;justify-content:flex-end;position:relative;z-index:1}
+.mt-skin-glow .mt-detail-overview{flex-wrap:wrap}
+.mt-skin-glow .mt-hero-title{display:block;flex:1 0 100%;margin:6px 0 0;font:400 28px/1.15 var(--serif)}
+.mt-skin-glow #candidate-panel-toggle{border-color:#e3cfae88;color:var(--amber)}
+.mt-skin-glow .mt-detail-body{gap:14px}
+/* chapter sheet: the empty state must not shout */
+.mt-skin-glow .mt-chapter-sheet .mt-score-picker-heading output{font-family:var(--serif);font-weight:400;font-size:clamp(26px,8.5vw,38px);letter-spacing:0;white-space:nowrap}
+.mt-skin-glow .mt-detail-status{pointer-events:none}
+.mt-skin-glow .mt-detail-status>*{pointer-events:auto}
+.mt-skin-glow .mt-detail-overview>div:not(.mt-hero-title){flex:1 1 0;min-width:0}
+.mt-skin-glow .mt-detail-overview .mt-section-eyebrow{display:block;margin-bottom:4px}
+.mt-skin-glow .mt-collection-heading h2{font-size:28px;white-space:nowrap}
+.mt-skin-glow .mt-collection-heading h2 span{display:inline-block;margin-left:8px}
+.mt-skin-glow .mt-score-none{display:block;font:400 26px/1.2 var(--serif);color:var(--text-muted)}
+.mt-skin-glow .mt-detail-overview strong{overflow-wrap:anywhere}
