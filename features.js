@@ -58,16 +58,60 @@
       notes: m.notes || "", lastRatedAt: m.lastRatedAt || m.createdAt || null,
       month: key, category: category, legacy: !!legacy, awardedAt: legacy ? null : Date.now() };
   }
-  function coverImage(url) {
-    if (!url || !/^(https?:|data:image\/(png|jpeg|webp);)/i.test(url)) return Promise.resolve(null);
+  // Why the last cover could not be drawn: '', 'offline', 'timeout' or 'blocked'
+  // (the image host did not allow its use in a picture).
+  var coverFailure = '';
+  function coverFailureText() {
+    return ({
+      offline: 'Нет интернета: картинка сохранена без обложки.',
+      timeout: 'Обложка не успела загрузиться, поэтому картинка сохранена без неё. Попробуй ещё раз при более быстром соединении.',
+      blocked: 'Сервер обложки не разрешил использовать её в картинке, поэтому она сохранена без обложки.'
+    })[coverFailure] || '';
+  }
+  function blobToImage(blob) {
+    return new Promise(function (resolve, reject) {
+      if (!blob || !/^image\//i.test(blob.type || '')) { reject(new Error('not an image')); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('read')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { reject(new Error('decode')); };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(blob);
+    });
+  }
+  // The old way: a plain <img crossorigin>. Only used when fetch() is missing.
+  function coverImageByTag(url, limit) {
     return new Promise(function (resolve) {
       var img = new Image(), finished = false;
-      var timer = setTimeout(function () { done(null); }, 6000);
-      function done(result) { if (finished) return; finished = true; clearTimeout(timer); resolve(result); }
+      var timer = setTimeout(function () { done(null, 'timeout'); }, limit);
+      function done(result, why) { if (finished) return; finished = true; clearTimeout(timer); if (!result) coverFailure = why || 'blocked'; resolve(result); }
       img.crossOrigin = "anonymous";
       img.onload = function () { done(img); };
-      img.onerror = function () { done(null); };
+      img.onerror = function () { done(null, typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'blocked'); };
       img.src = url;
+    });
+  }
+  // Loads a cover so it can be drawn on a canvas without tainting it.
+  // fetch() in CORS mode with cache "reload" asks the image host again, so a copy
+  // that the browser cached earlier for a plain <img> (without CORS headers)
+  // cannot break the request; the slow mobile network gets 10 s instead of 2.5.
+  function coverImage(url, timeoutMs) {
+    coverFailure = '';
+    if (!url || !/^(https?:|data:image\/(png|jpeg|webp);)/i.test(url)) return Promise.resolve(null);
+    var limit = timeoutMs || 10000;
+    if (typeof fetch !== 'function') return coverImageByTag(url, limit);
+    return new Promise(function (resolve) {
+      var finished = false, controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (controller) controller.abort(); done(null, 'timeout'); }, limit);
+      function done(result, why) { if (finished) return; finished = true; clearTimeout(timer); if (!result) coverFailure = why || 'blocked'; resolve(result); }
+      fetch(url, { mode: 'cors', credentials: 'omit', cache: 'reload', signal: controller ? controller.signal : undefined })
+        .then(function (response) { if (!response.ok) throw new Error('status ' + response.status); return response.blob(); })
+        .then(blobToImage)
+        .then(function (img) { done(img); })
+        .catch(function () { done(null, typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'blocked'); });
     });
   }
   // Wrap by characters too: long unbroken titles must not escape the card.
@@ -194,14 +238,55 @@
     Object.keys(categories).forEach(function (c) { var rows = rank(categories[c]); categoryLeaders[c] = rows.filter(function (r) { return r.place === 1; }); });
     return {ranking:leaders, leaders:leaders.filter(function (r) { return r.place === 1; }), categories:categoryLeaders, months:months, awardCount:count};
   }
+  // Goals are grouped for the picker. Ids of the first five are historic and
+  // must never change: saved profiles and reward achievements refer to them.
+  var GOAL_LIMIT = 3;
+  var goalGroups = [{id:'read',name:'Чтение'},{id:'rate',name:'Оценки'},{id:'diary',name:'Дневник'},{id:'library',name:'Библиотека'},{id:'taste',name:'Вкус'}];
   var goalOptions = [
-    {id:'finish3',reward:150,name:'Три истории до финала',text:'Заверши 3 тайтла',metric:'done',target:3},
-    {id:'finish12',reward:600,name:'Большое путешествие',text:'Заверши 12 тайтлов',metric:'done',target:12},
-    {id:'notes10',reward:200,name:'Летописец',text:'Сделай 10 записей по главам',metric:'journal',target:10},
-    {id:'reviews5',reward:250,name:'Своё мнение',text:'Напиши рецензии к 5 тайтлам',metric:'reviews',target:5},
-    {id:'genres3',reward:150,name:'За пределами привычного',text:'Оцени тайтлы 3 новых для тебя жанров',metric:'genres',target:3}
+    {id:'finish1',group:'read',reward:60,name:'Первый финал',text:'Заверши 1 тайтл',metric:'done',target:1},
+    {id:'finish3',group:'read',reward:150,name:'Три истории до финала',text:'Заверши 3 тайтла',metric:'done',target:3},
+    {id:'finish5',group:'read',reward:250,name:'Пятёрка финалов',text:'Заверши 5 тайтлов',metric:'done',target:5},
+    {id:'finish12',group:'read',reward:600,name:'Большое путешествие',text:'Заверши 12 тайтлов',metric:'done',target:12},
+    {id:'finish20',group:'read',reward:1000,name:'Марафонец',text:'Заверши 20 тайтлов',metric:'done',target:20},
+    {id:'finish30',group:'read',reward:1500,name:'Легенда финалов',text:'Заверши 30 тайтлов',metric:'done',target:30},
+    {id:'days3',group:'read',reward:100,name:'Три вечера',text:'Отмечай главы в течение 3 разных дней',metric:'days',target:3},
+    {id:'days7',group:'read',reward:250,name:'Неделя историй',text:'Отмечай главы в течение 7 разных дней',metric:'days',target:7},
+    {id:'days14',group:'read',reward:550,name:'Две недели с книгой',text:'Отмечай главы в течение 14 разных дней',metric:'days',target:14},
+    {id:'days30',group:'read',reward:1200,name:'Месяц в историях',text:'Отмечай главы в течение 30 разных дней',metric:'days',target:30},
+    {id:'rate3',group:'rate',reward:120,name:'Первые оценки',text:'Оцени 3 тайтла',metric:'rated',target:3},
+    {id:'rate5',group:'rate',reward:200,name:'Пятёрка оценок',text:'Оцени 5 тайтлов',metric:'rated',target:5},
+    {id:'rate10',group:'rate',reward:450,name:'Десятка',text:'Оцени 10 тайтлов',metric:'rated',target:10},
+    {id:'rate25',group:'rate',reward:1100,name:'Дегустатор',text:'Оцени 25 тайтлов',metric:'rated',target:25},
+    {id:'reviews1',group:'rate',reward:60,name:'Первое слово',text:'Напиши рецензию к 1 тайтлу',metric:'reviews',target:1},
+    {id:'reviews5',group:'rate',reward:250,name:'Своё мнение',text:'Напиши рецензии к 5 тайтлам',metric:'reviews',target:5},
+    {id:'reviews10',group:'rate',reward:500,name:'Критик',text:'Напиши рецензии к 10 тайтлам',metric:'reviews',target:10},
+    {id:'high1',group:'rate',reward:100,name:'Шедевр',text:'Поставь тайтлу оценку от 90',metric:'high',target:1},
+    {id:'high5',group:'rate',reward:500,name:'Пятёрка шедевров',text:'Поставь 5 тайтлам оценку от 90',metric:'high',target:5},
+    {id:'emo5',group:'rate',reward:150,name:'Первые впечатления',text:'Выбери эмоцию-впечатление для 5 тайтлов',metric:'emotion',target:5},
+    {id:'emo15',group:'rate',reward:400,name:'Читатель-эмпат',text:'Выбери эмоцию-впечатление для 15 тайтлов',metric:'emotion',target:15},
+    {id:'journal5',group:'diary',reward:100,name:'Первые строки',text:'Сделай 5 записей по главам',metric:'journal',target:5},
+    {id:'notes10',group:'diary',reward:200,name:'Летописец',text:'Сделай 10 записей по главам',metric:'journal',target:10},
+    {id:'journal25',group:'diary',reward:400,name:'Хроникёр',text:'Сделай 25 записей по главам',metric:'journal',target:25},
+    {id:'journal50',group:'diary',reward:700,name:'Страж глав',text:'Сделай 50 записей по главам',metric:'journal',target:50},
+    {id:'journal100',group:'diary',reward:1200,name:'Архивариус',text:'Сделай 100 записей по главам',metric:'journal',target:100},
+    {id:'chrate10',group:'diary',reward:200,name:'Строгий критик',text:'Оцени 10 глав',metric:'chapterrated',target:10},
+    {id:'chrate30',group:'diary',reward:500,name:'Оценка каждой главы',text:'Оцени 30 глав',metric:'chapterrated',target:30},
+    {id:'chrate75',group:'diary',reward:1000,name:'Глаз-алмаз',text:'Оцени 75 глав',metric:'chapterrated',target:75},
+    {id:'chnote5',group:'diary',reward:150,name:'Слово о главе',text:'Напиши текстовые заметки к 5 главам',metric:'chapternotes',target:5},
+    {id:'chnote20',group:'diary',reward:450,name:'Автор заметок',text:'Напиши текстовые заметки к 20 главам',metric:'chapternotes',target:20},
+    {id:'chnote50',group:'diary',reward:900,name:'Редактор',text:'Напиши текстовые заметки к 50 главам',metric:'chapternotes',target:50},
+    {id:'add3',group:'library',reward:100,name:'Новые страницы',text:'Добавь 3 тайтла в библиотеку',metric:'added',target:3},
+    {id:'add10',group:'library',reward:350,name:'Растущая полка',text:'Добавь 10 тайтлов в библиотеку',metric:'added',target:10},
+    {id:'add25',group:'library',reward:800,name:'Целая библиотека',text:'Добавь 25 тайтлов в библиотеку',metric:'added',target:25},
+    {id:'plan5',group:'library',reward:150,name:'Список желаний',text:'Добавь 5 тайтлов в «В планах»',metric:'plan',target:5},
+    {id:'plan15',group:'library',reward:400,name:'Читать — не перечитать',text:'Добавь 15 тайтлов в «В планах»',metric:'plan',target:15},
+    {id:'tag5',group:'library',reward:150,name:'Метки порядка',text:'Добавь теги к 5 тайтлам',metric:'tagged',target:5},
+    {id:'genres3',group:'taste',reward:150,name:'За пределами привычного',text:'Оцени тайтлы 3 новых для тебя жанров',metric:'genres',target:3},
+    {id:'genres5',group:'taste',reward:300,name:'Вкусовые горизонты',text:'Оцени тайтлы 5 новых для тебя жанров',metric:'genres',target:5},
+    {id:'genres8',group:'taste',reward:500,name:'Без границ',text:'Оцени тайтлы 8 новых для тебя жанров',metric:'genres',target:8},
+    {id:'types3',group:'taste',reward:250,name:'Три мира',text:'Оцени тайтлы всех трёх видов: манга, манхва и маньхуа',metric:'types',target:3}
   ];
-  function goalRewardXp(achievements){return goalOptions.reduce(function(sum,o){return sum+(achievements&&achievements['goal_reward_'+o.id]?o.reward:0);},0)+halloweenQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0)+winterQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0);}
+  function goalRewardXp(achievements){return goalOptions.reduce(function(sum,o){return sum+(achievements&&achievements['goal_reward_'+o.id]?o.reward:0);},0)+halloweenQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0);}
   var halloweenQuests=[
     {id:'h26_lantern',name:'Зажги первый фонарь',text:'Напиши текстовые заметки к 3 разным главам.',metric:'notes',target:3,xp:60,reward:'badge-h26-pumpkin',icon:'🎃'},
     {id:'h26_ink',name:'Чернила полуночи',text:'Оцени 5 разных глав.',metric:'ratings',target:5,xp:80,reward:'frame-h26-thorns',icon:'✒'},
@@ -210,62 +295,6 @@
     {id:'h26_visits',name:'Огонёк не гаснет',text:'Читай и отмечай впечатления в 3 разных дня. Дни не обязательно подряд.',metric:'days',target:3,xp:120,reward:'theme-h26-manor',icon:'🕯'},
     {id:'h26_final',name:'Последняя страница',text:'Заверши один тайтл во время события.',metric:'finished',target:1,xp:140,reward:'frame-h26-spectral',icon:'👻'},
     {id:'h26_crown',name:'Хранитель Ночи историй',text:'Выполни все 6 заданий события.',metric:'complete',target:6,xp:200,reward:'badge-h26-keeper',icon:'♛'}
-  ];
-  var winterQuests=[
-    {id:'w26_sparkle',name:'Зажги первую искру',text:'Напиши текстовые заметки к 3 разным главам.',metric:'notes',target:3,xp:120,reward:'badge-w26-snowflake',icon:'❄'},
-    {id:'w26_frost',name:'Чернила мороза',text:'Оцени 5 разных глав.',metric:'ratings',target:5,xp:160,reward:'frame-w26-frost',icon:'✒'},
-    {id:'w26_stories',name:'Две истории у ёлки',text:'Поставь оценку 2 разным тайтлам.',metric:'titles',target:2,xp:200,reward:'theme-w26-winter',icon:'📖'},
-    {id:'w26_magic',name:'Загляни в сказку',text:'Оцени тайтл с жанром «Фэнтези», «Сказка», «Приключения» или «Романтика».',metric:'magic',target:1,xp:200,reward:'badge-w26-star',icon:'⭐'},
-    {id:'w26_lights',name:'Огоньки не гаснут',text:'Читай и отмечай впечатления в 3 разных дня.',metric:'days',target:3,xp:240,reward:'theme-w26-newyear',icon:'🕯'},
-    {id:'w26_final',name:'Последняя страница года',text:'Заверши один тайтл во время события.',metric:'finished',target:1,xp:280,reward:'frame-w26-garland',icon:'🎄'},
-    {id:'w26_crown',name:'Хранитель Зимы',text:'Выполни все 6 заданий события.',metric:'complete',target:6,xp:400,reward:'badge-w26-keeper',icon:'♛'}
-  ];
-  function winterWindow(now){var start=new Date(2026,11,1).getTime(),end=new Date(2027,0,1).getTime();return {start:start,end:end,active:now>=start&&now<end,upcoming:now<start};}
-  function winterProgress(list,log,earned,now){
-    var w=winterWindow(now),notes=new Set(),ratingsSet=new Set(),titles=new Set(),magic=new Set(),days=new Set(),finished=new Set();
-    function inside(ts){return Number.isFinite(ts)&&ts>=w.start&&ts<w.end&&ts<=now;}
-    function day(ts){var d=new Date(ts);days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());}
-    list.forEach(function(m){
-      journal(m.journal).forEach(function(e){if(!inside(e.ts))return;var key=JSON.stringify([m.id,e.chapter]);if(e.text.trim())notes.add(key);if(e.rating)ratingsSet.add(key);day(e.ts);});
-      var dates=(m.ratingHistory||[]).map(function(r){return r.ts;}).concat(m.rated?[m.lastRatedAt]:[]).filter(inside);
-      if(dates.length){titles.add(m.id);dates.forEach(day);if((m.genres||[]).some(function(g){return ['Фэнтези','Сказка','Приключения','Романтика','Fantasy','Fairy Tale','Adventure','Romance'].includes(g);}))magic.add(m.id);}
-      if(inside(m.completedAt)){finished.add(m.id);day(m.completedAt);}
-    });
-    (log||[]).forEach(function(e){if(e.type==='status'&&e.extra&&e.extra.status==='done'&&e.manhwaId&&inside(e.ts)){finished.add(e.manhwaId);day(e.ts);}});
-    return {notes:notes.size,ratings:ratingsSet.size,titles:titles.size,magic:magic.size,days:days.size,finished:finished.size,complete:winterQuests.slice(0,6).filter(function(q){return !!earned[q.id];}).length};
-  }
-  var adventRewards=[
-    {day:1,type:'combo+snowflake',xp:20,coins:200,snowflakes:5},
-    {day:2,type:'xp',xp:30},
-    {day:3,type:'coins',coins:50},
-    {day:4,type:'snowflake',snowflakes:3},
-    {day:5,type:'item',xp:20,reward:'badge-w26-advent-snow'},
-    {day:6,type:'boost',boost:'xp+50%',duration:24},
-    {day:7,type:'xp',xp:30},
-    {day:8,type:'coins',coins:60},
-    {day:9,type:'surprise'},
-    {day:10,type:'item',xp:20,reward:'frame-w26-advent-frost'},
-    {day:11,type:'xp',xp:30},
-    {day:12,type:'item+combo',xp:40,coins:120,reward:'frame-w26-advent-candle'},
-    {day:13,type:'double'},
-    {day:14,type:'xp',xp:40},
-    {day:15,type:'item',xp:20,reward:'theme-w26-advent-garland'},
-    {day:16,type:'coins',coins:50},
-    {day:17,type:'xp',xp:40},
-    {day:18,type:'surprise'},
-    {day:19,type:'xp',xp:50},
-    {day:20,type:'item',xp:20,reward:'badge-w26-advent-star'},
-    {day:21,type:'boost',boost:'xp+50%',duration:24},
-    {day:22,type:'xp',xp:40},
-    {day:23,type:'coins',coins:60},
-    {day:24,type:'item+combo',xp:30,coins:100,reward:'badge-w26-advent-gift'},
-    {day:25,type:'item+combo',xp:40,coins:160,reward:'theme-w26-advent-night'},
-    {day:26,type:'xp',xp:40},
-    {day:27,type:'xp',xp:50},
-    {day:28,type:'coins',coins:60},
-    {day:29,type:'surprise'},
-    {day:30,type:'item+combo',xp:30,coins:120,reward:'theme-w26-advent-frost'},
-    {day:31,type:'finale',xp:100,coins:300,snowflakes:15,boost:'xp+100%',duration:24,reward:'badge-w26-advent-crown',extra:['theme-w26-midnight','frame-w26-fireworks']}
   ];
   function halloweenWindow(now){var start=new Date(2026,9,18).getTime(),end=new Date(2026,10,3).getTime();return {start:start,end:end,active:now>=start&&now<end,upcoming:now<start};}
   function halloweenProgress(list,log,earned,now){
@@ -281,23 +310,50 @@
     (log||[]).forEach(function(e){if(e.type==='status'&&e.extra&&e.extra.status==='done'&&e.manhwaId&&inside(e.ts)){finished.add(e.manhwaId);day(e.ts);}});
     return {notes:notes.size,ratings:ratingsSet.size,titles:titles.size,dark:dark.size,days:days.size,finished:finished.size,complete:halloweenQuests.slice(0,6).filter(function(q){return !!earned[q.id];}).length};
   }
+  // Chapter ratings are whole points or tenths (8, 8.7, 9.9) from 1 to 10.
+  function chapterRating(v) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 1 || v > 10) return null;
+    return Math.round(v * 10) / 10;
+  }
+  function formatChapterRating(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
   function journal(raw) {
     return (Array.isArray(raw) ? raw : []).filter(function(e) { return e && typeof e.id==='string' && Number.isFinite(e.ts) && Number.isFinite(e.chapter) && e.chapter>=0 && e.chapter<=1000000; }).map(function(e) {
-      var rating=Number.isInteger(e.rating)&&e.rating>=1&&e.rating<=10?e.rating:null;
+      var rating=chapterRating(e.rating);
       var entry={id:e.id,text:typeof e.text==='string'?e.text.slice(0,2000):'',chapter:e.chapter,ts:e.ts,spoiler:!!e.spoiler};
       if(rating!==null)entry.rating=rating;
       if(Number.isInteger(e.run)&&e.run>1&&e.run<=10000)entry.run=e.run;
       return entry;
     }).filter(function(e){return e.text.trim()||e.rating;}).slice(-1000);
   }
-  function goalKeys(list, metric) {
+  // Titles brought in by the list import are not «new additions» of the reader.
+  function isImportedTitle(m){return /^Перенесено из /.test(String(m&&m.notes||''));}
+  function goalKeys(list, metric, scoreOf) {
     if(metric==='journal') return list.flatMap(function(m){ return journal(m.journal).map(function(e){return m.id+':'+e.id;}); });
     if(metric==='genres') return Array.from(new Set(list.filter(function(m){return m.rated;}).flatMap(function(m){return m.genres||[];})));
+    if(metric==='chapterrated') return list.flatMap(function(m){ return journal(m.journal).filter(function(e){return e.rating>0;}).map(function(e){return m.id+':'+e.id;}); });
+    if(metric==='chapternotes') return list.flatMap(function(m){ return journal(m.journal).filter(function(e){return String(e.text||'').trim();}).map(function(e){return m.id+':'+e.id;}); });
+    if(metric==='days') return Array.from(new Set(list.flatMap(function(m){ return journal(m.journal).filter(function(e){return Number.isFinite(e.ts);}).map(function(e){var d=new Date(e.ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}); })));
+    if(metric==='rated') return list.filter(function(m){return m.rated;}).map(function(m){return m.id;});
+    if(metric==='added') return list.filter(function(m){return !isImportedTitle(m);}).map(function(m){return m.id;});
+    if(metric==='plan') return list.filter(function(m){return m.status==='plan'&&!isImportedTitle(m);}).map(function(m){return m.id;});
+    if(metric==='types') return Array.from(new Set(list.filter(function(m){return m.rated&&m.type;}).map(function(m){return m.type;})));
+    if(metric==='emotion') return list.filter(function(m){return Number(m.emotionRating)>0;}).map(function(m){return m.id;});
+    if(metric==='tagged') return list.filter(function(m){return Array.isArray(m.tags)&&m.tags.length;}).map(function(m){return m.id;});
+    if(metric==='high') return list.filter(function(m){return m.rated&&typeof scoreOf==='function'&&scoreOf(m)>=90;}).map(function(m){return m.id;});
     return list.filter(function(m){return metric==='done' ? m.status==='done' : m.rated && String(m.notes||'').trim();}).map(function(m){return m.id;});
+  }
+  // A goal is finished when enough new results were collected, or when its
+  // one-time reward was already granted (the record may have been removed).
+  function goalDone(goal, option, achievements){
+    return !!(achievements && achievements['goal_reward_'+option.id]) || (!!goal && new Set(goal.earned).size>=option.target);
   }
   function cleanJourney(raw) {
     raw = raw && typeof raw==='object' ? raw : {};
-    return {feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,5).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
+    return {feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,80).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
       duels:(Array.isArray(raw.duels)?raw.duels:[]).filter(function(d){return d && typeof d.a==='string' && typeof d.b==='string' && d.a!==d.b && (d.winner===d.a||d.winner===d.b);}).slice(-2000).map(function(d){return {a:d.a,b:d.b,winner:d.winner};})};
   }
   function duelPair(list, history, genre, previous, random) {
@@ -380,38 +436,8 @@
     {id:'frame-freefall',kind:'frame',name:'Облачный поток',price:0,rarity:'exclusive',exclusive:true,icon:'❧',image:'assets/shop/frame-freefall.webp',desc:'Серебряный ветер и крылья из облаков'},
     {id:'badge-owner',kind:'badge',name:'owner',price:0,rarity:'exclusive',exclusive:true,icon:'♛',desc:'Личный знак владельца AM Tracker'}
   );
-  var winterShopItems=[
-    {id:'winter_boost_xp50',kind:'boost',name:'Буст XP +50% на 24 ч',price:5,currency:'snowflake',icon:'⚡',desc:'Ускоряет прогресс квестов',consumable:true},
-    {id:'winter_boost_xp100',kind:'boost',name:'Буст XP +100% на 12 ч',price:8,currency:'snowflake',icon:'⚡',desc:'Двойной опыт на полдня',consumable:true},
-    {id:'winter_surprise',kind:'surprise',name:'Сюрприз-сундук',price:15,currency:'snowflake',icon:'🎁',desc:'Случайная награда: XP / монеты / предмет / снежинки',consumable:true},
-    {id:'winter_surprise_big',kind:'surprise',name:'Снежный сундук (большой)',price:30,currency:'snowflake',icon:'🎁',desc:'Гарантированно редкая награда',consumable:true},
-    {id:'winter_badge_flower',kind:'badge',name:'Ледяной цветок',price:20,currency:'snowflake',icon:'❄',desc:'Бейдж, только в магазине ивента',exclusive:true},
-    {id:'winter_frame_rose',kind:'frame',name:'Зимняя роза',price:35,currency:'snowflake',icon:'🌹',desc:'Рамка, только в магазине ивента',exclusive:true},
-    {id:'winter_theme_aurora',kind:'theme',name:'Северное сияние',price:50,currency:'snowflake',icon:'✨',desc:'Тема, только в магазине ивента',exclusive:true},
-    {id:'winter_badge_bars',kind:'badge',name:'Снежный барс',price:45,currency:'snowflake',icon:'Snowflake',desc:'Бейдж, только в магазине ивента',exclusive:true},
-    {id:'winter_frame_throne',kind:'frame',name:'Морозный трон',price:60,currency:'snowflake',icon:'👑',desc:'Рамка, только в магазине ивента',exclusive:true},
-    {id:'winter_convert_xp',kind:'convert',name:'Обмен: 50 ❄ → 200 XP',price:50,currency:'snowflake',icon:'🔄',desc:'Конвертация валюты в опыт',limit:3,period:'week'},
-    {id:'winter_convert_coins',kind:'convert',name:'Обмен: 50 ❄ → 200 монет',price:50,currency:'snowflake',icon:'🔄',desc:'Конвертация валюты в монеты',limit:3,period:'week'},
-    {id:'winter_bundle_queen',kind:'bundle',name:'Новогодний набор «Снежная королева»',price:100,currency:'snowflake',icon:'👑',desc:'Тема + рамка + бейдж (комплект)',exclusive:true},
-    {id:'winter_free_bag',kind:'snowflake',name:'+5 снежинок (мешочек)',price:0,currency:'snowflake',icon:'🎁',desc:'Бесплатно раз в 3 дня',free:true,cooldown:3}
-  ];
-  var winterFinalShopItems=[
-    {id:'final_theme_fireworks',kind:'theme',name:'Эксклюзив «Фейерверк»',price:80,currency:'snowflake',icon:'🎆',desc:'Тема с анимацией фейерверков',exclusive:true},
-    {id:'final_frame_sparkler',kind:'frame',name:'Эксклюзив «Бенгальский огонь»',price:60,currency:'snowflake',icon:'✨',desc:'Рамка с искрами',exclusive:true},
-    {id:'final_badge_ny',kind:'badge',name:'Эксклюзив «Новогодняя ночь»',price:40,currency:'snowflake',icon:'🎄',desc:'Бейдж с ёлкой и звездой',exclusive:true},
-    {id:'final_theme_queen',kind:'theme',name:'Эксклюзив «Снежная королева»',price:100,currency:'snowflake',icon:'👑',desc:'Премиум-тема с королевским дизайном',exclusive:true},
-    {id:'final_bundle_midnight',kind:'bundle',name:'Набор «Новогодняя полночь»',price:150,currency:'snowflake',icon:'🎆',desc:'Тема + рамка + бейдж (комплект)',exclusive:true},
-    {id:'final_boost_xp200',kind:'boost',name:'Буст XP +200% на 12 ч',price:20,currency:'snowflake',icon:'⚡',desc:'Тройной опыт на полдня',consumable:true},
-    {id:'final_surprise_mega',kind:'surprise',name:'Мега-сундук',price:60,currency:'snowflake',icon:'🎁',desc:'Гарантированно легендарная награда',consumable:true},
-    {id:'final_convert_xp',kind:'convert',name:'Обмен: 30 ❄ → 150 XP',price:30,currency:'snowflake',icon:'🔄',desc:'Конвертация (лимит 5 раз)',limit:5,period:'event'},
-    {id:'final_convert_coins',kind:'convert',name:'Обмен: 30 ❄ → 150 монет',price:30,currency:'snowflake',icon:'🔄',desc:'Конвертация (лимит 5 раз)',limit:5,period:'event'},
-    {id:'final_free_gift',kind:'snowflake',name:'+10 снежинок (новогодний подарок)',price:0,currency:'snowflake',icon:'🎁',desc:'Бесплатно, раз в 24 часа',free:true,cooldown:1}
-  ];
   var shopRarities={common:'Обычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',exclusive:'Эксклюзивная'};
   halloweenQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-h26-pumpkin':'Искра Хэллоуина','frame-h26-thorns':'Терновый фонарь','theme-h26-harvest':'Тыквенная долина','badge-h26-bat':'Друг теней','theme-h26-manor':'Особняк лунных историй','frame-h26-spectral':'Призрачный ореол','badge-h26-keeper':'Хранитель Ночи'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/halloween-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Ночь историй · 2026». Остаётся навсегда.'});});
-  winterQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-w26-snowflake':'Снежинка','frame-w26-frost':'Ледяной ореол','theme-w26-winter':'Зимний вечер','badge-w26-star':'Рождественская звезда','theme-w26-newyear':'Новогодняя ночь','frame-w26-garland':'Сияние ёлки','badge-w26-keeper':'Хранитель Зимы'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/winter-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Зимняя сказка · 2026». Остаётся навсегда.'});});
-  adventRewards.filter(function(r){return r.reward;}).forEach(function(r){var kind=r.reward.split('-')[0];shopItems.push({id:r.reward,kind:kind,name:r.reward,price:0,rarity:'exclusive',eventOnly:'advent_'+r.day,icon:'🎁',desc:'Награда адвент-календаря «Зимняя сказка · 2026». Остаётся навсегда.'});});
-  (adventRewards[30].extra||[]).forEach(function(id){shopItems.push({id:id,kind:id.split('-')[1]==='midnight'?'theme':id.split('-')[1]==='fireworks'?'frame':'badge',name:id,price:0,rarity:'exclusive',eventOnly:'advent_31',icon:'🎆',desc:'Награда финального дня адвента «Зимняя сказка · 2026». Остаётся навсегда.'});});
   function shopItem(id){return shopItems.find(function(i){return i.id===id;});}
   function cleanShop(raw,xp){
     raw=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
@@ -527,7 +553,7 @@
     return parts.join(' · ');
   }
 
-  var api = {listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
+  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
     awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;
