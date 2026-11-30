@@ -575,3 +575,26 @@ html.mt-winter-site.mt-skin-glow .mt-cta-btn{
   background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.75);
 }
+
+
+/* Small but frequently used actions and selection tiles. */
+html.mt-winter-site.mt-skin-glow :is(.mt-icon-round-sm,.mt-journal-add,.mt-google-btn,.mt-rating-tile){
+  border-color:rgba(151,205,235,.30);
+  color:#dceefa;
+  background:linear-gradient(145deg,rgba(130,190,220,.12),rgba(255,255,255,.035));
+  box-shadow:0 5px 18px rgba(5,18,31,.14),inset 0 1px rgba(240,249,255,.07);
+}
+html.mt-winter-site.mt-skin-glow .mt-journal-add,
+html.mt-winter-site.mt-skin-glow .mt-google-btn{
+  border-radius:22px;
+}
+html.mt-winter-site.mt-skin-glow .mt-rating-tile[aria-pressed=true],
+html.mt-winter-site.mt-skin-glow .mt-rating-tile.selected{
+  border-color:rgba(166,220,244,.68);
+  background:linear-gradient(135deg,rgba(115,190,229,.25),rgba(232,201,138,.12));
+  box-shadow:0 0 20px rgba(112,190,226,.15);
+}
+html.mt-winter-site.mt-skin-glow .mt-acct-link{color:#a9d8f0}
+html.mt-winter-site.mt-skin-glow .mt-hero-avatar-ring{
+  box-shadow:0 0 0 1px rgba(151,205,235,.38),0 0 24px rgba(105,190,228,.18);
+}
