@@ -296,7 +296,7 @@
     {id:'w26_final',name:'Последняя страница года',text:'Заверши один тайтл во время события.',metric:'finished',target:1,xp:280,reward:'frame-w26-garland',icon:'🎄'},
     {id:'w26_crown',name:'Хранитель Зимы',text:'Выполни все 6 заданий события.',metric:'complete',target:6,xp:400,reward:'badge-w26-keeper',icon:'♛'}
   ];
-  function winterWindow(now){var start=new Date(2026,11,1).getTime(),end=new Date(2027,0,1).getTime();return {start:start,end:end,active:now>=start&&now<end,upcoming:now<start};}
+  function winterWindow(now){var start=new Date(2026,11,1).getTime(),end=new Date(2027,0,1).getTime();return {start:start,end:end,active:now>=start&&now<end,upcoming:now<start,ended:now>=end};}
   function winterProgress(list,log,earned,now){
     var w=winterWindow(now),notes=new Set(),ratingsSet=new Set(),titles=new Set(),magic=new Set(),days=new Set(),finished=new Set();
     function inside(ts){return Number.isFinite(ts)&&ts>=w.start&&ts<w.end&&ts<=now;}
@@ -329,14 +329,14 @@
     {id:'boost50',name:'Буст XP +50% · 24 ч',type:'boost',price:5,desc:'Ускоряет получение опыта на сутки.'},
     {id:'boost100',name:'Буст XP +100% · 12 ч',type:'boost',price:8,desc:'Удваивает опыт на 12 часов.'},
     {id:'chest',name:'Сюрприз-сундук',type:'surprise',price:15,desc:'Случайная награда: XP, монеты или снежинки.'},
-    {id:'big_chest',name:'Снежный сундук',type:'surprise',price:30,desc:'Гарантированно редкая награда.'},
+    {id:'big_chest',name:'Снежный сундук',type:'surprise',price:30,big:true,desc:'Гарантированно редкая награда.'},
     {id:'winter-flower',name:'Ледяной цветок',type:'badge',price:20,item:'badge-winter-flower',desc:'Эксклюзивный бейдж.'},
     {id:'winter-rose',name:'Зимняя роза',type:'frame',price:35,item:'frame-winter-rose',desc:'Эксклюзивная рамка.'},
     {id:'winter-aurora',name:'Северное сияние',type:'theme',price:50,item:'theme-winter-aurora',desc:'Эксклюзивная тема.'},
     {id:'winter-bars',name:'Снежный барс',type:'badge',price:45,item:'badge-winter-bars',desc:'Эксклюзивный бейдж.'},
     {id:'winter-throne',name:'Морозный трон',type:'frame',price:60,item:'frame-winter-throne',desc:'Эксклюзивная рамка.'},
-    {id:'convert_xp',name:'50 ❄ → 200 XP',type:'convert',price:50,desc:'Обмен снежинок на опыт.'},
-    {id:'convert_coins',name:'50 ❄ → 200 монет',type:'convert',price:50,desc:'Обмен снежинок на монеты.'},
+    {id:'convert_xp',name:'50 ❄ → 200 XP',type:'convert',price:50,limit:3,period:'week',desc:'Обмен снежинок на опыт.'},
+    {id:'convert_coins',name:'50 ❄ → 200 монет',type:'convert',price:50,limit:3,period:'week',desc:'Обмен снежинок на монеты.'},
     {id:'winter-queen-set',name:'Набор «Снежная королева»',type:'bundle',price:100,desc:'Тема, рамка и бейдж.'},
     {id:'free_pouch',name:'Бесплатный мешочек · +5 ❄',type:'snowflake',price:0,desc:'Можно забрать раз в 3 дня.'}
   ];
@@ -347,9 +347,9 @@
     {id:'queen',name:'Снежная королева',type:'theme',price:100,item:'theme-winter-queen'},
     {id:'midnight_set',name:'Набор «Новогодняя полночь»',type:'bundle',price:150},
     {id:'boost200',name:'Буст XP +200% · 12 ч',type:'boost',price:20},
-    {id:'mega_chest',name:'Мега-сундук',type:'surprise',price:60},
-    {id:'final_xp',name:'30 ❄ → 150 XP',type:'convert',price:30},
-    {id:'final_coins',name:'30 ❄ → 150 монет',type:'convert',price:30},
+    {id:'mega_chest',name:'Мега-сундук',type:'surprise',price:60,big:true},
+    {id:'final_xp',name:'30 ❄ → 150 XP',type:'convert',price:30,limit:5,period:'event'},
+    {id:'final_coins',name:'30 ❄ → 150 монет',type:'convert',price:30,limit:5,period:'event'},
     {id:'final_gift',name:'Новогодний подарок · +10 ❄',type:'snowflake',price:0}
   ];
   var halloweenQuests=[
@@ -633,7 +633,7 @@
     return parts.join(' · ');
   }
 
-  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
+  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,streakBonus:function(d){return d>=30?20:d>=21?16:d>=14?12:d>=7?8:d>=3?4:2;},shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
     awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;
