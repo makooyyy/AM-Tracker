@@ -2579,9 +2579,17 @@
     if(collection)filters.push(['collection',collection.name]);
     return filters.length?'<div class="mt-active-filters" aria-label="Активные фильтры">'+filters.map(function(f){return '<button class="mt-ghost-btn" data-library-clear="'+f[0]+'" aria-label="Убрать фильтр: '+escapeHtml(f[1])+'">'+escapeHtml(f[1])+' ×</button>';}).join('')+'<button class="mt-ghost-btn" data-library-clear="all">Сбросить всё</button></div>':'';
   }
+
+  function renderWinterWidget(){
+    var now=Date.now(),w=Features.winterWindow(now);
+    if(!w.active&&!w.upcoming)return '';
+    var day=w.active?new Date(now).getDate():0,reward=Features.adventRewards.find(function(r){return r.day===day;});
+    var todayAvailable=!!(reward&&!state.winter.opened.includes(day)),days=w.active?Math.max(0,Math.ceil((w.end-now)/86400000)):Math.max(1,Math.ceil((w.start-now)/86400000));
+    return '<details class="mt-winter-widget"><summary><span>❄ Зимняя сказка · '+state.winter.flakes+' снежинок</span><span>🔥 '+(state.winter.streak||0)+' дн. · '+(w.active?'до конца '+days+' дн.':'старт через '+days+' дн.')+'</span></summary><div class="mt-winter-widget-body"><span>🧊 Заморозки: '+(state.winter.freezes||0)+'/3</span>'+(todayAvailable?'<button class="mt-ghost-btn" data-winter-open-today>🎁 Открыть ячейку '+day+'</button>':'<span>'+(w.active?'Сегодняшняя ячейка уже открыта':'Календарь откроется 1 декабря')+'</span>')+'<button class="mt-ghost-btn" data-winter-go>Открыть событие →</button></div></details>';
+  }
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
-    var html = renderHeader() + renderErrorBanner();
+    var html = renderHeader() + renderErrorBanner() + renderWinterWidget();
     var list = sortedManhwas();
     if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
 
@@ -5091,6 +5099,9 @@
   /* ---------- event handlers ---------- */
   function attachHandlers(selected) {
     var app = document.getElementById("app");
+    app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
+    app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();openWinterAdvent(day);checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();});});
+
     app.querySelectorAll('[data-achievement-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () { state.achievementFilter = btn.getAttribute('data-achievement-filter'); render(); });
     });
