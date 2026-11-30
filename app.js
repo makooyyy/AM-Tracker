@@ -3491,7 +3491,7 @@
   }
   var uiSettings={reduceMotion:false,largeText:false,eventEffects:true,appearance:'auto'};
   // Skins: «Сияние» (glow, the main design), classic (the previous design) and the seasonal Halloween one.
-  function glowAppearance(){return !halloweenAppearance()&&!winterAppearance()&&uiSettings.appearance!=='classic';}
+  function glowAppearance(){return !halloweenAppearance()&&uiSettings.appearance!=='classic';}
   function halloweenAppearance(){return uiSettings.appearance==='halloween'||(uiSettings.appearance==='auto'&&Features.halloweenWindow(Date.now()).active);}
   function winterAppearance(){return uiSettings.appearance==='winter'||(uiSettings.appearance==='auto'&&Features.winterWindow(Date.now()).active);}
   function applyUiSettings(){
