@@ -29,7 +29,7 @@ function harness(saved = new Map()) {
     console, URL, setTimeout() {}, clearTimeout() {}, navigator: {},
     document: {
       documentElement: { classList: { contains() { return false; }, toggle() {} }, style: { setProperty() {} } },
-      getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, activeElement: null,
+      getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, querySelector() { return null; }, querySelectorAll() { return []; }, activeElement: null,
       createElement() { return { textContent: '', get innerHTML() {
         return String(this.textContent).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
       } }; }
