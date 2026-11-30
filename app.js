@@ -4588,6 +4588,25 @@
     var st=state.winter.stats||{},vals=[[state.winter.opened.length+'/31','Ячеек адвента'],[state.winter.collected||0,'Собрано ❄'],[state.winter.spent||0,'Потрачено ❄'],[q.length+'/7','Квестов выполнено'],[ids.length+'/16','Эксклюзивов получено'],[state.winter.maxStreak||0,'Максимальный стрик'],[st.xp||0,'XP от события'],[st.coins||0,'Монет от события']];
     return '<section class="mt-winter-stats"><h3>Итоги «Зимней сказки»</h3><div class="mt-winter-stats-grid">'+vals.map(function(v){return '<div class="mt-winter-stat"><b>'+v[0]+'</b><span>'+v[1]+'</span></div>';}).join('')+'</div></section>';
   }
+  var winterEntryPromptShown=false;
+  function maybeShowWinterAdventPrompt(){
+    var w=Features.winterWindow(Date.now()),now=new Date(),day=now.getDate();
+    if(!w.active||day<1||day>31||winterEntryPromptShown||(state.winter.opened||[]).includes(day))return;
+    winterEntryPromptShown=true;
+    var existing=document.getElementById('winter-entry-advent');if(existing)existing.remove();
+    var dialog=document.createElement('dialog');dialog.id='winter-entry-advent';dialog.className='mt-winter-entry-dialog';
+    dialog.innerHTML='<div class="mt-winter-entry-art" aria-hidden="true">🎁</div><span class="mt-section-eyebrow">ЗИМНЯЯ СКАЗКА · АДВЕНТ</span><h2>Твой подарок<br><em>на сегодня</em></h2><p>Окошко №'+day+' уже ждёт. Внутри — маленький зимний сюрприз.</p><button type="button" class="mt-primary-btn" data-winter-entry-claim>Забрать награду</button><button type="button" class="mt-winter-entry-later" data-winter-entry-close>Позже</button>';
+    document.body.appendChild(dialog);
+    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+    var close=function(){if(dialog.open&&typeof dialog.close==='function')dialog.close();dialog.remove();};
+    dialog.querySelector('[data-winter-entry-close]').addEventListener('click',close);
+    dialog.querySelector('[data-winter-entry-claim]').addEventListener('click',function(){
+      if(!openWinterAdvent(day))return;
+      checkAchievements();close();render();showToast('Подарок за '+day+' декабря получен! Загляни в профиль и баланс.');
+    });
+    dialog.addEventListener('click',function(e){if(e.target===dialog)close();});
+  }
+
   function renderWinter(){
     var now=Date.now(),w=Features.winterWindow(now),day=w.active?new Date(now).getDate():0;
     if(w.active)updateWinterStreak();
@@ -4595,7 +4614,7 @@
     var p=Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,now),quests=Features.winterQuests;
     var got=quests.filter(function(q){return !!state.unlockedAchievements[q.id];}).length,opened=state.winter.opened||[];
     var preview=winterPreview==='valley'?{name:'Снежная долина',theme:'theme-w26-winter',frame:'frame-w26-frost',badge:'badge-w26-snowflake'}:{name:'Новогодняя ночь',theme:'theme-w26-newyear',frame:'frame-w26-garland',badge:'badge-w26-keeper'};
-    var advent=Features.adventRewards.map(function(r){var done=opened.includes(r.day),missed=r.day<day,available=w.active&&r.day<=day&&!done&&(!missed||(state.winter.freezes>0&&state.winter.flakes>=5));return '<button class="mt-winter-cell'+(done?' opened':'')+(available?' available':'')+'" data-advent-day="'+r.day+'" '+(!available?'disabled':'')+' aria-label="День '+r.day+'">'+(done?'✓':r.day)+'<small>'+(missed&&!done?'🧊':({xp:'XP',coins:'◈',item:'🎁','item+combo':'🎁',combo:'◈','combo+snowflake':'❄',snowflake:'❄',boost:'⚡',double:'×2',surprise:'🎁',finale:'✦'}[r.type]||'🎁'))+'</small></button>';}).join('');
+    var advent=Features.adventRewards.map(function(r){var done=opened.includes(r.day),missed=r.day<day,available=w.active&&r.day<=day&&!done&&(!missed||(state.winter.freezes>0&&state.winter.flakes>=5));return '<button class="mt-winter-cell'+(done?' opened':'')+(available?' available':'')+'" data-advent-day="'+r.day+'" '+(!available?'disabled':'')+' aria-label="День '+r.day+(done?' · открыто':' · закрытый подарок')+'">'+(done?'✓':r.day)+(done?'':'<small aria-hidden="true">🎁</small>')+'</button>';}).join('');
     var questHtml=quests.map(function(q,i){var earned=!!state.unlockedAchievements[q.id],n=earned?q.target:Math.min(p[q.metric]||0,q.target),it=Features.shopItem(q.reward);return '<article class="mt-winter-quest'+(earned?' earned':'')+(i===6?' finale':'')+'"><div class="mt-winter-quest-top"><span>'+q.icon+'</span><small>'+(i===6?'ФИНАЛЬНОЕ ЗАДАНИЕ':'ЗАДАНИЕ 0'+(i+1))+'</small><b>'+(earned?'✓ Получено':!w.active?'Закрыто':n+' / '+q.target)+'</b></div><h3>'+q.name+'</h3><p>'+q.text+'</p><progress max="'+q.target+'" value="'+n+'"></progress><div class="mt-winter-reward"><span>'+({theme:'Тема',frame:'Рамка',badge:'Значок'})[it.kind]+' · '+it.name+'</span><strong>+'+q.xp+' XP · '+q.xp+' ◈</strong></div></article>';}).join('');
     return '<section class="mt-winter'+(w.active&&day===31?' finale':'')+'"><header class="mt-winter-hero"><span class="mt-section-eyebrow">СЕЗОННОЕ СОБЫТИЕ · 2026</span><h2>Зимняя<br><em>сказка.</em></h2><p>Зажги огоньки своей библиотеки.<br>У каждой истории есть своё чудо.</p><span class="mt-winter-date">1 — 31 декабря · '+(w.active?'Событие идёт':w.upcoming?'Скоро открытие':'Событие завершено')+'</span></header>'+
       '<div class="mt-winter-progress"><div><strong>'+got+' / 7</strong><span>наград в твоей коллекции</span></div><progress max="7" value="'+got+'"></progress><p>До 1600 XP и 1600 монет · 7 эксклюзивных украшений</p></div>'+
@@ -5112,6 +5131,7 @@
     app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + seasonHeader + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
       (selected?'<dialog id="chapter-quick-dialog" class="mt-chapter-sheet" aria-labelledby="chapter-sheet-title"><header><div><span class="mt-composer-eyebrow">МАЛЕНЬКАЯ ИСТОРИЯ · ТВОЯ ОЦЕНКА</span><h2 id="chapter-sheet-title">Оценить главу</h2></div><button class="mt-ghost-btn" id="chapter-sheet-close" aria-label="Закрыть">×</button></header><div id="chapter-sheet-body"></div></dialog>':'')+
       (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs();
+    maybeShowWinterAdventPrompt();
     patchStorageNotice();
     patchUpdateNotice();
     attachHandlers(selected);
