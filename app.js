@@ -1515,7 +1515,7 @@
     return out;
   }
   function sanitizeImportedWinter(obj) {
-    var out={opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
+    var out={opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[],bank:0,convertedAmount:0,history:[]};
     if(!isPlainObject(obj))return out;
     out.opened=Array.from(new Set((Array.isArray(obj.opened)?obj.opened:[]).map(Number).filter(function(n){return Number.isInteger(n)&&n>=1&&n<=31;})));
     out.flakes=Math.max(0,Math.floor(Number(obj.flakes)||0));out.coins=Math.max(0,Math.floor(Number(obj.coins)||0));out.freezes=Math.max(0,Math.min(3,Math.floor(Number(obj.freezes)||0)));
@@ -1523,6 +1523,8 @@
     out.boosts=(Array.isArray(obj.boosts)?obj.boosts:[]).filter(function(b){return isPlainObject(b)&&[50,100,200].includes(Number(b.pct))&&Number.isFinite(Number(b.expires));}).map(function(b){return {pct:Number(b.pct),expires:Number(b.expires)};});
     if(isPlainObject(obj.purchases))Object.keys(obj.purchases).slice(0,100).forEach(function(k){out.purchases[k]=Math.max(0,Math.floor(Number(obj.purchases[k])||0));});
     ['streak','maxStreak','collected','spent'].forEach(function(k){out[k]=Math.max(0,Math.floor(Number(obj[k])||0));});
+    out.milestones=Array.from(new Set((Array.isArray(obj.milestones)?obj.milestones:[]).map(Number).filter(function(n){return [25,50,75,100].includes(n);}))).sort(function(a,b){return a-b;});
+    ['bank','convertedAmount'].forEach(function(k){out[k]=Math.max(0,Math.floor(Number(obj[k])||0));});
     var lastDayMatch=typeof obj.lastDay==='string'?/^2026-12-(0?[1-9]|[12][0-9]|3[01])$/.exec(obj.lastDay):null;
     out.lastDay=lastDayMatch?'2026-12-'+String(Number(lastDayMatch[1])).padStart(2,'0'):'';
     ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
