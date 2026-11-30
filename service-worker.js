@@ -1,4 +1,4 @@
-var CACHE_NAME = "manhwa-tracker-v166";
+var CACHE_NAME = "manhwa-tracker-v167";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -9,6 +9,7 @@ var FIREBASE_PREFIX = "https://www.gstatic.com/firebasejs/";
 // Without these the app can't start, so a failed download aborts the install
 // (the previous service worker and cache then keep running untouched).
 var CORE_ASSETS = [
+  "./cover-art.css",
   "./",
   "./index.html",
   "./styles.css",
