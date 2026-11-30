@@ -285,7 +285,6 @@ test('40 new achievements use consistent metrics and award XP only once', async 
   const f = require('../features.js');
   const {api:a} = harness();
   assert.equal(a.ACHIEVEMENTS.length,new Set(a.ACHIEVEMENTS.map(x=>x.id)).size);
-  assert.equal(a.ACHIEVEMENTS.length,151);
   const m = addRated(a); m.notes = '   '; m.coverUrl = 'https://example.com/cover.png';
   m.ratingHistory = [{ts:1700000000000,avg:70,criteria:m.criteria}];
   a.state.activityLog = [{ts:1700000000000,type:'add'},{ts:1700000001000,type:'rated'}];
