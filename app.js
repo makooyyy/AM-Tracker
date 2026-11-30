@@ -4607,17 +4607,55 @@
     dialog.addEventListener('click',function(e){if(e.target===dialog)close();});
   }
 
+  function winterEventProgressData(){
+    var opened=Array.from(new Set((state.winter.opened||[]).filter(function(day){return Number.isInteger(day)&&day>=1&&day<=31;})));
+    var coreQuests=Features.winterQuests.slice(0,6).filter(function(q){return !!state.unlockedAchievements[q.id];}).length;
+    var total=37,completed=Math.min(total,opened.length+coreQuests),percent=Math.floor(completed/total*100);
+    return {opened:opened.length,quests:coreQuests,total:total,completed:completed,percent:percent,
+      milestones:[{at:25,flakes:5,label:'Первая искра'},{at:50,flakes:8,label:'Половина пути'},{at:75,flakes:12,label:'Почти чудо'},{at:100,flakes:20,label:'Зимняя легенда'}]};
+  }
+  function updateWinterMilestones(progress){
+    if(!Features.winterWindow(Date.now()).active)return [];
+    state.winter.milestones=Array.isArray(state.winter.milestones)?state.winter.milestones:[];
+    var newly=[];
+    progress.milestones.forEach(function(m){
+      if(progress.percent>=m.at&&!state.winter.milestones.includes(m.at)){
+        state.winter.milestones.push(m.at);state.winter.flakes=(state.winter.flakes||0)+m.flakes;
+        state.winter.collected=(state.winter.collected||0)+m.flakes;newly.push(m);
+      }
+    });
+    if(newly.length){state.winter.milestones.sort(function(a,b){return a-b;});saveWinter();
+      showToast('Этап прогресса достигнут: '+newly.map(function(m){return m.label+' · +'+m.flakes+' ❄';}).join(' · '));
+    }
+    return newly;
+  }
+  function renderWinterOverallProgress(progress){
+    var claimed=Array.isArray(state.winter.milestones)?state.winter.milestones:[];
+    var stages=progress.milestones.map(function(m){var reached=progress.percent>=m.at,paid=claimed.includes(m.at);
+      return '<div class="mt-winter-milestone'+(reached?' reached':'')+(paid?' claimed':'')+'"><span>'+(paid?'✓':m.at+'%')+'</span><small>'+m.label+'</small><b>'+(paid?'Получено':'+'+m.flakes+' ❄')+'</b></div>';
+    }).join('');
+    return '<section class="mt-winter-overall" aria-label="Общий прогресс события"><div class="mt-winter-overall-head"><div><span class="mt-section-eyebrow">ТВОЙ ПУТЬ · 37 ЦЕЛЕЙ</span><h3>Путь зимней сказки</h3></div><strong>'+progress.percent+'%</strong></div><div class="mt-winter-overall-count"><b>'+progress.completed+' / '+progress.total+'</b><span>выполнено · '+progress.opened+'/31 подарков · '+progress.quests+'/6 заданий</span></div><div class="mt-winter-overall-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress.percent+'"><span style="width:'+progress.percent+'%"></span></div><div class="mt-winter-milestones">'+stages+'</div><p>Открывай подарки и выполняй 6 основных заданий. На этапах 25%, 50%, 75% и 100% ты получишь дополнительные снежинки. Финальное достижение «Хранитель Зимы» считается отдельно.</p></section>';
+  }
+  function renderWinterUpcoming(now,w){
+    var ms=Math.max(0,w.start-now),days=Math.floor(ms/86400000),hours=Math.floor(ms%86400000/3600000);
+    var preview=winterPreview==='valley'?{name:'Снежная долина',theme:'theme-w26-winter',frame:'frame-w26-frost',badge:'badge-w26-snowflake'}:{name:'Новогодняя ночь',theme:'theme-w26-newyear',frame:'frame-w26-garland',badge:'badge-w26-keeper'};
+    return '<section class="mt-winter mt-winter-upcoming"><header class="mt-winter-hero"><span class="mt-section-eyebrow">СЕЗОННОЕ СОБЫТИЕ · 2026</span><h2>Зимняя<br><em>сказка.</em></h2><p>Свет в снегу. Совсем скоро твоя библиотека станет частью зимней истории.</p><span class="mt-winter-date">1 — 31 декабря · скоро открытие</span></header><section class="mt-winter-countdown-card"><span class="mt-section-eyebrow">ДО НАЧАЛА СОБЫТИЯ</span><strong data-winter-countdown-mode="start" data-winter-countdown>--д 00:00:00</strong><p>Открытие 1 декабря в 00:00 по местному времени</p></section><section class="mt-winter-overall mt-winter-overall-preview"><div class="mt-winter-overall-head"><div><span class="mt-section-eyebrow">ОБЩИЙ ПРОГРЕСС</span><h3>Путь зимней сказки</h3></div><strong>0%</strong></div><div class="mt-winter-overall-count"><b>0 / 37</b><span>целей события пока закрыты</span></div><div class="mt-winter-overall-track"><span style="width:0%"></span></div><p>31 ежедневный подарок + 6 основных заданий. Четыре этапа прогресса принесут дополнительные снежинки.</p></section><div class="mt-winter-upcoming-grid"><article><span>🎁</span><b>31 подарок</b><small>Адвент-календарь с ежедневными сюрпризами</small></article><article><span>✦</span><b>6 заданий</b><small>Прогресс засчитывается автоматически по твоим действиям</small></article><article><span>❄</span><b>Зимние награды</b><small>Темы, рамки, значки, снежинки и магазин события</small></article></div><div class="mt-winter-intro"><h3>Загляни в зимнюю сказку</h3><p>Можно заранее посмотреть один из праздничных образов. Все задания, календарь и награды станут доступны с началом события.</p><div class="mt-winter-preview-tabs"><button class="mt-ghost-btn" data-winter-preview="valley" aria-pressed="'+(winterPreview==='valley')+'">Снежная долина</button><button class="mt-ghost-btn" data-winter-preview="night" aria-pressed="'+(winterPreview==='night')+'">Новогодняя ночь</button></div><div class="mt-winter-preview"><strong>'+preview.name+'</strong><span>Тема · '+Features.shopItem(preview.theme).name+' / '+Features.shopItem(preview.frame).name+' / '+Features.shopItem(preview.badge).name+'</span></div></div><p class="mt-winter-upcoming-note">Событие начнётся автоматически. Твои обычные данные библиотеки останутся на месте.</p></section>';
+  }
+
   function renderWinter(){
     var now=Date.now(),w=Features.winterWindow(now),day=w.active?new Date(now).getDate():0;
+    if(w.upcoming)return renderWinterUpcoming(now,w);
     if(w.active)updateWinterStreak();
     finalizeWinterEvent();
     var p=Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,now),quests=Features.winterQuests;
     var got=quests.filter(function(q){return !!state.unlockedAchievements[q.id];}).length,opened=state.winter.opened||[];
+    var overall=winterEventProgressData();updateWinterMilestones(overall);
     var preview=winterPreview==='valley'?{name:'Снежная долина',theme:'theme-w26-winter',frame:'frame-w26-frost',badge:'badge-w26-snowflake'}:{name:'Новогодняя ночь',theme:'theme-w26-newyear',frame:'frame-w26-garland',badge:'badge-w26-keeper'};
     var advent=Features.adventRewards.map(function(r){var done=opened.includes(r.day),missed=r.day<day,available=w.active&&r.day<=day&&!done&&(!missed||(state.winter.freezes>0&&state.winter.flakes>=5));return '<button class="mt-winter-cell'+(done?' opened':'')+(available?' available':'')+'" data-advent-day="'+r.day+'" '+(!available?'disabled':'')+' aria-label="День '+r.day+(done?' · открыто':' · закрытый подарок')+'">'+(done?'✓':r.day)+(done?'':'<small aria-hidden="true">🎁</small>')+'</button>';}).join('');
     var questHtml=quests.map(function(q,i){var earned=!!state.unlockedAchievements[q.id],n=earned?q.target:Math.min(p[q.metric]||0,q.target),it=Features.shopItem(q.reward);return '<article class="mt-winter-quest'+(earned?' earned':'')+(i===6?' finale':'')+'"><div class="mt-winter-quest-top"><span>'+q.icon+'</span><small>'+(i===6?'ФИНАЛЬНОЕ ЗАДАНИЕ':'ЗАДАНИЕ 0'+(i+1))+'</small><b>'+(earned?'✓ Получено':!w.active?'Закрыто':n+' / '+q.target)+'</b></div><h3>'+q.name+'</h3><p>'+q.text+'</p><progress max="'+q.target+'" value="'+n+'"></progress><div class="mt-winter-reward"><span>'+({theme:'Тема',frame:'Рамка',badge:'Значок'})[it.kind]+' · '+it.name+'</span><strong>+'+q.xp+' XP · '+q.xp+' ◈</strong></div></article>';}).join('');
     return '<section class="mt-winter'+(w.active&&day===31?' finale':'')+'"><header class="mt-winter-hero"><span class="mt-section-eyebrow">СЕЗОННОЕ СОБЫТИЕ · 2026</span><h2>Зимняя<br><em>сказка.</em></h2><p>Зажги огоньки своей библиотеки.<br>У каждой истории есть своё чудо.</p><span class="mt-winter-date">1 — 31 декабря · '+(w.active?'Событие идёт':w.upcoming?'Скоро открытие':'Событие завершено')+'</span></header>'+
       '<div class="mt-winter-progress"><div><strong>'+got+' / 7</strong><span>наград в твоей коллекции</span></div><progress max="7" value="'+got+'"></progress><p>До 1600 XP и 1600 монет · 7 эксклюзивных украшений</p></div>'+
+      renderWinterOverallProgress(overall)+
       '<section class="mt-winter-advent"><div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">31 ОКНО · 1—31 ДЕКАБРЯ</span><h3>Адвент-календарь</h3></div><b>'+opened.length+' / 31 открыто</b></div><div class="mt-winter-balance">❄ '+state.winter.flakes+' снежинок · 🔥 стрик '+(state.winter.streak||0)+' дн. · 🧊 заморозки '+(state.winter.freezes||0)+'/3</div><div class="mt-winter-grid">'+advent+'</div><p class="mt-winter-hint">Пропущенные дни можно открыть за 5 ❄ и одну заморозку (до 3 за событие). За использование вернётся +3 ❄. Будущие окна пока закрыты.</p></section>'+
       '<div class="mt-winter-intro"><h3>Собери свою зиму</h3><p>Задания выполняются автоматически по твоим действиям с 1 декабря. Награды выдаются один раз и остаются навсегда. Применить их можно в редакторе профиля.</p><div class="mt-winter-preview-tabs"><button class="mt-ghost-btn" data-winter-preview="valley" aria-pressed="'+(winterPreview==='valley')+'">Снежная долина</button><button class="mt-ghost-btn" data-winter-preview="night" aria-pressed="'+(winterPreview==='night')+'">Новогодняя ночь</button></div><div class="mt-winter-preview"><strong>'+preview.name+'</strong><span>Тема · '+Features.shopItem(preview.theme).name+' / '+Features.shopItem(preview.frame).name+' / '+Features.shopItem(preview.badge).name+'</span></div><button class="mt-ghost-btn" id="winter-wardrobe">Мои украшения →</button></div>'+
       '<div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">7 ЗАДАНИЙ · 1600 XP</span><h3>Задания зимы</h3></div></div><div class="mt-winter-quests">'+questHtml+'</div>'+
