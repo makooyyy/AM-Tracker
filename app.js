@@ -5206,12 +5206,12 @@
   /* ---------- main render ---------- */
   function syncWinterAtmosphere(){
     var windowState=Features.winterWindow(Date.now()),active=windowState.active||windowState.upcoming;
-    var eventScreen=state.tab==='journey'&&state.journeyUI&&state.journeyUI.section==='winter';
+    var winterSkin=document.documentElement.classList.contains('mt-winter-site');
     var motionAllowed=uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     document.documentElement.classList.toggle('mt-winter-active',!!active);
     var layer=document.getElementById('mt-winter-snow');
-    /* Keep the seasonal skin globally, but animate snowfall only on the event screen. */
-    if(!active||!eventScreen||!motionAllowed){if(layer)layer.remove();return;}
+    /* Snowfall follows the selected winter skin across every tab, not just the event screen. */
+    if(!winterSkin||!motionAllowed){if(layer)layer.remove();return;}
     if(layer)return;
     layer=document.createElement('div');layer.id='mt-winter-snow';layer.setAttribute('aria-hidden','true');
     var count=window.innerWidth<=600?12:20;
