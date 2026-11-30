@@ -27,6 +27,7 @@
   var SHOP_STORAGE_KEY = "manhwa-tracker:shop:v1";
   var XP_STORAGE_KEY = "manhwa-tracker:xp:v1";
   var ACHIEVEMENTS_STORAGE_KEY = "manhwa-tracker:achievements:v1";
+  var WINTER_STORAGE_KEY = "manhwa-tracker:winter-2026:v1";
   var RATING_DRAFTS_KEY = "manhwa-tracker:rating-drafts:v1";
   var RECENT_OPENED_KEY = "manhwa-tracker:recent-opened:v1";
   var Features = window.AMFeatures;
@@ -504,6 +505,10 @@
     ACHIEVEMENTS.push({id:q.id,name:q.name,desc:q.text,category:'Хэллоуин 2026',icon:q.icon,xp:q.xp,check:function(){return Features.halloweenWindow(Date.now()).active&&Features.halloweenProgress(state.manhwas,state.activityLog,state.unlockedAchievements,Date.now())[q.metric]>=q.target;}});
   });
 
+  Features.winterQuests.forEach(function(q){
+    ACHIEVEMENTS.push({id:q.id,name:q.name,desc:q.text,category:'Новый год 2026',icon:q.icon,xp:q.xp,check:function(){return Features.winterWindow(Date.now()).active&&Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,Date.now())[q.metric]>=q.target;}});
+  });
+
   // Persists newly-met achievements permanently — once unlocked, never
   // re-checked or revoked even if the underlying stat later drops (e.g. a
   // title gets deleted). Called after every logged action.
@@ -666,6 +671,7 @@
     shop: {}, shopOpen: false, shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
     totalXp: 0,
     unlockedAchievements: {},
+    winter: {opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false},
     achievementFilter: 'all',
     achievementCategory: 'Все категории',
     confirmEditWinnersMonth: null,
@@ -1552,9 +1558,11 @@
     try {
       var rawAchv = window.localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
       target.unlockedAchievements = rawAchv ? JSON.parse(rawAchv) : {};
-    } catch (e) {
-      target.unlockedAchievements = {};
-    }
+    } catch (e) { target.unlockedAchievements = {}; }
+    try {
+      var rawWinter = window.localStorage.getItem(WINTER_STORAGE_KEY);
+      target.winter = rawWinter ? Object.assign({}, target.winter, JSON.parse(rawWinter)) : target.winter;
+    } catch (e) { /* keep defaults */ }
   }
 
   function applyPostLoadMigrations() {
@@ -1657,7 +1665,7 @@
           return Promise.all([
             safe(idbGet(STORAGE_KEY)), safe(idbGet(CHANGELOG_SEEN_KEY)), safe(idbGet(AWARDS_STORAGE_KEY)),
             safe(idbGet(AWARD_CANDIDATES_STORAGE_KEY)), safe(idbGet(AWARD_EDIT_USED_STORAGE_KEY)), safe(idbGet(ACTIVITY_LOG_STORAGE_KEY)),
-            safe(idbGet(XP_STORAGE_KEY)), safe(idbGet(ACHIEVEMENTS_STORAGE_KEY))
+            safe(idbGet(XP_STORAGE_KEY)), safe(idbGet(ACHIEVEMENTS_STORAGE_KEY)), safe(idbGet(WINTER_STORAGE_KEY))
           ]).then(function (r) {
             state.manhwas = r[0] || [];
             state.changelogSeenVersion = r[1] || null;
@@ -1667,6 +1675,7 @@
             state.activityLog = r[5] || [];
             state.totalXp = r[6] || 0;
             state.unlockedAchievements = r[7] || {};
+            state.winter = Object.assign({}, state.winter, r[8] || {});
           });
         }
         loadFromLocalStorageInto(state);
@@ -1679,6 +1688,7 @@
           idbSet(ACTIVITY_LOG_STORAGE_KEY, state.activityLog),
           idbSet(XP_STORAGE_KEY, state.totalXp),
           idbSet(ACHIEVEMENTS_STORAGE_KEY, state.unlockedAchievements),
+          idbSet(WINTER_STORAGE_KEY, state.winter),
           idbSet(IDB_MIGRATED_KEY, true)
         ]);
       })
@@ -1728,6 +1738,7 @@
     persistKey(ACHIEVEMENTS_STORAGE_KEY, state.unlockedAchievements).catch(function () {});
     syncPing();
   }
+  function saveWinter() { persistKey(WINTER_STORAGE_KEY, state.winter).catch(function(){}); }
 
   // Records one diary entry. Only called for meaningful, user-initiated
   // moments (not every slider tick) — see the call sites. Caps the log so a
@@ -3444,18 +3455,20 @@
   }
   var uiSettings={reduceMotion:false,largeText:false,appearance:'auto'};
   // Skins: «Сияние» (glow, the main design), classic (the previous design) and the seasonal Halloween one.
-  function glowAppearance(){return !halloweenAppearance()&&uiSettings.appearance!=='classic';}
+  function glowAppearance(){return !halloweenAppearance()&&!winterAppearance()&&uiSettings.appearance!=='classic';}
   function halloweenAppearance(){return uiSettings.appearance==='halloween'||(uiSettings.appearance==='auto'&&Features.halloweenWindow(Date.now()).active);}
+  function winterAppearance(){return uiSettings.appearance==='winter'||(uiSettings.appearance==='auto'&&Features.winterWindow(Date.now()).active);}
   function applyUiSettings(){
     if(document.documentElement){
       document.documentElement.classList.toggle('mt-reduce-motion',uiSettings.reduceMotion);
       document.documentElement.classList.toggle('mt-large-text',uiSettings.largeText);
       document.documentElement.classList.toggle('mt-halloween-site',halloweenAppearance());
+      document.documentElement.classList.toggle('mt-winter-site',winterAppearance());
       document.documentElement.classList.toggle('mt-skin-glow',glowAppearance());
     }
   }
-  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),appearance:raw&&['auto','glow','classic','halloween'].includes(raw.appearance)?raw.appearance:'auto'};applyUiSettings();});}
-  function renderAppearanceSettings(){return '<section class="mt-settings-card"><h2>Облик приложения</h2><p>Выбери атмосферу для всех разделов. Хэллоуинское оформление доступно и после события. Выбор сохраняется на этом устройстве.</p><div class="mt-appearance-options">'+[['auto','◐','По сезону','Хэллоуин во время ивента, остальное время — Сияние.'],['glow','◈','Сияние','Свет от обложек, крупные цифры и фразы оценок.'],['classic','✦','Классический','Прежний вид: привычная лавандовая палитра и спокойные панели.'],['halloween','☾','Ночь историй','Лунный особняк, медные акценты и свет фонарей.']].map(function(x){return '<button type="button" data-appearance="'+x[0]+'" aria-pressed="'+(uiSettings.appearance===x[0])+'"><span class="mt-appearance-art '+x[0]+'" aria-hidden="true">'+x[1]+'</span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span><b aria-hidden="true">'+(uiSettings.appearance===x[0]?'✓':'')+'</b></button>';}).join('')+'</div></section>';}
+  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};applyUiSettings();});}
+  function renderAppearanceSettings(){return '<section class="mt-settings-card"><h2>Облик приложения</h2><p>Выбери атмосферу для всех разделов. Хэллоуинское оформление доступно и после события. Выбор сохраняется на этом устройстве.</p><div class="mt-appearance-options">'+[['auto','◐','По сезону','Зимняя сказка и другие сезонные события включаются автоматически.'],['winter','❄','Зимняя сказка','Снег, гирлянды и золотые акценты.'],['glow','◈','Сияние','Свет от обложек, крупные цифры и фразы оценок.'],['classic','✦','Классический','Прежний вид: привычная лавандовая палитра и спокойные панели.'],['halloween','☾','Ночь историй','Лунный особняк, медные акценты и свет фонарей.']].map(function(x){return '<button type="button" data-appearance="'+x[0]+'" aria-pressed="'+(uiSettings.appearance===x[0])+'"><span class="mt-appearance-art '+x[0]+'" aria-hidden="true">'+x[1]+'</span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span><b aria-hidden="true">'+(uiSettings.appearance===x[0]?'✓':'')+'</b></button>';}).join('')+'</div></section>';}
   function patchDataHealth(st){
     var el=document.getElementById('data-health');if(!el)return;
     var local=Object.keys(failedWrites).length?'Есть ошибки сохранения':pendingStorageWrites?'Сохранение…':'Все изменения сохранены';
@@ -4407,6 +4420,12 @@
     windowAt:function(t){return Features.halloweenWindow(t);},
     earned:function(){return Features.halloweenQuests.filter(function(q){return state.unlockedAchievements[q.id];});},
     render:function(){return renderHalloween();}
+  },{
+    id:'winter',name:'Зимняя сказка',season:'Новый год 2026',icon:'❄',dates:'1 — 31 декабря 2026',
+    reward:'До 1600 XP и 1600 монет · 16 эксклюзивов',total:7,
+    windowAt:function(t){return Features.winterWindow(t);},
+    earned:function(){return Features.winterQuests.filter(function(q){return state.unlockedAchievements[q.id];});},
+    render:function(){return renderWinter();}
   }];
   function liveEvent(){return EVENT_REGISTRY.find(function(e){var w=e.windowAt(Date.now());return w.active||w.upcoming;})||null;}
   function endedEvents(){return EVENT_REGISTRY.filter(function(e){var w=e.windowAt(Date.now());return !w.active&&!w.upcoming;});}
