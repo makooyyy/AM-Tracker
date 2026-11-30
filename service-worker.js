@@ -1,4 +1,4 @@
-var CACHE_NAME = "manhwa-tracker-v183";
+var CACHE_NAME = "manhwa-tracker-v184";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -16,7 +16,6 @@ var CORE_ASSETS = [
   "./design.css", "./redesign.css",
   "./halloween.css",
   "./winter.css",
-  "./assets/shop/winter-mobile-forest.svg",
   "./icons/mark.svg",
   "./icons/icon-winter-temp.svg",
   "./icons/icon-winter-temp-maskable.svg",
