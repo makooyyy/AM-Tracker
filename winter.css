@@ -39,7 +39,8 @@ html.mt-winter-site .mt-bg{background-color:#131b28;background-image:radial-grad
 @media(prefers-reduced-motion:reduce){.mt-winter *{animation:none!important;scroll-behavior:auto!important}}
 
 .mt-winter{position:relative;isolation:isolate}
-.mt-winter:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.34;background-image:radial-gradient(2px 2px at 12% 18%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 40% 42%,#e8f4ff 98%,transparent),radial-gradient(2px 2px at 76% 22%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 90% 68%,#e8f4ff 98%,transparent);background-size:190px 190px;animation:mtWinterSnow 18s linear infinite}
+/* Static sparkle texture: animating background-position repainted the whole long event page on mobile. */
+.mt-winter:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.25;background-image:radial-gradient(2px 2px at 12% 18%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 40% 42%,#e8f4ff 98%,transparent),radial-gradient(2px 2px at 76% 22%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 90% 68%,#e8f4ff 98%,transparent);background-size:190px 190px;animation:none}
 .mt-winter-hero:after{animation:mtWinterTwinkle 3s ease-in-out infinite}
 .mt-winter-widget{margin:0 0 16px;padding:12px 15px;border:1px solid #7fb8d855;border-radius:14px;background:linear-gradient(110deg,#1d2b40,#243a4b);color:#e8f4ff}
 .mt-winter-widget summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-weight:700}
@@ -100,7 +101,6 @@ html.mt-winter-active .mt-bg{
       url('assets/shop/winter-valley.svg') top center / 1200px 600px no-repeat,
       #131b28;
   }
-  #mt-winter-snow i{box-shadow:0 0 4px #d9efff55}
 }
 @media(prefers-reduced-motion:reduce){
   #mt-winter-snow{display:none!important}
