@@ -1108,7 +1108,7 @@ html.mt-winter-active .mt-detail-overview img {
     text-shadow: 0 1px 2px rgba(0,0,0,.38) !important;
   }
   html.mt-winter-site body .mt-library-controls .mt-sort-btn {
-    border-radius: 999px !important;
+    border-radius: 10px !important;
   }
 }
 
