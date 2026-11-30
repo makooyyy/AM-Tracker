@@ -65,7 +65,7 @@
     return JSON.stringify(c);
   }
   function canonAwards(a) { return stable({ w: (a && a.w) || {}, c: (a && a.c) || {}, e: (a && a.e) || {} }); }
-  function canonProgress(p) { return stable({ x: (p && p.x) || 0, a: (p && p.a) || {}, shop: (p && p.shop) || {} }); }
+  function canonProgress(p) { return stable({ x: (p && p.x) || 0, a: (p && p.a) || {}, shop: (p && p.shop) || {}, w: (p && p.w) || {} }); }
 
   function logKey(e) { return e.ts + "|" + e.type + "|" + (e.manhwaId == null ? "" : e.manhwaId); }
   function validLogEntry(e) { return isObj(e) && typeof e.ts === "number" && isFinite(new Date(e.ts).getTime()) && typeof e.type === "string"; }
@@ -286,16 +286,25 @@
       try {
         var o = JSON.parse(d.json);
         var xp = Number.isFinite(Number(o.x)) && Number(o.x) > 0 ? Math.floor(Number(o.x)) : 0;
-        return { x: xp, a: isObj(o.a) ? o.a : {}, shop: host.cleanShop ? host.cleanShop(o.shop,xp) : {} };
+        var w=isObj(o.w)?o.w:{};
+        return { x: xp, a: isObj(o.a) ? o.a : {}, w:w, shop: host.cleanShop ? host.cleanShop(o.shop,xp+(Number(w.coins)||0)) : {} };
       } catch (e) { return null; }
     }
 
     function mergeProgressInto(local, remoteP, ch) {
-      var merged = { x: Math.max(local.x || 0, remoteP.x || 0), a: unionAch(local.a, remoteP.a) };
+      var lw=local.w||{},rw=remoteP.w||{},mw=Object.assign({},lw,rw);
+      ['flakes','coins','collected','spent','maxStreak'].forEach(function(k){mw[k]=Math.max(Number(lw[k])||0,Number(rw[k])||0);});
+      ['opened','owned'].forEach(function(k){mw[k]=Array.from(new Set((Array.isArray(lw[k])?lw[k]:[]).concat(Array.isArray(rw[k])?rw[k]:[])));});
+      mw.purchases=Object.assign({},lw.purchases||{});Object.keys(rw.purchases||{}).forEach(function(k){mw.purchases[k]=Math.max(Number(mw.purchases[k])||0,Number(rw.purchases[k])||0);});
+      mw.boosts=(Array.isArray(lw.boosts)?lw.boosts:[]).concat(Array.isArray(rw.boosts)?rw.boosts:[]).filter(function(b,i,all){return b&&all.findIndex(function(x){return x&&x.pct===b.pct&&x.expires===b.expires;})===i;});
+      var latest=(String(lw.lastDay||'')>=String(rw.lastDay||''))?lw:rw;mw.lastDay=latest.lastDay||'';mw.streak=latest.streak||0;
+      mw.doubleNext=!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
+      mw.stats={xp:Math.max(Number(lw.stats&&lw.stats.xp)||0,Number(rw.stats&&rw.stats.xp)||0),coins:Math.max(Number(lw.stats&&lw.stats.coins)||0,Number(rw.stats&&rw.stats.coins)||0)};
+      var merged = { x: Math.max(local.x || 0, remoteP.x || 0), a: unionAch(local.a, remoteP.a), w:mw };
       if(host.goalRewardXp){
         merged.x=Math.max(0,(local.x||0)-host.goalRewardXp(local.a),(remoteP.x||0)-host.goalRewardXp(remoteP.a))+host.goalRewardXp(merged.a);
       }
-      merged.shop = host.mergeShop ? host.mergeShop(local.shop, remoteP.shop, merged.x) : {};
+      merged.shop = host.mergeShop ? host.mergeShop(local.shop, remoteP.shop, merged.x+(mw.coins||0)) : {};
       var lh = hashStr(canonProgress(local));
       var mh = hashStr(canonProgress(merged));
       if (mh !== lh) ch.progress = merged;

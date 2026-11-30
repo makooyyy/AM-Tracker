@@ -286,7 +286,72 @@
     {id:'genres8',group:'taste',reward:500,name:'Без границ',text:'Оцени тайтлы 8 новых для тебя жанров',metric:'genres',target:8},
     {id:'types3',group:'taste',reward:250,name:'Три мира',text:'Оцени тайтлы всех трёх видов: манга, манхва и маньхуа',metric:'types',target:3}
   ];
-  function goalRewardXp(achievements){return goalOptions.reduce(function(sum,o){return sum+(achievements&&achievements['goal_reward_'+o.id]?o.reward:0);},0)+halloweenQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0);}
+  function goalRewardXp(achievements){return goalOptions.reduce(function(sum,o){return sum+(achievements&&achievements['goal_reward_'+o.id]?o.reward:0);},0)+halloweenQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0)+winterQuests.reduce(function(sum,q){return sum+(achievements&&achievements[q.id]?q.xp:0);},0);}
+  var winterQuests=[
+    {id:'w26_sparkle',name:'Зажги первую искру',text:'Напиши текстовые заметки к 3 разным главам.',metric:'notes',target:3,xp:120,reward:'badge-w26-snowflake',icon:'❄'},
+    {id:'w26_frost',name:'Чернила мороза',text:'Оцени 5 разных глав.',metric:'ratings',target:5,xp:160,reward:'frame-w26-frost',icon:'✒'},
+    {id:'w26_stories',name:'Две истории у ёлки',text:'Поставь оценку 2 разным тайтлам.',metric:'titles',target:2,xp:200,reward:'theme-w26-winter',icon:'📖'},
+    {id:'w26_magic',name:'Загляни в сказку',text:'Оцени тайтл с жанром «Фэнтези», «Сказка», «Приключения» или «Романтика».',metric:'magic',target:1,xp:200,reward:'badge-w26-star',icon:'⭐'},
+    {id:'w26_lights',name:'Огоньки не гаснут',text:'Читай и отмечай впечатления в 3 разных дня.',metric:'days',target:3,xp:240,reward:'theme-w26-newyear',icon:'🕯'},
+    {id:'w26_final',name:'Последняя страница года',text:'Заверши один тайтл во время события.',metric:'finished',target:1,xp:280,reward:'frame-w26-garland',icon:'🎄'},
+    {id:'w26_crown',name:'Хранитель Зимы',text:'Выполни все 6 заданий события.',metric:'complete',target:6,xp:400,reward:'badge-w26-keeper',icon:'♛'}
+  ];
+  function winterWindow(now){var start=new Date(2026,11,1).getTime(),end=new Date(2027,0,1).getTime();return {start:start,end:end,active:now>=start&&now<end,upcoming:now<start};}
+  function winterProgress(list,log,earned,now){
+    var w=winterWindow(now),notes=new Set(),ratingsSet=new Set(),titles=new Set(),magic=new Set(),days=new Set(),finished=new Set();
+    function inside(ts){return Number.isFinite(ts)&&ts>=w.start&&ts<w.end&&ts<=now;}
+    function day(ts){var d=new Date(ts);days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());}
+    (list||[]).forEach(function(m){
+      journal(m.journal).forEach(function(e){if(!inside(e.ts))return;var key=JSON.stringify([m.id,e.chapter]);if(e.text&&e.text.trim())notes.add(key);if(e.rating)ratingsSet.add(key);day(e.ts);});
+      var dates=(m.ratingHistory||[]).map(function(r){return r.ts;}).concat(m.rated?[m.lastRatedAt]:[]).filter(inside);
+      if(dates.length){titles.add(m.id);dates.forEach(day);if((m.genres||[]).some(function(g){return ['Фэнтези','Сказка','Приключения','Романтика','Fantasy','Fairy Tale','Adventure','Romance'].includes(g);}))magic.add(m.id);}
+      if(inside(m.completedAt)){finished.add(m.id);day(m.completedAt);}
+    });
+    (log||[]).forEach(function(e){if(e.type==='status'&&e.extra&&e.extra.status==='done'&&e.manhwaId&&inside(e.ts)){finished.add(e.manhwaId);day(e.ts);}});
+    return {notes:notes.size,ratings:ratingsSet.size,titles:titles.size,magic:magic.size,days:days.size,finished:finished.size,complete:winterQuests.slice(0,6).filter(function(q){return !!(earned&&earned[q.id]);}).length};
+  }
+  var adventRewards=[
+    {day:1,type:'combo+snowflake',xp:20,coins:200,snowflakes:5},{day:2,type:'xp',xp:30},{day:3,type:'coins',coins:50},
+    {day:4,type:'snowflake',snowflakes:3},{day:5,type:'item',xp:20,reward:'badge-w26-advent-snow'},
+    {day:6,type:'boost',boost:50,duration:24},{day:7,type:'xp',xp:30},{day:8,type:'coins',coins:60},
+    {day:9,type:'surprise'},{day:10,type:'item',xp:20,reward:'frame-w26-advent-frost'},
+    {day:11,type:'xp',xp:30},{day:12,type:'item+combo',xp:40,coins:120,reward:'frame-w26-advent-candle'},
+    {day:13,type:'double'},{day:14,type:'xp',xp:40},{day:15,type:'item',xp:20,reward:'theme-w26-advent-garland'},
+    {day:16,type:'coins',coins:50},{day:17,type:'xp',xp:40},{day:18,type:'surprise'},{day:19,type:'xp',xp:50},
+    {day:20,type:'item',xp:20,reward:'badge-w26-advent-star'},{day:21,type:'boost',boost:50,duration:24},
+    {day:22,type:'xp',xp:40},{day:23,type:'coins',coins:60},{day:24,type:'item+combo',xp:30,coins:100,reward:'badge-w26-advent-gift'},
+    {day:25,type:'item+combo',xp:40,coins:160,reward:'theme-w26-advent-night'},{day:26,type:'xp',xp:40},
+    {day:27,type:'xp',xp:50},{day:28,type:'coins',coins:60},{day:29,type:'surprise'},
+    {day:30,type:'item+combo',xp:30,coins:120,reward:'theme-w26-advent-frost'},
+    {day:31,type:'finale',xp:100,coins:300,snowflakes:15,boost:100,duration:24,reward:'badge-w26-advent-crown',items:['theme-w26-midnight','frame-w26-fireworks']}
+  ];
+  var winterShopItems=[
+    {id:'boost50',name:'Буст XP +50% · 24 ч',type:'boost',price:5,desc:'Ускоряет получение опыта на сутки.'},
+    {id:'boost100',name:'Буст XP +100% · 12 ч',type:'boost',price:8,desc:'Удваивает опыт на 12 часов.'},
+    {id:'chest',name:'Сюрприз-сундук',type:'surprise',price:15,desc:'Случайная награда: XP, монеты или снежинки.'},
+    {id:'big_chest',name:'Снежный сундук',type:'surprise',price:30,desc:'Гарантированно редкая награда.'},
+    {id:'winter-flower',name:'Ледяной цветок',type:'badge',price:20,item:'badge-winter-flower',desc:'Эксклюзивный бейдж.'},
+    {id:'winter-rose',name:'Зимняя роза',type:'frame',price:35,item:'frame-winter-rose',desc:'Эксклюзивная рамка.'},
+    {id:'winter-aurora',name:'Северное сияние',type:'theme',price:50,item:'theme-winter-aurora',desc:'Эксклюзивная тема.'},
+    {id:'winter-bars',name:'Снежный барс',type:'badge',price:45,item:'badge-winter-bars',desc:'Эксклюзивный бейдж.'},
+    {id:'winter-throne',name:'Морозный трон',type:'frame',price:60,item:'frame-winter-throne',desc:'Эксклюзивная рамка.'},
+    {id:'convert_xp',name:'50 ❄ → 200 XP',type:'convert',price:50,desc:'Обмен снежинок на опыт.'},
+    {id:'convert_coins',name:'50 ❄ → 200 монет',type:'convert',price:50,desc:'Обмен снежинок на монеты.'},
+    {id:'winter-queen-set',name:'Набор «Снежная королева»',type:'bundle',price:100,desc:'Тема, рамка и бейдж.'},
+    {id:'free_pouch',name:'Бесплатный мешочек · +5 ❄',type:'snowflake',price:0,desc:'Можно забрать раз в 3 дня.'}
+  ];
+  var winterFinalShopItems=[
+    {id:'fireworks',name:'Фейерверк',type:'theme',price:80,item:'theme-winter-fireworks'},
+    {id:'sparkler',name:'Бенгальский огонь',type:'frame',price:60,item:'frame-winter-sparkler'},
+    {id:'newyear_night',name:'Новогодняя ночь',type:'badge',price:40,item:'badge-winter-newyear-night'},
+    {id:'queen',name:'Снежная королева',type:'theme',price:100,item:'theme-winter-queen'},
+    {id:'midnight_set',name:'Набор «Новогодняя полночь»',type:'bundle',price:150},
+    {id:'boost200',name:'Буст XP +200% · 12 ч',type:'boost',price:20},
+    {id:'mega_chest',name:'Мега-сундук',type:'surprise',price:60},
+    {id:'final_xp',name:'30 ❄ → 150 XP',type:'convert',price:30},
+    {id:'final_coins',name:'30 ❄ → 150 монет',type:'convert',price:30},
+    {id:'final_gift',name:'Новогодний подарок · +10 ❄',type:'snowflake',price:0}
+  ];
   var halloweenQuests=[
     {id:'h26_lantern',name:'Зажги первый фонарь',text:'Напиши текстовые заметки к 3 разным главам.',metric:'notes',target:3,xp:60,reward:'badge-h26-pumpkin',icon:'🎃'},
     {id:'h26_ink',name:'Чернила полуночи',text:'Оцени 5 разных глав.',metric:'ratings',target:5,xp:80,reward:'frame-h26-thorns',icon:'✒'},
@@ -438,6 +503,21 @@
   );
   var shopRarities={common:'Обычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',exclusive:'Эксклюзивная'};
   halloweenQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-h26-pumpkin':'Искра Хэллоуина','frame-h26-thorns':'Терновый фонарь','theme-h26-harvest':'Тыквенная долина','badge-h26-bat':'Друг теней','theme-h26-manor':'Особняк лунных историй','frame-h26-spectral':'Призрачный ореол','badge-h26-keeper':'Хранитель Ночи'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/halloween-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Ночь историй · 2026». Остаётся навсегда.'});});
+  winterQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-w26-snowflake':'Снежинка','frame-w26-frost':'Ледяной ореол','theme-w26-winter':'Зимний вечер','badge-w26-star':'Рождественская звезда','theme-w26-newyear':'Новогодняя ночь','frame-w26-garland':'Сияние ёлки','badge-w26-keeper':'Хранитель Зимы'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/winter-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Зимняя сказка · 2026». Остаётся навсегда.'});});
+  adventRewards.filter(function(r){return r.reward;}).forEach(function(r){var kind=r.reward.split('-')[0],names={'badge-w26-advent-snow':'Снежинка адвента','frame-w26-advent-frost':'Морозный узор','theme-w26-advent-garland':'Зимняя сказка','badge-w26-advent-star':'Звезда желаний','frame-w26-advent-candle':'Свеча надежды','badge-w26-advent-gift':'Подарок','theme-w26-advent-night':'Праздничная ночь','theme-w26-advent-frost':'Морозное утро','badge-w26-advent-crown':'Корона года'};shopItems.push({id:r.reward,kind:kind,name:names[r.reward]||r.reward,price:0,rarity:'exclusive',eventOnly:'advent_'+r.day,icon:'🎁',image:kind==='badge'?'assets/shop/'+r.reward+'.svg':undefined,desc:'Награда адвент-календаря «Зимняя сказка · 2026». Остаётся навсегда.'});});
+  [
+    {id:'badge-winter-flower',kind:'badge',name:'Ледяной цветок',icon:'❄',image:'assets/shop/winter-flower.svg'},
+    {id:'frame-winter-rose',kind:'frame',name:'Зимняя роза',icon:'✿',image:'assets/shop/winter-rose.svg'},
+    {id:'theme-winter-aurora',kind:'theme',name:'Северное сияние',icon:'✧',image:'assets/shop/winter-aurora.svg'},
+    {id:'badge-winter-bars',kind:'badge',name:'Снежный барс',icon:'❄',image:'assets/shop/winter-bars.svg'},
+    {id:'frame-winter-throne',kind:'frame',name:'Морозный трон',icon:'♛',image:'assets/shop/winter-throne.svg'},
+    {id:'theme-winter-fireworks',kind:'theme',name:'Фейерверк',icon:'✦',image:'assets/shop/winter-fireworks.svg'},
+    {id:'frame-winter-sparkler',kind:'frame',name:'Бенгальский огонь',icon:'✧',image:'assets/shop/winter-sparkler.svg'},
+    {id:'badge-winter-newyear-night',kind:'badge',name:'Новогодняя ночь',icon:'🎄',image:'assets/shop/winter-newyear-night.svg'},
+    {id:'theme-winter-queen',kind:'theme',name:'Снежная королева',icon:'♛',image:'assets/shop/winter-queen.svg'},
+    {id:'theme-w26-midnight',kind:'theme',name:'Полночь',icon:'✦',image:'assets/shop/winter-midnight-set.svg'},
+    {id:'frame-w26-fireworks',kind:'frame',name:'Фейерверк',icon:'✧',image:'assets/shop/winter-sparkler.svg'}
+  ].forEach(function(it){it.price=0;it.rarity='exclusive';it.eventOnly='winter-shop';it.desc='Эксклюзив события «Зимняя сказка · 2026». Остаётся навсегда.';shopItems.push(it);});
   function shopItem(id){return shopItems.find(function(i){return i.id===id;});}
   function cleanShop(raw,xp){
     raw=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
@@ -449,7 +529,7 @@
     var union={};[a,b].forEach(function(raw){Object.keys(raw||{}).forEach(function(id){if(!shopItem(id)||shopItem(id).exclusive||shopItem(id).eventOnly||!Number.isFinite(raw[id])||raw[id]<=0)return;union[id]=union[id]?Math.min(union[id],raw[id]):raw[id];});});
     return cleanShop(union,xp);
   }
-  function coinBalance(xp,owned){return Math.max(0,Math.floor(Number.isFinite(xp)?xp:0)-Object.keys(cleanShop(owned,xp)).reduce(function(n,id){return n+shopItem(id).price;},0));}
+  function coinBalance(xp,owned,bonus){var budget=Math.max(0,Math.floor(Number.isFinite(xp)?xp:0)+Math.max(0,Math.floor(Number(bonus)||0)));return Math.max(0,budget-Object.keys(cleanShop(owned,budget)).reduce(function(n,id){return n+shopItem(id).price;},0));}
   function cleanStyle(raw){var out={};['theme','frame','badge'].forEach(function(k){var item=raw&&shopItem(raw[k]);out[k]=item&&item.kind===k?item.id:'';});return out;}
 
 
@@ -553,7 +633,7 @@
     return parts.join(' · ');
   }
 
-  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
+  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
     awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;
