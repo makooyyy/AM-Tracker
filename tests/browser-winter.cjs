@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if (name === 'sync.js') body = '';
     if (name === 'app.js') body = body.toString().replace(
       '/* ---------- boot ---------- */',
-      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem, updateWinterStreak, spawnWinterSnowflake}; /* ---------- boot ---------- */'
+      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem, updateWinterStreak, spawnWinterSnowflake, sanitizeImportedWinter}; /* ---------- boot ---------- */'
     );
     res.end(body);
   });
@@ -28,6 +28,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2026,10,30,23,59,50));
     const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
     await page.goto('http://127.0.0.1:'+server.address().port);
+    const restoredWinter=await page.evaluate(()=>e2e.sanitizeImportedWinter({lastDay:'2026-12-1',randomDay:'2026-12-1',randomToday:15,milestones:[25,50,999],bank:7,convertedAmount:7}));
+    assert.equal(restoredWinter.lastDay,'2026-12-01','single-digit dates normalize in backups');
+    assert.equal(restoredWinter.randomDay,'2026-12-01','random daily cap date normalizes in backups');
+    assert.deepEqual(restoredWinter.milestones,[25,50],'valid milestone claims survive backup restore');
+    assert.equal(restoredWinter.bank,7);
+    assert.equal(restoredWinter.convertedAmount,7);
     assert.equal(await page.locator('.mt-winter-upcoming').count(),1);
     assert.equal(await page.locator('.mt-winter-countdown-card').count(),1);
     assert.equal(await page.locator('.mt-winter-upcoming-grid article').count(),3);
