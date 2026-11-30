@@ -54,6 +54,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-active')));
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-site')),'active winter event applies the winter skin');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-skin-glow')),'winter also keeps the Glow lighting system');
+    const coverSizing=await page.evaluate(()=>{
+      const card=document.createElement('div');card.className='mt-grid-card';
+      const cover=document.createElement('button');cover.className='mt-cover';cover.style.backgroundImage='url("https://example.invalid/cover.jpg")';
+      card.appendChild(cover);document.body.appendChild(card);
+      const style=getComputedStyle(cover);const result={size:style.backgroundSize,position:style.backgroundPosition,repeat:style.backgroundRepeat};
+      card.remove();return result;
+    });
+    assert.equal(coverSizing.size,'cover','winter button skin must not reset library cover background sizing');
+    assert.equal(coverSizing.position,'50% 50%','winter library covers remain centered');
+    assert.equal(coverSizing.repeat,'no-repeat','winter library covers do not tile');
     const navStyle=await page.locator('.mt-tabbar-inner').evaluate(el=>({background:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow}));
     assert.match(navStyle.background,/linear-gradient/,'winter navigation has a layered icy background');
     assert.match(navStyle.background,/33, 55, 76/,'winter navigation is blue-toned rather than violet');
