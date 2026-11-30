@@ -25,3 +25,14 @@ test("recent-reading ranking remains responsive on a large library", () => {
   // a particular GitHub runner's exact CPU speed.
   assert.ok(elapsed < 2500, "recent-reading took " + elapsed.toFixed(1) + "ms");
 });
+
+test("recent-reading keeps stable order for equal timestamps", () => {
+  const library = Array.from({ length: 12 }, (_, i) => ({
+    id: String(i),
+    status: "reading",
+    rated: true,
+    lastRatedAt: 12345,
+    journal: []
+  }));
+  assert.deepEqual(F.recentReading(library).map(x => x.id), ["0", "1", "2", "3", "4"]);
+});
