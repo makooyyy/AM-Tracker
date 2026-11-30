@@ -3487,7 +3487,7 @@
     function bind(id,fn){var el=document.getElementById(id);if(el)el.addEventListener('click',fn);}
     bind('account-settings-open',openAccountSettings);
     bind('account-settings-back',closeAccountSettings);
-    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){uiSettings[el.getAttribute('data-ui-setting')]=el.checked;applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});});});
+    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){var key=el.getAttribute('data-ui-setting');uiSettings[key]=el.checked;applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});if(key==='hideWinterWidget')render();});});
     app.querySelectorAll('[data-appearance]').forEach(function(el){el.addEventListener('click',function(){uiSettings.appearance=el.getAttribute('data-appearance');applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});render();});});
     bind('season-event-open',function(){var live=liveEvent();state.tab='journey';state.journeyUI.section=live?live.id:'archive';state.journeyUI.archiveEvent=live?null:'halloween';render();window.scrollTo(0,0);});
     bind('season-settings-open',openAccountSettings);
@@ -4695,7 +4695,7 @@
   function renderWinterConversion(){
     if(!Features.winterWindow(Date.now()).ended||state.winter.converted)return '';
     var flakes=Math.max(0,Number(state.winter.flakes)||0),bank=Math.min(500,flakes),reward=bank*5,remainder=Math.max(0,flakes-bank);
-    return '<section class="mt-winter-conversion"><span class="mt-section-eyebrow">ПОСЛЕДНИЙ ЗИМНИЙ БОНУС</span><h3>Куда направить снежинки?</h3><p>У тебя осталось <strong>'+flakes+' ❄</strong>. Выбери один вариант: каждая снежинка превратится в 5 XP или 5 зимних монет. Учитывается не более 500 ❄.</p><div class="mt-winter-conversion-options"><button type="button" class="mt-primary-btn" data-winter-convert="xp" '+(!bank?'disabled':'')+'>Получить '+reward+' XP</button><button type="button" class="mt-ghost-btn" data-winter-convert="coins" '+(!bank?'disabled':'')+'>Получить '+reward+' монет</button></div>'+(remainder?'<small>'+remainder+' ❄ сверх лимита останутся в зимнем банке до следующего события.</small>':'<small>Выбор можно сделать только один раз.</small>')+'</section>';
+    return '<section class="mt-winter-conversion"><span class="mt-section-eyebrow">ПОСЛЕДНИЙ ЗИМНИЙ БОНУС</span><h3>Куда направить снежинки?</h3><p>У тебя осталось <strong>'+flakes+' ❄</strong>. Выбери один вариант: каждая снежинка превратится в 5 XP или 5 зимних монет. Учитывается не более 500 ❄.</p><div class="mt-winter-conversion-options"><button type="button" class="mt-primary-btn" data-winter-convert="xp" '+''+'>Получить '+reward+' XP</button><button type="button" class="mt-ghost-btn" data-winter-convert="coins" '+''+'>Получить '+reward+' монет</button></div>'+(remainder?'<small>'+remainder+' ❄ сверх лимита останутся в зимнем банке до следующего события.</small>':'<small>Выбор можно сделать только один раз.</small>')+'</section>';
   }
   function renderWinterStats(){
     if(!Features.winterWindow(Date.now()).ended)return '';
@@ -5381,6 +5381,14 @@
   function attachHandlers(selected) {
     var app = document.getElementById("app");
     startWinterCountdown();
+    var goldenSnowflake=document.getElementById('golden-snowflake');
+    if(goldenSnowflake)goldenSnowflake.addEventListener('click',function(){
+      if(state.unlockedAchievements.golden_winter_tracker)return;
+      state.unlockedAchievements.golden_winter_tracker=Date.now();
+      saveAchievements();
+      render();
+      showToast('Секрет найден! Получен титул «Следопыт Золотой Зимы»');
+    });
     app.querySelectorAll('[data-winter-convert]').forEach(function(el){el.addEventListener('click',function(){var choice=el.getAttribute('data-winter-convert');if(finalizeWinterEvent(choice)){render();showToast(choice==='xp'?'Снежинки обменены на XP!':'Снежинки обменены на зимние монеты!');}});});
     app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
     app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();openWinterAdvent(day);checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();});});
