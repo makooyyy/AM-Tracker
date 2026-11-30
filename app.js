@@ -677,7 +677,7 @@
     shop: {}, shopOpen: false, shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
     totalXp: 0,
     unlockedAchievements: {},
-    winter: {opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false},
+    winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false},
     achievementFilter: 'all',
     achievementCategory: 'Все категории',
     confirmEditWinnersMonth: null,
@@ -1515,7 +1515,7 @@
     var out={opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
     if(!isPlainObject(obj))return out;
     out.opened=Array.from(new Set((Array.isArray(obj.opened)?obj.opened:[]).map(Number).filter(function(n){return Number.isInteger(n)&&n>=1&&n<=31;})));
-    out.flakes=Math.max(0,Math.floor(Number(obj.flakes)||0));out.coins=Math.max(0,Math.floor(Number(obj.coins)||0));
+    out.flakes=Math.max(0,Math.floor(Number(obj.flakes)||0));out.coins=Math.max(0,Math.floor(Number(obj.coins)||0));out.freezes=Math.max(0,Math.min(3,Math.floor(Number(obj.freezes)||0));
     out.owned=Array.from(new Set((Array.isArray(obj.owned)?obj.owned:[]).filter(function(id){return typeof id==='string'&&!!Features.shopItem(id);})));
     out.boosts=(Array.isArray(obj.boosts)?obj.boosts:[]).filter(function(b){return isPlainObject(b)&&[50,100,200].includes(Number(b.pct))&&Number.isFinite(Number(b.expires));}).map(function(b){return {pct:Number(b.pct),expires:Number(b.expires)};});
     if(isPlainObject(obj.purchases))Object.keys(obj.purchases).slice(0,100).forEach(function(k){out.purchases[k]=Math.max(0,Math.floor(Number(obj.purchases[k])||0));});
@@ -6202,7 +6202,7 @@
     state.shop = {}; state.shopOpen=false; state.accountSettings=false; state.shopPreview=null; state.shopNotice="";
     state.totalXp = 0;
     state.unlockedAchievements = {};
-    state.winter = {opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
+    state.winter = {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
     state.profile = emptyProfile(); // another person's nickname/avatar must not leak into a different account
     state.selectedId = null;
     applyingRemote = true;
