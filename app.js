@@ -1526,6 +1526,7 @@
     out.lastDay=typeof obj.lastDay==='string'&&/^2026-12-([0-2][0-9]|3[01]|0[1-9])$/.test(obj.lastDay)?obj.lastDay:'';
     ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
     if(Number.isInteger(obj.pouchDay)&&obj.pouchDay>=1&&obj.pouchDay<=31)out.pouchDay=obj.pouchDay;
+    if(Number.isFinite(Number(obj.pouchClaimedAt))&&Number(obj.pouchClaimedAt)>0)out.pouchClaimedAt=Math.floor(Number(obj.pouchClaimedAt));
     if(isPlainObject(obj.stats))out.stats={xp:Math.max(0,Math.floor(Number(obj.stats.xp)||0)),coins:Math.max(0,Math.floor(Number(obj.stats.coins)||0))};
     out.history=(Array.isArray(obj.history)?obj.history:[]).filter(function(e){return isPlainObject(e)&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(Number(e.ts));}).slice(-500).map(function(e){var flakes=Math.max(-100000,Math.min(100000,Math.floor(Number(e.flakes)||0)));return {id:e.id.slice(0,120),ts:Math.max(0,Math.floor(Number(e.ts)||0)),type:['reward','purchase','bonus','xp','convert'].includes(e.type)?e.type:'reward',title:e.title.slice(0,140),flakes:flakes,earned:Math.max(0,Math.floor(Number.isFinite(Number(e.earned))?Number(e.earned):flakes)),spent:Math.max(0,Math.floor(Number.isFinite(Number(e.spent))?Number(e.spent):-flakes)),xp:Math.max(0,Math.floor(Number(e.xp)||0)),coins:Math.max(-100000,Math.min(100000,Math.floor(Number(e.coins)||0))),item:typeof e.item==='string'?e.item.slice(0,100):''};});
     return out;
@@ -4547,7 +4548,7 @@
     if(r.type==='boost'||r.type==='finale'){state.winter.boosts.push({pct:r.boost||50,expires:Date.now()+(r.duration||24)*3600000});historyItem='Бонус +'+(r.boost||50)+'% XP · '+(r.duration||24)+' ч.';}
     if(r.type==='surprise'){var n=Math.floor(Math.random()*4);if(n===0)xp+=40;else if(n===1)coins+=60;else if(n===2)flakes+=5;else if(!grantWinterItem('badge-w26-advent-snow')){flakes+=5;historyItem='Повторный предмет · компенсация +5 ❄';}else historyItem=Features.shopItem('badge-w26-advent-snow').name;}
     historyFlakes=flakes;historyXp=xp;historyCoins=coins;
-    grantWinterXp(xp,coins);state.winter.flakes+=flakes;
+    grantWinterXp(xp,coins);state.winter.flakes+=flakes;state.winter.collected=(state.winter.collected||0)+flakes;
     if(r.reward){grantWinterItem(r.reward);historyItem=Features.shopItem(r.reward).name;}(r.items||[]).forEach(function(id){grantWinterItem(id);var it=Features.shopItem(id);if(it)historyItem+=(historyItem?', ':'')+it.name;});
     if(day<today){historyFlakes-=2;historyItem+=(historyItem?' · ':'')+'Заморозка · −5 ❄, возврат +3 ❄';}
     recordWinterHistory('reward','Подарок адвента · день '+day,{flakes:historyFlakes,earned:flakes+ (day<today?3:0),spent:day<today?5:0,xp:historyXp,coins:historyCoins},historyItem,'advent:'+day);
@@ -4618,7 +4619,7 @@
   function finalizeWinterEvent(){
     var w=Features.winterWindow(Date.now());if(!w.ended||state.winter.converted)return;
     var bank=Math.min(500,state.winter.flakes||0);if(bank){grantWinterXp(bank*5,0);recordWinterHistory('convert','Конвертация остатка снежинок',{flakes:-bank,spent:bank,xp:bank*5},'','winter-convert');}
-    state.winter.bank=(state.winter.bank||0)+Math.max(0,(state.winter.flakes||0)-bank);
+    state.winter.bank=(state.winter.bank||0)+Math.max(0,(state.winter.flakes||0)-bank);state.winter.spent=(state.winter.spent||0)+bank;
     state.winter.converted=true;state.winter.convertedAmount=bank;state.winter.flakes=0;state.winter.streak=0;state.winter.freezes=0;saveWinter();
   }
   function renderWinterStats(){
@@ -4706,7 +4707,7 @@
   var winterHistoryFilter='all',winterHistoryExpanded=false;
   function renderWinterHistory(){
     var all=(Array.isArray(state.winter.history)?state.winter.history:[]).slice().sort(function(a,b){return b.ts-a.ts;});
-    var total=all.length,received=all.reduce(function(n,e){return n+(Number.isFinite(Number(e.earned))?Math.max(0,Number(e.earned)):Math.max(0,e.flakes||0));},0),spent=all.reduce(function(n,e){return n+(Number.isFinite(Number(e.spent))?Math.max(0,Number(e.spent)):Math.max(0,-(e.flakes||0)));},0);
+    var total=all.length,received=Math.max(0,Number(state.winter.collected)||0),spent=Math.max(0,Number(state.winter.spent)||0);
     var filtered=all.filter(function(e){return winterHistoryFilter==='all'||(winterHistoryFilter==='received'&&e.type!=='purchase'&&(e.flakes>0||e.xp>0||e.coins>0||e.item))||(winterHistoryFilter==='spent'&&(e.type==='purchase'||e.flakes<0||e.coins<0))||(winterHistoryFilter==='other'&&e.flakes===0&&(e.xp>0||e.coins>0||e.item));});
     var shown=winterHistoryExpanded?filtered:filtered.slice(0,12);
     var rows=shown.map(function(e){var date=new Date(e.ts),day=date.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),time=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),delta=[];if(e.flakes)delta.push((e.flakes>0?'+':'')+e.flakes+' ❄');if(e.xp)delta.push('+'+e.xp+' XP');if(e.coins)delta.push((e.coins>0?'+':'')+e.coins+' ◈');return '<article class="mt-winter-history-row"><span class="mt-winter-history-icon">'+(e.type==='purchase'?'🛍️':e.type==='xp'?'✦':e.type==='convert'?'⇄':e.type==='bonus'?'❄':'🎁')+'</span><div class="mt-winter-history-copy"><strong>'+escapeHtml(e.title)+'</strong>'+(e.item?'<small>'+escapeHtml(e.item)+'</small>':'')+((e.spent>0&&e.earned>0)?'<small>Расход '+e.spent+' ❄ · возврат '+e.earned+' ❄</small>':'')+'<time>'+day+' · '+time+'</time></div><b class="'+(e.flakes<0?'negative':'positive')+'">'+(delta.join(' · ')||'Предмет')+'</b></article>';}).join('');
