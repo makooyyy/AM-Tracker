@@ -631,7 +631,7 @@ html.mt-winter-site.mt-skin-glow .mt-hero-avatar-ring{
 @media(max-width:600px){
  .mt-winter-shop-item{grid-template-columns:minmax(0,1fr) 100px;gap:9px}
  .mt-winter-shop-action{min-width:0;width:100%}
- .mt-winter-shop-action button{min-width:0;width:100%;padding-inline:7px;font-size:11px}
+ .mt-winter-shop-item .mt-winter-shop-action button{grid-column:auto;min-width:0;width:100%;padding-inline:7px;font-size:11px}
  .mt-winter-shop-status{font-size:9px}
 }
 @media(max-width:360px){
