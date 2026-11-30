@@ -1570,19 +1570,19 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
 .mt-shop-preview.mt-theme-w26-advent-frost,
 .mt-theme-winter-aurora,
 .mt-shop-preview.mt-theme-winter-aurora{
-  background:linear-gradient(90deg,rgba(13,29,43,.9),rgba(30,57,72,.5)),url('assets/shop/winter-aurora.svg') center/cover!important;
+  background:radial-gradient(ellipse at 82% 0%,#8ec4d455,transparent 58%),radial-gradient(ellipse at 22% 100%,#5ab5bd44,transparent 62%),linear-gradient(125deg,#102b3c,#1c2943 58%,#342b4b)!important;
 }
 .mt-theme-w26-midnight,
 .mt-shop-preview.mt-theme-w26-midnight{
-  background:linear-gradient(90deg,rgba(10,19,34,.91),rgba(18,34,53,.52)),url('assets/shop/winter-midnight-set.svg') center/cover!important;
+  background:radial-gradient(circle at 82% 18%,#e8c98a55 0 3%,transparent 3.5%),radial-gradient(ellipse at 82% 0%,#6b8eb455,transparent 55%),linear-gradient(135deg,#0d1729,#1b2b42 62%,#111b30)!important;
 }
 .mt-theme-winter-fireworks,
 .mt-shop-preview.mt-theme-winter-fireworks{
-  background:linear-gradient(90deg,rgba(18,26,43,.92),rgba(44,40,58,.5)),url('assets/shop/winter-fireworks.svg') center/cover!important;
+  background:radial-gradient(circle at 78% 22%,#e8c98a88 0 2px,transparent 3px),radial-gradient(circle at 84% 31%,#9fd8f088 0 2px,transparent 3px),radial-gradient(circle at 68% 12%,#e8c98a66 0 1px,transparent 2px),linear-gradient(130deg,#17253a,#30263f 68%,#172b3b)!important;
 }
 .mt-theme-winter-queen,
 .mt-shop-preview.mt-theme-winter-queen{
-  background:linear-gradient(90deg,rgba(16,28,44,.92),rgba(36,54,76,.52)),url('assets/shop/winter-queen.svg') center/cover!important;
+  background:radial-gradient(ellipse at 80% 0%,#d9eff844,transparent 58%),linear-gradient(130deg,#15283f,#263e59 58%,#182a42)!important;
 }
 .mt-frame-w26-frost .mt-shop-avatar,
 .mt-frame-w26-frost .mt-hero-avatar-ring,
