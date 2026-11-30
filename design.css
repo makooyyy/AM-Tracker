@@ -1657,3 +1657,29 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
   .mt-profile-page .mt-hero-id .mt-shop-badge{max-width:100%;white-space:normal;}
 }
 
+
+
+/* Shared interaction polish: predictable focus, touch targets and disabled states. */
+:where(button,a,input,select,textarea,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(button,a,[role="button"]):focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed!important;opacity:.48;filter:saturate(.65)}
+:where(input,select,textarea){min-width:0;max-width:100%}
+:where(button,a){overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+  :where(*,*::before,*::after){scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* Reader analytics */
+.mt-reading-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:142px;padding:12px 2px 0}
+.mt-reading-month{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0;height:100%}
+.mt-reading-month-bar{height:92px;width:min(100%,28px);display:flex;align-items:flex-end;justify-content:center;border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--pink) 8%,transparent);overflow:hidden}
+.mt-reading-month-bar span{display:block;width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--pink),color-mix(in srgb,var(--pink) 45%,var(--cyan,#8ec5e6)));box-shadow:0 0 16px color-mix(in srgb,var(--pink) 28%,transparent)}
+.mt-reading-month strong{font-size:11px;font-variant-numeric:tabular-nums}
+.mt-reading-month small{font-size:9px;color:var(--text-muted);text-transform:capitalize}
+.mt-reading-totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--card-border)}
+.mt-reading-totals>div{display:flex;flex-direction:column;gap:4px}
+.mt-reading-totals strong{font-size:22px;font-variant-numeric:tabular-nums}
+.mt-reading-totals span{font-size:10px;color:var(--text-muted)}
+.mt-catalog-recent{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;color:var(--text-muted);font-size:10px}
+.mt-catalog-recent button{max-width:100%;padding:6px 10px;border:1px solid var(--card-border);border-radius:18px;background:var(--input-bg);color:var(--text-primary);font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.mt-reading-chart{gap:5px}.mt-reading-month-bar{width:22px}.mt-reading-totals strong{font-size:19px}}
