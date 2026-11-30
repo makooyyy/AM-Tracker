@@ -1511,6 +1511,21 @@
     });
     return out;
   }
+  function sanitizeImportedWinter(obj) {
+    var out={opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
+    if(!isPlainObject(obj))return out;
+    out.opened=Array.from(new Set((Array.isArray(obj.opened)?obj.opened:[]).map(Number).filter(function(n){return Number.isInteger(n)&&n>=1&&n<=31;})));
+    out.flakes=Math.max(0,Math.floor(Number(obj.flakes)||0));out.coins=Math.max(0,Math.floor(Number(obj.coins)||0));
+    out.owned=Array.from(new Set((Array.isArray(obj.owned)?obj.owned:[]).filter(function(id){return typeof id==='string'&&!!Features.shopItem(id);})));
+    out.boosts=(Array.isArray(obj.boosts)?obj.boosts:[]).filter(function(b){return isPlainObject(b)&&[50,100,200].includes(Number(b.pct))&&Number.isFinite(Number(b.expires));}).map(function(b){return {pct:Number(b.pct),expires:Number(b.expires)};});
+    if(isPlainObject(obj.purchases))Object.keys(obj.purchases).slice(0,100).forEach(function(k){out.purchases[k]=Math.max(0,Math.floor(Number(obj.purchases[k])||0));});
+    ['streak','maxStreak','collected','spent'].forEach(function(k){out[k]=Math.max(0,Math.floor(Number(obj[k])||0));});
+    out.lastDay=typeof obj.lastDay==='string'&&/^2026-12-([0-2][0-9]|3[01]|0[1-9])$/.test(obj.lastDay)?obj.lastDay:'';
+    ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
+    if(Number.isInteger(obj.pouchDay)&&obj.pouchDay>=1&&obj.pouchDay<=31)out.pouchDay=obj.pouchDay;
+    if(isPlainObject(obj.stats))out.stats={xp:Math.max(0,Math.floor(Number(obj.stats.xp)||0)),coins:Math.max(0,Math.floor(Number(obj.stats.coins)||0))};
+    return out;
+  }
 
   /* ---------- persistence ---------- */
   // Reads the pre-IndexedDB localStorage format — used both as the one-time
@@ -5861,7 +5876,7 @@
       // just without those.
       var backup = {
         format: "am-tracker-backup",
-        version: 7,
+        version: 8,
         exportedAt: new Date().toISOString(),
         shop: state.shop,
         manhwas: state.manhwas,
@@ -5871,6 +5886,7 @@
         activityLog: state.activityLog,
         totalXp: state.totalXp,
         unlockedAchievements: state.unlockedAchievements,
+        winter: state.winter,
         profile: state.profile
       };
       var json = JSON.stringify(backup, null, 2);
@@ -6022,6 +6038,7 @@
             var manhwas, awardWinners, awardCandidates, awardEditUsed, hasAwards;
             var activityLog = null, hasLog = false;
             var totalXp = null, unlockedAchievements = null, hasProgress = false;
+            var winter = null, hasWinter = false;
             var profile = null;
             var rawList;
 
@@ -6045,6 +6062,7 @@
                 unlockedAchievements = sanitizeImportedAchievements(parsed.unlockedAchievements);
                 hasProgress = true;
               }
+              if (isPlainObject(parsed.winter)) { winter=sanitizeImportedWinter(parsed.winter);hasWinter=true; }
               // v5+: nickname, bio and avatar.
               if (isPlainObject(parsed.profile)) profile = sanitizeProfile(parsed.profile);
             } else {
@@ -6060,7 +6078,7 @@
             var confirmMsg = "Заменить текущий список (" + state.manhwas.length +
               ") данными из файла (" + manhwas.length + ")? Текущие оценки" +
               (hasAwards ? ", награды" : "") + (hasLog ? ", дневник активности" : "") +
-              (hasProgress ? ", XP и достижения" : "") + " будут удалены.";
+              (hasProgress ? ", XP и достижения" : "") + (hasWinter ? ", прогресс зимнего события" : "") + " будут удалены.";
             if (cleaned.skipped > 0) {
               confirmMsg += " Повреждённых записей пропущено: " + cleaned.skipped + ".";
             }
@@ -6087,6 +6105,7 @@
                 state.awardEditUsed = awardEditUsed;
               }
               if (hasLog) state.activityLog = activityLog;
+              if (hasWinter) { state.winter=winter; saveWinter(); }
               if (hasProgress) {
                 state.totalXp = totalXp;
                 state.shop=Features.cleanShop(parsed.shop === undefined ? state.shop : parsed.shop,totalXp+((state.winter&&state.winter.coins)||0));saveShop();
