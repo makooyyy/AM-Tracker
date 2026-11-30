@@ -4540,13 +4540,14 @@
     if(day<today){if(!(state.winter.freezes>0)||state.winter.flakes<5)return false;state.winter.freezes--;state.winter.flakes-=5;state.winter.flakes+=3;state.winter.collected=(state.winter.collected||0)+3;}
     var mult=state.winter.doubleNext?2:1;state.winter.doubleNext=false;
     var xp=(r.xp||0)*mult,coins=(r.coins||0)*mult,flakes=(r.snowflakes||0)*mult;var historyCoins=coins,historyXp=xp,historyFlakes=flakes,historyItem='';
-    if(r.type==='double')state.winter.doubleNext=true;
-    if(r.type==='boost'||r.type==='finale')state.winter.boosts.push({pct:r.boost||50,expires:Date.now()+(r.duration||24)*3600000});
+    if(r.type==='double'){state.winter.doubleNext=true;historyItem='Следующий подарок будет удвоен';}
+    if(r.type==='boost'||r.type==='finale'){state.winter.boosts.push({pct:r.boost||50,expires:Date.now()+(r.duration||24)*3600000});historyItem='Бонус +'+(r.boost||50)+'% XP · '+(r.duration||24)+' ч.';}
     if(r.type==='surprise'){var n=Math.floor(Math.random()*4);if(n===0)xp+=40;else if(n===1)coins+=60;else if(n===2)flakes+=5;else {grantWinterItem('badge-w26-advent-snow');historyItem=Features.shopItem('badge-w26-advent-snow').name;}}
+    historyFlakes=flakes;historyXp=xp;historyCoins=coins;
     grantWinterXp(xp,coins);state.winter.flakes+=flakes;
     if(r.reward){grantWinterItem(r.reward);historyItem=Features.shopItem(r.reward).name;}(r.items||[]).forEach(function(id){grantWinterItem(id);var it=Features.shopItem(id);if(it)historyItem+=(historyItem?', ':'')+it.name;});
-    if(day<today){historyFlakes-=2;}
-    recordWinterHistory('reward','Подарок адвента · день '+day,{flakes:historyFlakes,xp:xp,coins:coins},historyItem,'advent:'+day);
+    if(day<today){historyFlakes-=2;historyItem+=(historyItem?' · ':'')+'Использована заморозка';}
+    recordWinterHistory('reward','Подарок адвента · день '+day,{flakes:historyFlakes,xp:historyXp,coins:historyCoins},historyItem,'advent:'+day);
     state.winter.opened.push(day);state.winter.opened.sort(function(x,y){return x-y;});
     saveWinter();return true;
   }
@@ -4558,7 +4559,7 @@
     var list=final?Features.winterFinalShopItems:Features.winterShopItems,it=list.find(function(x){return x.id===id;});
     var w=Features.winterWindow(Date.now()),finalDay=w.active&&new Date().getDate()===31;
     if(!it||!w.active||(final&&!finalDay)||(!final&&finalDay)||state.winter.flakes<(it.price||0))return false;
-    var purchaseKey=winterPurchaseKey(id,it.period),used=state.winter.purchases[purchaseKey]||0;
+    var purchaseKey=winterPurchaseKey(id,it.period),used=state.winter.purchases[purchaseKey]||0,purchaseXp=0,purchaseCoins=0,purchaseFlakes=0,purchaseItem='';
     if(it.type==='snowflake'){
       if(id==='free_pouch'&&(state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3))return false;
       if(id==='final_gift'&&state.winter.finalGift)return false;
@@ -4567,14 +4568,15 @@
     } else {
       if(it.limit&&used>=it.limit)return false;
       state.winter.flakes-=it.price;state.winter.spent=(state.winter.spent||0)+it.price;state.winter.purchases[purchaseKey]=used+1;
-      if(it.item)grantWinterItem(it.item);
-      if(id==='winter-queen-set') ['theme-winter-queen','frame-winter-rose','badge-winter-flower'].forEach(grantWinterItem);
-      if(id==='midnight_set') ['theme-winter-fireworks','frame-winter-sparkler','badge-winter-newyear-night'].forEach(grantWinterItem);
+      if(it.item){grantWinterItem(it.item);var purchasedItem=Features.shopItem(it.item);purchaseItem=purchasedItem?purchasedItem.name:'';}
+      if(id==='winter-queen-set'){['theme-winter-queen','frame-winter-rose','badge-winter-flower'].forEach(grantWinterItem);purchaseItem='Комплект «Зимняя королева»';}
+      if(id==='midnight_set'){['theme-winter-fireworks','frame-winter-sparkler','badge-winter-newyear-night'].forEach(grantWinterItem);purchaseItem='Комплект «Новогодняя ночь»';}
       if(it.type==='boost')state.winter.boosts.push({pct:id==='boost200'?200:id==='boost100'?100:50,expires:Date.now()+(id==='boost100'||id==='boost200'?12:24)*3600000});
-      if(it.type==='convert'){if(id==='convert_xp'||id==='final_xp')grantWinterXp(id==='convert_xp'?200:150,0);else grantWinterXp(0,id==='convert_coins'?200:150);}
-      if(it.type==='surprise'){if(it.big){var rare=id==='mega_chest'?['theme-winter-fireworks','frame-winter-sparkler','badge-winter-newyear-night']:['theme-winter-aurora','frame-winter-throne','badge-winter-bars'];grantWinterItem(rare[Math.floor(Math.random()*rare.length)]);}else{var n=Math.floor(Math.random()*4);if(n===0)grantWinterXp(60,0);else if(n===1)grantWinterXp(0,80);else if(n===2)state.winter.flakes+=8;else grantWinterItem('badge-w26-advent-star');}}
+      if(it.type==='convert'){if(id==='convert_xp'||id==='final_xp'){purchaseXp=id==='convert_xp'?200:150;grantWinterXp(purchaseXp,0);}else{purchaseCoins=id==='convert_coins'?200:150;grantWinterXp(0,purchaseCoins);}}
+      if(it.type==='boost')purchaseItem=purchaseItem||'Бонус опыта на ограниченное время';
+      if(it.type==='surprise'){if(it.big){var rare=id==='mega_chest'?['theme-winter-fireworks','frame-winter-sparkler','badge-winter-newyear-night']:['theme-winter-aurora','frame-winter-throne','badge-winter-bars'],rareId=rare[Math.floor(Math.random()*rare.length)];grantWinterItem(rareId);purchaseItem=Features.shopItem(rareId).name;}else{var n=Math.floor(Math.random()*4);if(n===0){purchaseXp=60;grantWinterXp(purchaseXp,0);}else if(n===1){purchaseCoins=80;grantWinterXp(0,purchaseCoins);}else if(n===2){purchaseFlakes=8;state.winter.flakes+=8;state.winter.collected=(state.winter.collected||0)+8;}else{grantWinterItem('badge-w26-advent-star');purchaseItem=Features.shopItem('badge-w26-advent-star').name;}}}
     }
-    if(it.type!=='snowflake')recordWinterHistory('purchase','Покупка · '+it.name,{flakes:-it.price},it.item?Features.shopItem(it.item).name:'','purchase:'+purchaseKey+':'+(used+1));
+    if(it.type!=='snowflake')recordWinterHistory('purchase','Покупка · '+it.name,{flakes:-it.price+purchaseFlakes,xp:purchaseXp,coins:purchaseCoins},purchaseItem,'purchase:'+purchaseKey+':'+(used+1)+':'+Date.now());
     saveWinter();playWinterChime(820);return true;
   }
   function renderWinterShop(forceFinal){
