@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if (name === 'sync.js') body = '';
     if (name === 'app.js') body = body.toString().replace(
       '/* ---------- boot ---------- */',
-      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, checkAchievements, openWinterAdvent, buyWinterItem}; /* ---------- boot ---------- */'
+      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem}; /* ---------- boot ---------- */'
     );
     res.end(body);
   });
@@ -64,6 +64,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('[data-tab="journey"]').click();
     await page.locator('[data-journey-section="winter"]').click();
     assert.equal(await page.locator('.mt-winter-quest.earned').count(),7);
+    await page.clock.setFixedTime(new Date(2026,11,31,12));
+    await page.evaluate(()=>{e2e.state.winter.flakes=200;e2e.saveWinter();e2e.render();});
+    await page.locator('[data-advent-day="31"]').click();
+    assert.ok(await page.evaluate(()=>e2e.state.winter.opened.includes(31)));
+    await page.locator('[data-winter-buy="fireworks"]').click();
+    assert.ok(await page.evaluate(()=>e2e.state.winter.owned.includes('theme-winter-fireworks')));
+    await page.locator('[data-winter-buy="final_gift"]').click();
+    assert.equal(await page.evaluate(()=>e2e.state.winter.finalGift),true);
+    await page.clock.setFixedTime(new Date(2027,0,1,12));
+    await page.locator('[data-tab="journey"]').click();
+    await page.locator('[data-archive-open="winter"]').click();
+    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),true);
     assert.deepEqual(errors,[]);
     console.log('PASS Winter Tale: quest count, advent rewards, preview, snowflake shop, mobile widths, all seven quests, profile persistence');
   } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
