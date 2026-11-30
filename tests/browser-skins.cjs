@@ -49,6 +49,6 @@ for(const width of [320,390,1280]){
   await ctx.close();
 }
 assert.equal(errs.length,0,errs.join('; '));
-console.log('PASS: four looks (By season, Сияние, Classic, Halloween): default, switching, reload, event window, three widths');
+console.log('PASS: five looks (By season, Winter Tale, Glow, Classic, Halloween): default, switching, reload, event window, three widths');
 await browser.close();server.close();
 })().catch(e=>{console.error(e);process.exit(1)});
