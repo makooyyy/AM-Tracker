@@ -63,3 +63,46 @@ html.mt-winter-site .mt-bg{background-color:#131b28;background-image:radial-grad
 @keyframes mtWinterCollect{to{transform:translateY(-42px) scale(.6);opacity:0}}
 @keyframes mtWinterFireworks{0%,100%{filter:drop-shadow(0 0 2px #e8c98a)}50%{filter:drop-shadow(0 0 14px #e8c98a) drop-shadow(0 0 22px #7fb8d8)}}
 html.mt-reduce-motion .mt-winter *,html.mt-reduce-motion #winter-floating-flake{animation:none!important;transition:none!important}
+
+/* Full-screen seasonal scene, matching the desktop event concept on phones too. */
+html.mt-winter-active,
+html.mt-winter-active body{background:#131b28}
+html.mt-winter-active .mt-bg{
+  min-height:100vh;
+  background:
+    linear-gradient(180deg,rgba(19,27,40,.38) 0,rgba(19,27,40,.82) 390px,rgba(19,27,40,.97) 760px,#131b28 100%),
+    url('assets/shop/winter-valley.svg') top center / max(1200px,100vw) 600px no-repeat,
+    #131b28;
+  background-color:#131b28;
+}
+#mt-winter-snow{
+  position:fixed;inset:0;z-index:9998;overflow:hidden;
+  pointer-events:none;contain:strict;
+}
+#mt-winter-snow i{
+  position:absolute;top:-12px;display:block;
+  width:var(--flake-size);height:var(--flake-size);
+  border-radius:50%;background:#e8f4ff;
+  opacity:var(--flake-opacity);filter:blur(var(--flake-blur));
+  box-shadow:0 0 5px #d9efff66;
+  animation:mtWinterFall var(--flake-duration) linear var(--flake-delay) infinite;
+  will-change:transform;
+}
+@keyframes mtWinterFall{
+  0%{transform:translate3d(0,-12px,0)}
+  50%{transform:translate3d(var(--flake-drift),52vh,0)}
+  100%{transform:translate3d(calc(var(--flake-drift)*-.45),105vh,0)}
+}
+@media(max-width:600px){
+  html.mt-winter-active .mt-bg{
+    background:
+      linear-gradient(180deg,rgba(19,27,40,.28) 0,rgba(19,27,40,.78) 330px,rgba(19,27,40,.97) 700px,#131b28 100%),
+      url('assets/shop/winter-valley.svg') top center / 1200px 600px no-repeat,
+      #131b28;
+  }
+  #mt-winter-snow i{box-shadow:0 0 4px #d9efff55}
+}
+@media(prefers-reduced-motion:reduce){
+  #mt-winter-snow{display:none!important}
+  html.mt-winter-active .mt-winter-hero:after{animation:none!important}
+}
