@@ -1096,3 +1096,18 @@ html.mt-winter-active .mt-detail-overview img {
     outline-offset: 3px;
   }
 }
+
+
+/* Mobile touch-state contrast and consistent library sort-chip shape. */
+@media (max-width: 600px) {
+  html.mt-winter-site body :where(button,[role="button"]):is(:hover,:active,[aria-pressed="true"],.active,.selected) {
+    color: #eef7ff !important;
+    border-color: rgba(170,220,244,.68) !important;
+    background: linear-gradient(145deg,rgba(43,76,103,.98),rgba(24,46,68,.99)) !important;
+    box-shadow: 0 3px 14px rgba(2,10,20,.30),inset 0 1px rgba(239,249,255,.12) !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,.38) !important;
+  }
+  html.mt-winter-site body .mt-library-controls .mt-sort-btn {
+    border-radius: 999px !important;
+  }
+}
