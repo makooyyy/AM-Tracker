@@ -296,11 +296,21 @@
       ['flakes','coins','freezes','collected','spent','maxStreak'].forEach(function(k){mw[k]=Math.max(Number(lw[k])||0,Number(rw[k])||0);if(k==='freezes')mw[k]=Math.min(3,mw[k]);});
       /* Reconcile the wallet from monotonic totals so an older device snapshot cannot restore already-spent flakes. */
       if((Number(mw.collected)||0)+(Number(mw.spent)||0)>0)mw.flakes=Math.max(0,(Number(mw.collected)||0)-(Number(mw.spent)||0));
-      ['opened','owned'].forEach(function(k){mw[k]=Array.from(new Set((Array.isArray(lw[k])?lw[k]:[]).concat(Array.isArray(rw[k])?rw[k]:[])));});
+      ['opened','owned','milestones'].forEach(function(k){mw[k]=Array.from(new Set((Array.isArray(lw[k])?lw[k]:[]).concat(Array.isArray(rw[k])?rw[k]:[])));});
+      mw.pouchClaimedAt=Math.max(Number(lw.pouchClaimedAt)||0,Number(rw.pouchClaimedAt)||0);
+      if(mw.pouchClaimedAt){var pouchSource=(Number(lw.pouchClaimedAt)||0)>=(Number(rw.pouchClaimedAt)||0)?lw:rw;mw.pouchDay=pouchSource.pouchDay;}
+      var localRandomDay=String(lw.randomDay||''),remoteRandomDay=String(rw.randomDay||''),randomSource=localRandomDay>=remoteRandomDay?lw:rw;
+      mw.randomDay=randomSource.randomDay||'';
+      mw.randomToday=(localRandomDay===remoteRandomDay)?Math.max(Number(lw.randomToday)||0,Number(rw.randomToday)||0):Math.max(0,Number(randomSource.randomToday)||0);
+      mw.randomToday=Math.min(15,mw.randomToday);
+      mw.lastSpawn=Math.max(Number(lw.lastSpawn)||0,Number(rw.lastSpawn)||0);
       mw.purchases=Object.assign({},lw.purchases||{});Object.keys(rw.purchases||{}).forEach(function(k){mw.purchases[k]=Math.max(Number(mw.purchases[k])||0,Number(rw.purchases[k])||0);});
       mw.boosts=(Array.isArray(lw.boosts)?lw.boosts:[]).concat(Array.isArray(rw.boosts)?rw.boosts:[]).filter(function(b,i,all){return b&&all.findIndex(function(x){return x&&x.pct===b.pct&&x.expires===b.expires;})===i;});
       var historyById={};(Array.isArray(lw.history)?lw.history:[]).concat(Array.isArray(rw.history)?rw.history:[]).forEach(function(e){if(e&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(Number(e.ts))&&!historyById[e.id])historyById[e.id]=e;});mw.history=Object.keys(historyById).map(function(id){return historyById[id];}).sort(function(a,b){return (Number(a.ts)||0)-(Number(b.ts)||0);}).slice(-500);
-      var latest=(String(lw.lastDay||'')>=String(rw.lastDay||''))?lw:rw;mw.lastDay=latest.lastDay||'';mw.streak=latest.streak||0;
+      function winterDayOrder(value){var match=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(value||''));return match?Number(match[1])*10000+Number(match[2])*100+Number(match[3]):0;}
+      var latest=winterDayOrder(lw.lastDay)>=winterDayOrder(rw.lastDay)?lw:rw;
+      if(latest.lastDay){var dayMatch=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(latest.lastDay));mw.lastDay=dayMatch?dayMatch[1]+'-'+String(Number(dayMatch[2])).padStart(2,'0')+'-'+String(Number(dayMatch[3])).padStart(2,'0'):'';}else mw.lastDay='';
+      mw.streak=latest.streak||0;
       mw.doubleNext=!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
       mw.stats={xp:Math.max(Number(lw.stats&&lw.stats.xp)||0,Number(rw.stats&&rw.stats.xp)||0),coins:Math.max(Number(lw.stats&&lw.stats.coins)||0,Number(rw.stats&&rw.stats.coins)||0)};
       var merged = { x: Math.max(local.x || 0, remoteP.x || 0), a: unionAch(local.a, remoteP.a), w:mw };
