@@ -109,3 +109,28 @@ html.mt-winter-active .mt-bg{
 
 html.mt-winter-active{--pink:#7fb8d8;--amber:#e8c98a;--cyan:#9fd8c0;color-scheme:dark}
 html.mt-winter-active body{color:#e8eef6}
+
+
+/* Daily advent welcome: reveal the reward only after the user claims it. */
+.mt-winter-entry-dialog{
+  width:min(420px,calc(100vw - 32px));max-width:420px;padding:28px 24px 22px;
+  border:1px solid #e8c98a88;border-radius:22px;
+  color:#e8f4ff;background:
+    radial-gradient(ellipse at 50% 0,rgba(127,184,216,.2),transparent 65%),
+    linear-gradient(145deg,#24364c,#172333);
+  text-align:center;box-shadow:0 24px 90px #0009;
+}
+.mt-winter-entry-dialog::backdrop{background:rgba(4,9,16,.76);backdrop-filter:blur(5px)}
+.mt-winter-entry-art{font-size:54px;line-height:1.2;margin-bottom:12px;filter:drop-shadow(0 0 16px #e8c98a66)}
+.mt-winter-entry-dialog h2{font:500 34px/1.05 Georgia,serif;color:#e8f4ff;margin:12px 0}
+.mt-winter-entry-dialog h2 em{color:#e8c98a}
+.mt-winter-entry-dialog p{color:#b9c9d9;font-size:13px;line-height:1.6;margin:0 0 20px}
+.mt-winter-entry-dialog [data-winter-entry-claim]{
+  display:block;width:100%;border:1px solid #f1dba8;border-radius:12px;padding:13px 18px;
+  background:linear-gradient(120deg,#e8c98a,#cda968);color:#182334;font-weight:800;
+  cursor:pointer;box-shadow:0 5px 18px #e8c98a22;
+}
+.mt-winter-entry-dialog [data-winter-entry-claim]:hover{filter:brightness(1.06)}
+.mt-winter-entry-later{margin-top:12px;border:0;background:transparent;color:#9eb2c7;padding:8px 14px;cursor:pointer;font-size:12px}
+.mt-winter-cell small{font-size:14px;line-height:1}
+@media(max-width:600px){.mt-winter-entry-dialog{padding:24px 20px 18px}.mt-winter-entry-dialog h2{font-size:30px}}
