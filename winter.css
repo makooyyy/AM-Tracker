@@ -891,3 +891,14 @@ html.mt-winter-site .mt-library-list .mt-grid-card > .mt-cover{
   background-size:cover !important;
   background-position:center center !important;
 }
+
+
+/* Winter bottom navigation: remove both full-width glass layers.
+   Keep the individual tab buttons (and their active highlight) styled. */
+html.mt-winter-site body :where(.mt-tabbar-inner,.mt-tabbar,.mt-bottom-nav,.mt-mobile-nav){
+  border-color:transparent !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
