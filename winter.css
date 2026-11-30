@@ -1,0 +1,39 @@
+/* AM Tracker · Winter Tale 2026 */
+:root{--mt-w-frost:#7fb8d8;--mt-w-snow:#e8f4ff;--mt-w-gold:#e8c98a}
+html.mt-winter-site{--pink:#7fb8d8;--amber:#e8c98a;--cyan:#9fd8c0}
+html.mt-winter-site body{background:#131b28;color:#e8eef6}
+html.mt-winter-site .mt-bg{background-color:#131b28;background-image:radial-gradient(ellipse 900px 460px at 50% -10%,rgba(127,184,216,.16),transparent 60%)}
+.mt-winter{color:#e8eef6;max-width:900px;margin:0 auto;padding:10px 0 42px}
+.mt-winter-hero{position:relative;overflow:hidden;padding:38px 30px 34px;border:1px solid #7fb8d844;border-radius:22px;background:linear-gradient(125deg,#1d2b40f2,#182335f5),url('assets/shop/winter-valley.svg') center/cover}
+.mt-winter-hero:after{content:"✦  ❄  ✧  ❄  ✦";position:absolute;right:18px;top:18px;color:#e8c98a88;letter-spacing:14px;font-size:20px;pointer-events:none}
+.mt-winter-hero h2{font:500 clamp(38px,7vw,62px)/.98 Georgia,serif;color:#e8f4ff;margin:20px 0 14px}
+.mt-winter-hero h2 em,.mt-winter-section-head h3 em,.mt-winter-intro h3{color:#e8c98a;font-style:italic}
+.mt-winter-hero p{color:#c3d2e1;line-height:1.7}
+.mt-winter-date{display:inline-block;margin-top:18px;color:#9fcbe4;font-size:12px;letter-spacing:.08em}
+.mt-winter-progress,.mt-winter-advent,.mt-winter-intro,.mt-winter-shop,.mt-winter-rules{margin-top:18px;padding:20px;border:1px solid #7fb8d833;border-radius:18px;background:linear-gradient(145deg,#222d3f,#1a2535)}
+.mt-winter-progress>div{display:flex;align-items:baseline;gap:10px}.mt-winter-progress strong{font:700 24px Georgia;color:#e8c98a}.mt-winter-progress span,.mt-winter-progress p{color:#a7b6c8;font-size:12px}
+.mt-winter progress{width:100%;height:8px;margin:12px 0;accent-color:#7fb8d8}
+.mt-winter-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.mt-winter-section-head h3,.mt-winter-shop h3{font:500 27px Georgia;color:#e8f4ff;margin-top:5px}
+.mt-winter-section-head>b{font-size:12px;color:#e8c98a}
+.mt-winter-balance{margin:8px 0 14px;color:#b9d8ea;font-weight:700;font-size:13px}
+.mt-winter-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.mt-winter-cell{min-width:0;aspect-ratio:1;border:1px solid #7fb8d844;border-radius:12px;background:#172333;color:#d9e8f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mt-winter-cell span{font-weight:800;font-size:clamp(14px,2.4vw,20px)}.mt-winter-cell small{font-size:11px;color:#a7cde2}
+.mt-winter-cell:disabled{opacity:.42}.mt-winter-cell.available{cursor:pointer;background:linear-gradient(145deg,#34445a,#1e3045);border-color:#e8c98a;box-shadow:0 0 14px #e8c98a22}.mt-winter-cell.opened{background:#213b3d;border-color:#9fd8c077;color:#b5e7d2}
+.mt-winter-hint{margin-top:12px;color:#a7b6c8;font-size:11px}
+.mt-winter-intro h3{font:500 30px Georgia;margin-bottom:8px}.mt-winter-intro p{color:#a7b6c8;line-height:1.65;font-size:13px}
+.mt-winter-preview-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.mt-winter-preview{display:flex;flex-direction:column;gap:5px;padding:18px;border-radius:14px;background:linear-gradient(120deg,#1d3348,#243a4a),url('assets/shop/winter-night.svg') center/cover;border:1px solid #7fb8d844;color:#e8f4ff}
+.mt-winter-preview span{font-size:12px;color:#bdd2e2}
+.mt-winter-quests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.mt-winter-quest{padding:16px;border:1px solid #7fb8d833;border-radius:16px;background:#202c3d;min-width:0}
+.mt-winter-quest.earned{border-color:#9fd8c077;background:linear-gradient(145deg,#233a3c,#202c3d)}.mt-winter-quest.finale{grid-column:1/-1}
+.mt-winter-quest-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.mt-winter-quest-top>span{font-size:20px;color:#e8c98a}.mt-winter-quest-top small{font-size:9px;letter-spacing:.08em;color:#9fcbe4;flex:1}.mt-winter-quest-top b{font-size:11px;color:#e8c98a}
+.mt-winter-quest h3{font:500 20px Georgia;color:#e8f4ff;margin-bottom:6px}.mt-winter-quest p{font-size:12px;line-height:1.55;color:#a7b6c8;min-height:38px}
+.mt-winter-reward{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #7fb8d822;font-size:11px;color:#b9d8ea}.mt-winter-reward strong{color:#e8c98a;white-space:nowrap}
+.mt-winter-shop-head p{margin-top:8px;color:#a7b6c8}.mt-winter-shop-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #7fb8d822}.mt-winter-shop-item strong{color:#e8f4ff}.mt-winter-shop-item p{font-size:11px;color:#a7b6c8}.mt-winter-shop-item>b{color:#e8c98a;white-space:nowrap}.mt-winter-shop-item button:disabled{opacity:.45}
+.mt-winter-rules{color:#a7b6c8;font-size:12px;line-height:1.7}.mt-winter-rules summary{cursor:pointer;color:#e8c98a;font-weight:700}
+@keyframes mtWinterFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(9deg)}}
+@media(max-width:600px){.mt-winter{padding-top:0}.mt-winter-hero{padding:28px 20px}.mt-winter-grid{gap:5px}.mt-winter-cell{border-radius:8px}.mt-winter-quests{grid-template-columns:1fr}.mt-winter-quest.finale{grid-column:auto}.mt-winter-shop-item{grid-template-columns:minmax(0,1fr) auto}.mt-winter-shop-item button{grid-column:1/-1;width:100%}.mt-winter-progress,.mt-winter-advent,.mt-winter-intro,.mt-winter-shop,.mt-winter-rules{padding:15px}}
+@media(prefers-reduced-motion:reduce){.mt-winter *{animation:none!important;scroll-behavior:auto!important}}
