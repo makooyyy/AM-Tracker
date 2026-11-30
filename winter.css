@@ -37,3 +37,21 @@ html.mt-winter-site .mt-bg{background-color:#131b28;background-image:radial-grad
 @keyframes mtWinterFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(9deg)}}
 @media(max-width:600px){.mt-winter{padding-top:0}.mt-winter-hero{padding:28px 20px}.mt-winter-grid{gap:5px}.mt-winter-cell{border-radius:8px}.mt-winter-quests{grid-template-columns:1fr}.mt-winter-quest.finale{grid-column:auto}.mt-winter-shop-item{grid-template-columns:minmax(0,1fr) auto}.mt-winter-shop-item button{grid-column:1/-1;width:100%}.mt-winter-progress,.mt-winter-advent,.mt-winter-intro,.mt-winter-shop,.mt-winter-rules{padding:15px}}
 @media(prefers-reduced-motion:reduce){.mt-winter *{animation:none!important;scroll-behavior:auto!important}}
+
+.mt-winter{position:relative;isolation:isolate}
+.mt-winter:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.34;background-image:radial-gradient(2px 2px at 12% 18%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 40% 42%,#e8f4ff 98%,transparent),radial-gradient(2px 2px at 76% 22%,#e8f4ff 98%,transparent),radial-gradient(1px 1px at 90% 68%,#e8f4ff 98%,transparent);background-size:190px 190px;animation:mtWinterSnow 18s linear infinite}
+.mt-winter-hero:after{animation:mtWinterTwinkle 3s ease-in-out infinite}
+.mt-winter-widget{margin:0 0 16px;padding:12px 15px;border:1px solid #7fb8d855;border-radius:14px;background:linear-gradient(110deg,#1d2b40,#243a4b);color:#e8f4ff}
+.mt-winter-widget summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-weight:700}
+.mt-winter-widget summary::-webkit-details-marker{display:none}
+.mt-winter-widget .mt-winter-widget-body{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;color:#b9d8ea;font-size:12px}
+.mt-winter-widget .mt-ghost-btn{margin:0}
+.mt-winter-stats{margin-top:16px;padding:18px;border:1px solid #7fb8d833;border-radius:16px;background:#202c3d}
+.mt-winter-stats h3{font:500 22px Georgia;color:#e8c98a;margin-bottom:12px}
+.mt-winter-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mt-winter-stat{padding:10px;border-radius:10px;background:#182638;min-width:0}
+.mt-winter-stat b{display:block;color:#e8f4ff;font-size:19px}.mt-winter-stat span{font-size:10px;color:#a7b6c8}
+.mt-winter-countdown{font-variant-numeric:tabular-nums;color:#e8c98a;font-weight:700}
+@keyframes mtWinterSnow{from{background-position:0 -180px,30px -80px,80px -220px,120px -40px}to{background-position:0 700px,30px 620px,80px 480px,120px 660px}}
+@keyframes mtWinterTwinkle{0%,100%{opacity:.5}50%{opacity:1}}
+@media(max-width:600px){.mt-winter-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
