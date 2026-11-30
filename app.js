@@ -527,7 +527,8 @@
       unlocked.forEach(function (a) {
         xpGain += a.xp || 0;
         var q=Features.winterQuests.find(function(x){return x.id===a.id;});
-        if(q){state.winter.coins=(state.winter.coins||0)+q.xp;var flakes=({w26_sparkle:10,w26_stories:15,w26_lights:15,w26_crown:20})[q.id]||0;state.winter.flakes=(state.winter.flakes||0)+flakes;}
+        if(q){state.winter.coins=(state.winter.coins||0)+q.xp;state.winter.stats=state.winter.stats||{xp:0,coins:0};state.winter.stats.xp=(state.winter.stats.xp||0)+q.xp;state.winter.stats.coins=(state.winter.stats.coins||0)+q.xp;var flakes=({w26_sparkle:10,w26_stories:15,w26_lights:15,w26_crown:20})[q.id]||0;state.winter.flakes=(state.winter.flakes||0)+flakes;state.winter.collected=(state.winter.collected||0)+flakes;}
+        if(String(a.id).indexOf('goal_reward_')===0){state.winter.flakes=(state.winter.flakes||0)+5;state.winter.collected=(state.winter.collected||0)+5;}
       });
       saveAchievements();
       if (xpGain) {
@@ -1773,7 +1774,8 @@
     var xpGain = XP_VALUES[type] || 0;
     if (xpGain) {
       var mult=winterXpMultiplier();if(state.winter.doubleNext){mult*=2;state.winter.doubleNext=false;saveWinter();}
-      state.totalXp += Math.round(xpGain*mult);
+      var actualXp=Math.round(xpGain*mult);state.totalXp += actualXp;
+      if(Features.winterWindow(Date.now()).active){state.winter.stats=state.winter.stats||{xp:0,coins:0};state.winter.stats.xp=(state.winter.stats.xp||0)+actualXp;saveWinter();}
       saveXp();
     }
     checkAchievements();
@@ -3581,7 +3583,7 @@
       : null;
 
     var html =
-      '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">Профиль читателя</h1></div>' + renderProfileHero() + renderErrorBanner() +
+      '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">Профиль читателя</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
       '<div class="mt-list" style="padding-top:16px">' +
       renderShopEntry() +
       '<div class="mt-chip-row">' +
@@ -4562,10 +4564,25 @@
     return '<section class="mt-winter-shop"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>Магазин <em>зимы</em></h3><p>Баланс: <strong>'+state.winter.flakes+' ❄</strong></p>'+(finalDay?'<p>Витрина закроется через <strong class="mt-winter-countdown" data-winter-countdown>--:--:--</strong></p>':'')+'</div>'+(!w.active?(w.ended?'<p>Архив магазина — покупки закрыты.</p>':'<p>Магазин закрыт.</p>'):rows)+'</section>';
   }
   function renderWinterFinalShop(){return renderWinterShop(true);}
+
+  function finalizeWinterEvent(){
+    var w=Features.winterWindow(Date.now());if(!w.ended||state.winter.converted)return;
+    var bank=Math.min(500,state.winter.flakes||0);if(bank)grantWinterXp(bank*5,0);
+    state.winter.bank=(state.winter.bank||0)+Math.max(0,(state.winter.flakes||0)-bank);
+    state.winter.converted=true;state.winter.convertedAmount=bank;state.winter.flakes=0;state.winter.streak=0;state.winter.freezes=0;saveWinter();
+  }
+  function renderWinterStats(){
+    if(!Features.winterWindow(Date.now()).ended)return '';
+    finalizeWinterEvent();
+    var q=Features.winterQuests.filter(function(x){return !!state.unlockedAchievements[x.id];}),ids=state.winter.owned.slice();
+    q.forEach(function(x){if(!ids.includes(x.reward))ids.push(x.reward);});
+    var st=state.winter.stats||{},vals=[[state.winter.opened.length+'/31','Ячеек адвента'],[state.winter.collected||0,'Собрано ❄'],[state.winter.spent||0,'Потрачено ❄'],[q.length+'/7','Квестов выполнено'],[ids.length+'/16','Эксклюзивов получено'],[state.winter.maxStreak||0,'Максимальный стрик'],[st.xp||0,'XP от события'],[st.coins||0,'Монет от события']];
+    return '<section class="mt-winter-stats"><h3>Итоги «Зимней сказки»</h3><div class="mt-winter-stats-grid">'+vals.map(function(v){return '<div class="mt-winter-stat"><b>'+v[0]+'</b><span>'+v[1]+'</span></div>';}).join('')+'</div></section>';
+  }
   function renderWinter(){
     var now=Date.now(),w=Features.winterWindow(now),day=w.active?new Date(now).getDate():0;
     if(w.active)updateWinterStreak();
-    if(now>=w.end&&!state.winter.converted){var bank=Math.min(500,state.winter.flakes||0);if(bank)grantWinterXp(bank*5,0);state.winter.bank=(state.winter.bank||0)+Math.max(0,(state.winter.flakes||0)-bank);state.winter.converted=true;state.winter.convertedAmount=bank;state.winter.flakes=0;state.winter.streak=0;saveWinter();}
+    finalizeWinterEvent();
     var p=Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,now),quests=Features.winterQuests;
     var got=quests.filter(function(q){return !!state.unlockedAchievements[q.id];}).length,opened=state.winter.opened||[];
     var preview=winterPreview==='valley'?{name:'Снежная долина',theme:'theme-w26-winter',frame:'frame-w26-frost',badge:'badge-w26-snowflake'}:{name:'Новогодняя ночь',theme:'theme-w26-newyear',frame:'frame-w26-garland',badge:'badge-w26-keeper'};
@@ -6346,7 +6363,7 @@
   loadUsability();
   loadNotifState();
   loadCatalogFilters();
-  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(render).catch(function () { render(); }).then(function () {
+  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();finalizeWinterEvent();}).then(render).catch(function () { render(); }).then(function () {
     if (!window.AMSync) return;
     // Repaint only the status line when the sync state changes (so a form the
     // user is typing into is never wiped); a full render when signing in/out.
