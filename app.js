@@ -3503,7 +3503,7 @@
     state.tab=previous.tab;render();window.scrollTo(0,previous.scroll);
   }
   var uiSettings={reduceMotion:false,largeText:false,eventEffects:true,appearance:'auto'};
-  // Skins: «Сияние» (glow, the main design), classic (the previous design) and the seasonal Halloween one.
+  // Skins: Glow is the shared layout foundation; winter and Halloween recolour every app surface.
   function glowAppearance(){return !halloweenAppearance()&&uiSettings.appearance!=='classic';}
   function halloweenAppearance(){return uiSettings.appearance==='halloween'||(uiSettings.appearance==='auto'&&Features.halloweenWindow(Date.now()).active);}
   function winterAppearance(){
