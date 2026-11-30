@@ -2566,8 +2566,9 @@
       '<div class="mt-header">' +
       (halloweenAppearance() ? '' : '<div class="mt-title-row">' +
       '<div class="mt-brand"><img class="mt-brand-mark" src="icons/mark.svg" alt="" /><div><div class="mt-title">AM TRACKER</div><div class="mt-brand-caption">Твой дневник историй</div></div></div>' +
-      '<button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL +
+      '<div class="mt-title-actions"><button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL +
       (hasUnseen ? '<span class="mt-notify-dot"></span>' : "") + "</button>" +
+      '<button class="mt-icon-round" id="season-settings-open" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2-2 1.2-2-.6-2 3.4 1.5 1.4v3.2L2.5 15l2 3.4 2-.6 2 1.2.5 2h6l.5-2 2-1.2 2 .6 2-3.4-1.5-1.4v-3.2L21.5 9l-2-3.4-2 .6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' +
       "</div>") +
       '<div class="mt-library-intro mt-library-intro-compact">' +
       '<div class="mt-library-stats"><span><strong>' + state.manhwas.length + '</strong> в коллекции</span><span><strong>' +
