@@ -6183,6 +6183,7 @@
     state.shop = {}; state.shopOpen=false; state.accountSettings=false; state.shopPreview=null; state.shopNotice="";
     state.totalXp = 0;
     state.unlockedAchievements = {};
+    state.winter = {opened:[],flakes:0,coins:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false};
     state.profile = emptyProfile(); // another person's nickname/avatar must not leak into a different account
     state.selectedId = null;
     applyingRemote = true;
@@ -6194,6 +6195,7 @@
       saveActivityLog();
       saveXp();
       saveAchievements();
+      saveWinter();
     } finally { applyingRemote = false; }
     render();
   }
