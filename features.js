@@ -329,14 +329,14 @@
     {id:'boost50',name:'Буст XP +50% · 24 ч',type:'boost',price:5,desc:'Ускоряет получение опыта на сутки.'},
     {id:'boost100',name:'Буст XP +100% · 12 ч',type:'boost',price:8,desc:'Удваивает опыт на 12 часов.'},
     {id:'chest',name:'Сюрприз-сундук',type:'surprise',price:15,desc:'Случайная награда: XP, монеты или снежинки.'},
-    {id:'big_chest',name:'Снежный сундук',type:'surprise',price:30,desc:'Гарантированно редкая награда.'},
+    {id:'big_chest',name:'Снежный сундук',type:'surprise',price:30,big:true,desc:'Гарантированно редкая награда.'},
     {id:'winter-flower',name:'Ледяной цветок',type:'badge',price:20,item:'badge-winter-flower',desc:'Эксклюзивный бейдж.'},
     {id:'winter-rose',name:'Зимняя роза',type:'frame',price:35,item:'frame-winter-rose',desc:'Эксклюзивная рамка.'},
     {id:'winter-aurora',name:'Северное сияние',type:'theme',price:50,item:'theme-winter-aurora',desc:'Эксклюзивная тема.'},
     {id:'winter-bars',name:'Снежный барс',type:'badge',price:45,item:'badge-winter-bars',desc:'Эксклюзивный бейдж.'},
     {id:'winter-throne',name:'Морозный трон',type:'frame',price:60,item:'frame-winter-throne',desc:'Эксклюзивная рамка.'},
-    {id:'convert_xp',name:'50 ❄ → 200 XP',type:'convert',price:50,desc:'Обмен снежинок на опыт.'},
-    {id:'convert_coins',name:'50 ❄ → 200 монет',type:'convert',price:50,desc:'Обмен снежинок на монеты.'},
+    {id:'convert_xp',name:'50 ❄ → 200 XP',type:'convert',price:50,limit:3,period:'week',desc:'Обмен снежинок на опыт.'},
+    {id:'convert_coins',name:'50 ❄ → 200 монет',type:'convert',price:50,limit:3,period:'week',desc:'Обмен снежинок на монеты.'},
     {id:'winter-queen-set',name:'Набор «Снежная королева»',type:'bundle',price:100,desc:'Тема, рамка и бейдж.'},
     {id:'free_pouch',name:'Бесплатный мешочек · +5 ❄',type:'snowflake',price:0,desc:'Можно забрать раз в 3 дня.'}
   ];
@@ -347,9 +347,9 @@
     {id:'queen',name:'Снежная королева',type:'theme',price:100,item:'theme-winter-queen'},
     {id:'midnight_set',name:'Набор «Новогодняя полночь»',type:'bundle',price:150},
     {id:'boost200',name:'Буст XP +200% · 12 ч',type:'boost',price:20},
-    {id:'mega_chest',name:'Мега-сундук',type:'surprise',price:60},
-    {id:'final_xp',name:'30 ❄ → 150 XP',type:'convert',price:30},
-    {id:'final_coins',name:'30 ❄ → 150 монет',type:'convert',price:30},
+    {id:'mega_chest',name:'Мега-сундук',type:'surprise',price:60,big:true},
+    {id:'final_xp',name:'30 ❄ → 150 XP',type:'convert',price:30,limit:5,period:'event'},
+    {id:'final_coins',name:'30 ❄ → 150 монет',type:'convert',price:30,limit:5,period:'event'},
     {id:'final_gift',name:'Новогодний подарок · +10 ❄',type:'snowflake',price:0}
   ];
   var halloweenQuests=[
