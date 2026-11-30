@@ -4,6 +4,7 @@
  <radialGradient id="aurora"><stop stop-color="#72c9c4" stop-opacity=".28"/><stop offset=".55" stop-color="#648fc7" stop-opacity=".12"/><stop offset="1" stop-color="#648fc7" stop-opacity="0"/></radialGradient>
  <linearGradient id="mountain" x2="0" y2="1"><stop stop-color="#344b62"/><stop offset="1" stop-color="#17283b"/></linearGradient>
  <linearGradient id="snow" x2="0" y2="1"><stop stop-color="#b8d5e5" stop-opacity=".25"/><stop offset="1" stop-color="#8eb4cb" stop-opacity=".02"/></linearGradient>
+ <linearGradient id="seam" x2="0" y2="1"><stop stop-color="#101a28" stop-opacity="0"/><stop offset="1" stop-color="#101a28"/></linearGradient>
  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#25445a" stop-opacity=".78"/><stop offset="1" stop-color="#101a28"/></linearGradient>
  <radialGradient id="glow"><stop stop-color="#f2d69a" stop-opacity=".85"/><stop offset="1" stop-color="#e7bd77" stop-opacity="0"/></radialGradient>
  <pattern id="stars" width="180" height="220" patternUnits="userSpaceOnUse"><circle cx="18" cy="24" r="1.5" fill="#eaf6ff" opacity=".7"/><circle cx="92" cy="70" r="1" fill="#d8efff" opacity=".55"/><circle cx="145" cy="132" r="1.4" fill="#eaf6ff" opacity=".6"/><circle cx="52" cy="184" r="1" fill="#d8efff" opacity=".45"/></pattern>
@@ -37,5 +38,6 @@
 <path d="M-30 1740 Q140 1630 300 1745 T600 1715 T760 1690V2200H-30Z" fill="url(#snow)"/>
 <g fill="none" stroke="#c5e0ed" stroke-opacity=".16" stroke-width="3"><path d="M-20 1850q140-70 280 0t300 0 190 0"/><path d="M-20 1990q160-65 320 0t300 0 160 0"/></g>
 <g fill="#e8f4ff" opacity=".68"><circle cx="110" cy="820" r="2"/><circle cx="590" cy="760" r="2"/><circle cx="410" cy="930" r="1.6"/><circle cx="260" cy="1220" r="1.7"/><circle cx="520" cy="1540" r="2"/><circle cx="180" cy="1630" r="1.5"/><circle cx="350" cy="2050" r="2"/></g>
+<rect y="1900" width="720" height="300" fill="url(#seam)"/>
 <rect width="720" height="2200" fill="none" stroke="#101a28" stroke-width="2"/>
 </svg>
