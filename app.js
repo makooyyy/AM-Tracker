@@ -5054,8 +5054,26 @@
 
 
   /* ---------- main render ---------- */
+  function syncWinterAtmosphere(){
+    var active=Features.winterWindow(Date.now()).active||Features.winterWindow(Date.now()).upcoming;
+    var enabled=active&&uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    document.documentElement.classList.toggle('mt-winter-active',!!active);
+    var layer=document.getElementById('mt-winter-snow');
+    if(!enabled){if(layer)layer.remove();return;}
+    if(layer)return;
+    layer=document.createElement('div');layer.id='mt-winter-snow';layer.setAttribute('aria-hidden','true');
+    var count=window.innerWidth<=600?28:48;
+    for(var i=0;i<count;i++){
+      var flake=document.createElement('i'),size=2+Math.random()*4,duration=9+Math.random()*17;
+      flake.style.cssText='left:'+Math.random()*100+'%;--flake-size:'+size+'px;--flake-opacity:'+(.28+Math.random()*.62)+';--flake-blur:'+(Math.random()*1.1)+'px;--flake-duration:'+duration+'s;--flake-delay:'+(-Math.random()*duration)+'s;--flake-drift:'+(-55+Math.random()*110)+'px';
+      layer.appendChild(flake);
+    }
+    document.body.appendChild(layer);
+  }
+
   function render() {
     applyUiSettings();
+    syncWinterAtmosphere();
     if(state.tab === "achievements"){state.tab="journey";state.journeyUI.section="achievements";}
     updateGoals();
     if(state.tab==='journey'&&(state.journeyUI.section==='halloween'||state.journeyUI.archiveEvent==='halloween'))checkAchievements();
