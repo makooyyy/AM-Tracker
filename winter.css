@@ -1069,3 +1069,179 @@ html.mt-winter-active .mt-detail-overview img {
 .mt-winter-conversion-options button{flex:1 1 190px;min-height:44px}
 .mt-winter-conversion>small{display:block;color:#a7b6c8;font-size:11px;line-height:1.55}
 @media(max-width:600px){.mt-winter-conversion{padding:16px}.mt-winter-conversion-options{flex-direction:column}.mt-winter-conversion-options button{width:100%}}
+
+
+/* Winter Tale: finish the profile editor, achievements and AniList catalog.
+   These screens previously kept several Glow-era surfaces and controls. */
+html.mt-winter-site body :where(.mt-profile-studio .mt-editor,.mt-achievement-page .mt-achievement-passport,.mt-achievement-page .mt-achievement-card,.mt-achievement-page .mt-achievement-showcase>div,.mt-achievement-page .mt-achievement-next>*,.mt-catalog-page .mt-catalog-controls,.mt-catalog-page #catalog-filter-panel,.mt-catalog-page .mt-catalog-recent,.mt-catalog-page .mt-catalog-chips,.mt-catalog-page .mt-catalog-detail){
+  color:#e7f2fb !important;
+  border-color:rgba(151,205,235,.30) !important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(127,200,239,.12),transparent 58%),
+    linear-gradient(145deg,rgba(35,57,79,.97),rgba(17,31,48,.985)) !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px rgba(245,251,255,.07) !important;
+}
+html.mt-winter-site body .mt-profile-studio .mt-editor{
+  gap:14px;
+}
+html.mt-winter-site body .mt-profile-studio .mt-editor-title,
+html.mt-winter-site body .mt-profile-studio .mt-editor-label{
+  color:#c8e3f3 !important;
+}
+html.mt-winter-site body .mt-profile-studio .mt-editor-preview{
+  border:1px solid rgba(151,205,235,.42) !important;
+  background:linear-gradient(145deg,rgba(127,200,239,.20),rgba(232,201,138,.12)) !important;
+  box-shadow:0 0 24px rgba(112,193,232,.14),inset 0 1px rgba(255,255,255,.12) !important;
+}
+html.mt-winter-site body .mt-profile-studio :where(.mt-editor-fold,.mt-editor-photo,.mt-form-row){
+  border-color:rgba(151,205,235,.24) !important;
+}
+html.mt-winter-site body .mt-profile-studio .mt-editor-fold>summary{
+  color:#e1f1fb !important;
+  background:linear-gradient(135deg,rgba(127,200,239,.12),rgba(255,255,255,.025)) !important;
+}
+html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn,.mt-swatch,.mt-ghost-btn,.mt-primary-btn){
+  border-color:rgba(151,205,235,.34) !important;
+  background:linear-gradient(135deg,rgba(127,200,239,.13),rgba(255,255,255,.035)) !important;
+  color:#dceefa !important;
+  box-shadow:0 4px 14px rgba(4,17,30,.18),inset 0 1px rgba(255,255,255,.07) !important;
+}
+html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn.sel,.mt-swatch.sel){
+  border-color:#e8c98a !important;
+  background:linear-gradient(135deg,rgba(127,200,239,.30),rgba(232,201,138,.20)) !important;
+  box-shadow:0 0 0 2px rgba(232,201,138,.18),0 0 18px rgba(127,200,239,.20) !important;
+}
+html.mt-winter-site body .mt-profile-studio .mt-primary-btn,
+html.mt-winter-site body .mt-profile-studio #prof-save{
+  color:#14283a !important;
+  border-color:rgba(224,243,255,.72) !important;
+  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+}
+html.mt-winter-site body .mt-profile-studio :where(.mt-owned-style,.mt-outfit-card,.mt-style-choice){
+  border-color:rgba(151,205,235,.28) !important;
+  background:linear-gradient(145deg,rgba(127,200,239,.09),rgba(255,255,255,.025)) !important;
+  color:#dcebf7 !important;
+}
+
+html.mt-winter-site body .mt-achievement-page{
+  color:#e7f2fb !important;
+}
+html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-passport,.mt-achievement-card,.mt-achievement-showcase>div,.mt-achievement-next .mt-achievement-card,.mt-rank-panel,.mt-rank-ladder-row){
+  border-color:rgba(151,205,235,.28) !important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(127,200,239,.11),transparent 60%),
+    linear-gradient(145deg,rgba(35,57,79,.96),rgba(17,31,48,.985)) !important;
+  color:#e7f2fb !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.20),inset 0 1px rgba(245,251,255,.06) !important;
+}
+html.mt-winter-site body .mt-achievement-page :where(h2,h3,strong,.mt-achievement-heading span,.mt-achievement-category,.mt-achievement-state,.mt-achievement-note,.mt-rank-progress-label,.mt-rank-ladder-body){
+  color:#dcebf7 !important;
+}
+html.mt-winter-site body .mt-achievement-page :where(p,.mt-achievement-result-count,.mt-achievement-xp,.mt-achievement-showcase small){
+  color:#a9bfd2 !important;
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-ring{
+  border-color:rgba(151,205,235,.36) !important;
+  background:conic-gradient(#9fd5ef var(--progress),rgba(151,205,235,.14) 0) !important;
+  box-shadow:0 0 22px rgba(127,200,239,.14),inset 0 0 0 5px rgba(17,31,48,.94) !important;
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-ring :where(strong,small,span){
+  color:#e8f6ff !important;
+}
+html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt-achievement-categories) button{
+  border:1px solid rgba(151,205,235,.30) !important;
+  border-radius:12px !important;
+  color:#c5dceb !important;
+  background:linear-gradient(135deg,rgba(127,200,239,.10),rgba(255,255,255,.025)) !important;
+}
+html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt-achievement-categories) button[aria-pressed=true]{
+  color:#14283a !important;
+  border-color:rgba(224,243,255,.72) !important;
+  background:linear-gradient(125deg,#e4f5ff,#a9d9ef 58%,#e8d5a9) !important;
+  box-shadow:0 5px 16px rgba(105,190,228,.18) !important;
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-track{
+  background:rgba(151,205,235,.14) !important;
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-track>span{
+  background:linear-gradient(90deg,#78bfe2,#e8c98a) !important;
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-medal{
+  filter:drop-shadow(0 0 8px rgba(127,200,239,.22));
+}
+html.mt-winter-site body .mt-achievement-page .mt-achievement-card.earned{
+  border-color:rgba(232,201,138,.42) !important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(232,201,138,.13),transparent 58%),
+    linear-gradient(145deg,rgba(44,59,75,.98),rgba(17,31,48,.985)) !important;
+}
+
+html.mt-winter-site body .mt-catalog-page{
+  color:#e7f2fb !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-controls,#catalog-filter-panel,.mt-catalog-detail,.mt-catalog-detail-top,.mt-catalog-add,.mt-catalog-card,.mt-catalog-recent button,.mt-catalog-chips button,.mt-catalog-facts span,.mt-catalog-genres span){
+  border-color:rgba(151,205,235,.30) !important;
+  background:linear-gradient(145deg,rgba(35,57,79,.96),rgba(17,31,48,.985)) !important;
+  color:#dcebf7 !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px rgba(245,251,255,.055) !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-heading h1,.mt-catalog-results-heading h2,.mt-catalog-filter-heading strong,.mt-catalog-detail h1,.mt-catalog-detail h2,.mt-catalog-detail strong,.mt-catalog-add label){
+  color:#e7f2fb !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-source,.mt-catalog-filter-heading button,.mt-catalog-recent>span,.mt-catalog-results-heading>span,.mt-catalog-detail p,.mt-catalog-controls p,.mt-catalog-saved-label){
+  color:#a9bfd2 !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-search,.mt-catalog-toolbar,.mt-catalog-sort-label,.mt-catalog-filter-heading,.mt-catalog-filters){
+  border-color:rgba(151,205,235,.22) !important;
+}
+html.mt-winter-site body .mt-catalog-page .mt-catalog-filter-toggle{
+  border:1px solid rgba(151,205,235,.36) !important;
+  color:#dceefa !important;
+  background:linear-gradient(135deg,rgba(127,200,239,.18),rgba(255,255,255,.035)) !important;
+  box-shadow:0 5px 16px rgba(4,17,30,.18),inset 0 1px rgba(255,255,255,.08) !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-search .mt-primary-btn,.mt-catalog-add .mt-primary-btn,#catalog-filters-done){
+  color:#14283a !important;
+  border-color:rgba(224,243,255,.72) !important;
+  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+  box-shadow:0 7px 20px rgba(105,190,228,.20),inset 0 1px rgba(255,255,255,.72) !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-recent button,.mt-catalog-chips button,[data-catalog-clear]){
+  border:1px solid rgba(151,205,235,.28) !important;
+  color:#cfe3f1 !important;
+  background:rgba(127,200,239,.09) !important;
+}
+html.mt-winter-site body .mt-catalog-page .mt-catalog-card{
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(127,200,239,.11),transparent 60%),
+    linear-gradient(145deg,rgba(35,57,79,.96),rgba(17,31,48,.985)) !important;
+}
+html.mt-winter-site body .mt-catalog-page .mt-catalog-card :where(strong,small){
+  color:#e1eff8 !important;
+}
+html.mt-winter-site body .mt-catalog-page .mt-catalog-cover-shade{
+  background:linear-gradient(180deg,transparent 35%,rgba(8,19,32,.92)) !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-sort-label,.mt-catalog-filters label,.mt-catalog-hide){
+  color:#c8ddeb !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(input,select,textarea,.mt-input){
+  color:#e7f2fb !important;
+  border-color:rgba(151,205,235,.36) !important;
+  background:linear-gradient(145deg,rgba(13,29,46,.92),rgba(27,46,66,.96)) !important;
+}
+html.mt-winter-site body .mt-catalog-page :where(button,a):focus-visible,
+html.mt-winter-site body .mt-profile-studio :where(button,a,input,select):focus-visible,
+html.mt-winter-site body .mt-achievement-page :where(button,a):focus-visible{
+  outline:2px solid #e8c98a !important;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  html.mt-winter-site body .mt-profile-studio .mt-editor{padding:16px !important}
+  html.mt-winter-site body .mt-profile-studio .mt-form-row{gap:9px}
+  html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt-achievement-categories){gap:7px}
+  html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt-achievement-categories) button{min-height:38px;padding:8px 11px}
+  html.mt-winter-site body .mt-catalog-page .mt-catalog-controls{padding:12px !important}
+  html.mt-winter-site body .mt-catalog-page .mt-catalog-filters{gap:10px}
+  html.mt-winter-site body .mt-catalog-page .mt-catalog-filters label{min-width:0}
+}
