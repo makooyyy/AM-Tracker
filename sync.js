@@ -307,9 +307,9 @@
       mw.purchases=Object.assign({},lw.purchases||{});Object.keys(rw.purchases||{}).forEach(function(k){mw.purchases[k]=Math.max(Number(mw.purchases[k])||0,Number(rw.purchases[k])||0);});
       mw.boosts=(Array.isArray(lw.boosts)?lw.boosts:[]).concat(Array.isArray(rw.boosts)?rw.boosts:[]).filter(function(b,i,all){return b&&all.findIndex(function(x){return x&&x.pct===b.pct&&x.expires===b.expires;})===i;});
       var historyById={};(Array.isArray(lw.history)?lw.history:[]).concat(Array.isArray(rw.history)?rw.history:[]).forEach(function(e){if(e&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(Number(e.ts))&&!historyById[e.id])historyById[e.id]=e;});mw.history=Object.keys(historyById).map(function(id){return historyById[id];}).sort(function(a,b){return (Number(a.ts)||0)-(Number(b.ts)||0);}).slice(-500);
-      function winterDayOrder(value){var match=/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(String(value||''));return match?Number(match[1])*10000+Number(match[2])*100+Number(match[3]):0;}
+      function winterDayOrder(value){var match=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(value||''));return match?Number(match[1])*10000+Number(match[2])*100+Number(match[3]):0;}
       var latest=winterDayOrder(lw.lastDay)>=winterDayOrder(rw.lastDay)?lw:rw;
-      if(latest.lastDay){var dayMatch=/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(String(latest.lastDay));mw.lastDay=dayMatch?dayMatch[1]+'-'+String(Number(dayMatch[2])).padStart(2,'0')+'-'+String(Number(dayMatch[3])).padStart(2,'0'):'';}else mw.lastDay='';
+      if(latest.lastDay){var dayMatch=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(latest.lastDay));mw.lastDay=dayMatch?dayMatch[1]+'-'+String(Number(dayMatch[2])).padStart(2,'0')+'-'+String(Number(dayMatch[3])).padStart(2,'0'):'';}else mw.lastDay='';
       mw.streak=latest.streak||0;
       mw.doubleNext=!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
       mw.stats={xp:Math.max(Number(lw.stats&&lw.stats.xp)||0,Number(rw.stats&&rw.stats.xp)||0),coins:Math.max(Number(lw.stats&&lw.stats.coins)||0,Number(rw.stats&&rw.stats.coins)||0)};
