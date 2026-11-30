@@ -190,3 +190,43 @@ html.mt-winter-active body{color:#e8eef6}
   .mt-winter-widget summary span{padding:9px 8px;min-height:44px}
 }
 
+/* Event content rhythm: keep labels, descriptions and reward sets separated */
+.mt-winter,
+.mt-winter *{box-sizing:border-box}
+.mt-winter p{margin-top:8px;margin-bottom:10px}
+.mt-winter-section-head{align-items:flex-start;flex-wrap:wrap;row-gap:8px}
+.mt-winter-section-head>div{min-width:0;flex:1 1 180px}
+.mt-winter-section-head>b{flex:0 0 auto;line-height:1.5;text-align:right}
+.mt-winter-balance{line-height:1.65;overflow-wrap:anywhere}
+.mt-winter-hint{line-height:1.6}
+.mt-winter-preview{gap:9px}
+.mt-winter-preview strong{line-height:1.3}
+.mt-winter-preview span{display:block;min-width:0;line-height:1.6;overflow-wrap:anywhere;word-break:normal}
+.mt-winter-quest{display:flex;flex-direction:column;gap:8px}
+.mt-winter-quest-top{display:flex;align-items:center;flex-wrap:wrap;gap:7px 9px;margin:0}
+.mt-winter-quest-top small{flex:1 1 100px;min-width:0;line-height:1.4}
+.mt-winter-quest-top b{flex:0 1 auto;max-width:100%;line-height:1.4;overflow-wrap:anywhere}
+.mt-winter-quest h3{margin:2px 0 0;line-height:1.3;overflow-wrap:anywhere}
+.mt-winter-quest p{min-height:0;margin:0;line-height:1.6;overflow-wrap:anywhere}
+.mt-winter-reward{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin-top:auto;padding-top:12px;line-height:1.5}
+.mt-winter-reward>span{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.mt-winter-reward strong{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.mt-winter-shop-head p{line-height:1.6;overflow-wrap:anywhere}
+.mt-winter-shop-item{min-width:0;row-gap:9px;column-gap:12px}
+.mt-winter-shop-item>div{min-width:0}
+.mt-winter-shop-item strong,
+.mt-winter-shop-item p{display:block;line-height:1.5;overflow-wrap:anywhere}
+.mt-winter-shop-item p{margin:5px 0 0}
+.mt-winter-shop-item>b{line-height:1.4}
+.mt-winter-rules summary{line-height:1.5}
+.mt-winter-rules p{line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .mt-winter-section-head{gap:8px}
+  .mt-winter-section-head h3{font-size:24px;line-height:1.2}
+  .mt-winter-section-head>b{text-align:left}
+  .mt-winter-quest-top{align-items:flex-start}
+  .mt-winter-quest-top b{margin-left:auto}
+  .mt-winter-reward{gap:7px}
+  .mt-winter-shop-item{align-items:start}
+}
+
