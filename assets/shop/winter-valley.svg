@@ -1,1 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700"><defs><linearGradient id="s" y2="1"><stop stop-color="#101c35"/><stop offset="1" stop-color="#527c9c"/></linearGradient><linearGradient id="g" y2="1"><stop stop-color="#d7efff"/><stop offset="1" stop-color="#789fba"/></linearGradient></defs><rect width="1200" height="700" fill="url(#s)"/><circle cx="900" cy="145" r="72" fill="#f3e5c4" opacity=".9"/><path d="M0 470 210 270 390 470 570 220 850 500 1030 290 1200 465V700H0Z" fill="#314c68"/><path d="M0 540 240 390 420 540 690 350 920 555 1080 400 1200 510V700H0Z" fill="url(#g)"/><path d="M0 620Q260 540 520 620T1200 600V700H0Z" fill="#e7f2f6"/><g fill="#e8f4ff"><circle cx="120" cy="95" r="3"/><circle cx="300" cy="150" r="4"/><circle cx="520" cy="80" r="3"/><circle cx="720" cy="170" r="3"/><circle cx="1080" cy="95" r="4"/></g><g fill="#142b3c"><path d="M120 570l40-120 40 120h-25l30 75h-90l30-75zM1020 550l38-118 38 118h-22l28 70h-88l28-70z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#0b162d"/>
+      <stop offset=".52" stop-color="#1b3554"/>
+      <stop offset="1" stop-color="#527c9c"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#8bd8df" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#8bd8df" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#a8c9f2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="farSnow" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#b9d8eb"/>
+      <stop offset="1" stop-color="#789fba"/>
+    </linearGradient>
+    <linearGradient id="nearSnow" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f0f7fb"/>
+      <stop offset="1" stop-color="#b8d2e3"/>
+    </linearGradient>
+    <radialGradient id="moonGlow">
+      <stop stop-color="#f5e9cf" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f5e9cf" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <filter id="smallGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <g id="pine">
+      <path d="M0 0 24-66 48 0H34L57 43H-9L14 0Z" fill="#142b40"/>
+      <path d="M24-66 15-38 24-43 33-38Z" fill="#d9eaf4" opacity=".8"/>
+      <path d="M8-7 24-47 40-7" fill="none" stroke="#28465d" stroke-width="3" opacity=".75"/>
+      <path d="M-1 15H49" stroke="#0d2236" stroke-width="3" opacity=".55"/>
+    </g>
+    <g id="tinyStar" fill="#eaf6ff">
+      <path d="M0-5 1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2Z"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="700" fill="url(#sky)"/>
+
+  <!-- Northern lights -->
+  <path d="M-80 205Q190 15 420 150T860 116T1290 88L1290 205Q1030 165 850 220T420 220T-80 295Z"
+        fill="url(#aurora)" filter="url(#softBlur)"/>
+  <path d="M-40 178Q180 42 395 150T820 126T1240 93" fill="none" stroke="#91d9df" stroke-width="20" opacity=".09" filter="url(#softBlur)"/>
+  <path d="M40 220Q250 92 430 185T820 165T1170 128" fill="none" stroke="#c4e6f4" stroke-width="2" opacity=".18"/>
+
+  <!-- Moon and sky details -->
+  <circle cx="925" cy="148" r="112" fill="url(#moonGlow)"/>
+  <circle cx="925" cy="148" r="48" fill="#f3e7cb"/>
+  <circle cx="909" cy="132" r="7" fill="#d9d4c7" opacity=".42"/>
+  <circle cx="943" cy="161" r="10" fill="#d9d4c7" opacity=".3"/>
+  <circle cx="936" cy="124" r="4" fill="#d9d4c7" opacity=".35"/>
+  <g fill="#e8f4ff">
+    <circle cx="78" cy="92" r="2.5"/><circle cx="175" cy="155" r="2"/><circle cx="286" cy="76" r="2.4"/>
+    <circle cx="386" cy="123" r="1.8"/><circle cx="515" cy="62" r="2.5"/><circle cx="624" cy="145" r="2"/>
+    <circle cx="745" cy="78" r="2.2"/><circle cx="1080" cy="70" r="2.4"/><circle cx="1138" cy="205" r="1.8"/>
+    <circle cx="101" cy="245" r="1.8"/><circle cx="342" cy="215" r="2"/><circle cx="684" cy="235" r="1.7"/>
+  </g>
+  <g opacity=".8">
+    <use href="#tinyStar" x="228" y="115"/><use href="#tinyStar" x="570" y="190"/>
+    <use href="#tinyStar" x="802" y="56"/><use href="#tinyStar" x="1090" y="245"/>
+  </g>
+
+  <!-- Distant mountain silhouettes -->
+  <path d="M0 440 115 320 188 375 330 218 430 350 555 245 680 385 815 255 930 370 1050 235 1200 405V700H0Z" fill="#263f5a"/>
+  <path d="m250 289 80-71 56 74-43-22-17 24-23-18-22 25Z" fill="#d5e8f3" opacity=".9"/>
+  <path d="m492 302 63-57 67 74-44-25-20 23-22-20-19 18Z" fill="#d5e8f3" opacity=".85"/>
+  <path d="m747 326 68-71 69 83-47-29-21 25-23-18-20 17Z" fill="#d5e8f3" opacity=".9"/>
+  <path d="m984 300 66-65 77 91-50-30-22 22-26-19-20 18Z" fill="#d5e8f3" opacity=".9"/>
+
+  <!-- Middle snowy ridge -->
+  <path d="M0 505 145 408 250 470 390 345 520 470 660 350 805 482 940 360 1075 475 1200 390V700H0Z" fill="#527894"/>
+  <path d="m330 398 60-53 61 59-40-18-20 20-20-17-19 15Z" fill="#e6f2f8"/>
+  <path d="m598 409 62-59 70 66-46-21-22 21-20-17-21 18Z" fill="#e6f2f8"/>
+  <path d="m879 414 61-54 66 64-43-20-22 19-20-17-19 16Z" fill="#e6f2f8"/>
+
+  <!-- Forest in the valley -->
+  <g opacity=".98">
+    <use href="#pine" transform="translate(52 548) scale(1.05)"/>
+    <use href="#pine" transform="translate(105 562) scale(.8)"/>
+    <use href="#pine" transform="translate(175 555) scale(1.15)"/>
+    <use href="#pine" transform="translate(246 568) scale(.72)"/>
+    <use href="#pine" transform="translate(315 553) scale(.95)"/>
+    <use href="#pine" transform="translate(390 570) scale(.78)"/>
+    <use href="#pine" transform="translate(482 558) scale(1.1)"/>
+    <use href="#pine" transform="translate(565 565) scale(.82)"/>
+    <use href="#pine" transform="translate(665 556) scale(1.12)"/>
+    <use href="#pine" transform="translate(748 568) scale(.76)"/>
+    <use href="#pine" transform="translate(825 553) scale(1.02)"/>
+    <use href="#pine" transform="translate(915 566) scale(.82)"/>
+    <use href="#pine" transform="translate(1000 550) scale(1.15)"/>
+    <use href="#pine" transform="translate(1085 562) scale(.9)"/>
+    <use href="#pine" transform="translate(1150 550) scale(1.05)"/>
+  </g>
+
+  <!-- Small cabins -->
+  <g>
+    <path d="M720 520 772 477 824 520V570H720Z" fill="#20384d"/>
+    <path d="m709 522 63-55 64 55-8 8-56-46-55 46Z" fill="#172c40"/>
+    <rect x="742" y="535" width="17" height="22" rx="2" fill="#f5d99c"/>
+    <rect x="742" y="535" width="17" height="22" rx="2" fill="#ffe6ad" opacity=".6" filter="url(#smallGlow)"/>
+    <rect x="785" y="536" width="18" height="34" fill="#13283b"/>
+    <path d="M738 570V535M764 570V535" stroke="#314e65" stroke-width="2"/>
+    <path d="M727 521 772 484 817 521" fill="none" stroke="#e5f1f8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(250 0) scale(.72)">
+    <path d="M720 520 772 477 824 520V570H720Z" fill="#20384d"/>
+    <path d="m709 522 63-55 64 55-8 8-56-46-55 46Z" fill="#172c40"/>
+    <rect x="742" y="535" width="17" height="22" rx="2" fill="#f5d99c"/>
+    <rect x="785" y="536" width="18" height="34" fill="#13283b"/>
+    <path d="M727 521 772 484 817 521" fill="none" stroke="#e5f1f8" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Snowy foreground -->
+  <path d="M0 594Q145 558 292 602T580 600Q760 560 925 602T1200 585V700H0Z" fill="url(#nearSnow)"/>
+  <path d="M0 635Q190 602 355 640T690 631T1020 638T1200 620" fill="none" stroke="#fff" stroke-width="5" opacity=".58"/>
+  <path d="M0 674Q230 643 440 675T850 668T1200 661" fill="none" stroke="#8fb3ca" stroke-width="2" opacity=".32"/>
+
+  <!-- Foreground snow-covered trees -->
+  <g>
+    <use href="#pine" transform="translate(-12 648) scale(1.55)"/>
+    <use href="#pine" transform="translate(70 658) scale(1.15)"/>
+    <use href="#pine" transform="translate(1090 650) scale(1.35)"/>
+    <use href="#pine" transform="translate(1155 660) scale(1.1)"/>
+  </g>
+  <g fill="#fff" opacity=".9">
+    <circle cx="145" cy="615" r="2.5"/><circle cx="205" cy="652" r="2"/><circle cx="330" cy="625" r="2.2"/>
+    <circle cx="470" cy="660" r="2"/><circle cx="610" cy="620" r="2.5"/><circle cx="900" cy="650" r="2"/>
+    <circle cx="1010" cy="618" r="2.4"/><circle cx="1170" cy="625" r="2"/>
+  </g>
+</svg>
