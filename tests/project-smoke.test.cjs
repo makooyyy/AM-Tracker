@@ -50,5 +50,5 @@ test("all JavaScript source files pass the Node parser", () => {
 
 test("the release changelog has a current entry", () => {
   const log = read("changelog.js");
-  assert.match(log, /version:\s*["']137["']/);
+  assert.match(log, /version:\s*["']138["']/);
 });
