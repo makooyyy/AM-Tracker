@@ -598,3 +598,11 @@ html.mt-winter-site.mt-skin-glow .mt-acct-link{color:#a9d8f0}
 html.mt-winter-site.mt-skin-glow .mt-hero-avatar-ring{
   box-shadow:0 0 0 1px rgba(151,205,235,.38),0 0 24px rgba(105,190,228,.18);
 }
+
+
+/* Mobile scroll performance: keep snowfall on the compositor-friendly path. */
+#mt-winter-snow i{
+  filter:none;
+  box-shadow:none;
+  will-change:transform;
+}
