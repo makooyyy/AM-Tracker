@@ -992,20 +992,22 @@ html.mt-winter-site body .mt-reveal-footer button{
 
 
 
-/* Mobile Winter Tale: a dedicated tall alpine night scene.
-   The tile repeats vertically with a matching midnight base, so long pages
-   never fall back to a plain black canvas below the first viewport. */
+/* Mobile Winter Tale: restore the original winter valley illustration,
+   with a taller, proportion-preserving crop for longer pages on Android. */
 @media (max-width: 600px) {
-  html.mt-winter-site .mt-bg,
-  html.mt-winter-active .mt-bg {
+  html.mt-winter-site .mt-bg {
+    background:
+      linear-gradient(180deg,rgba(16,26,40,.28),rgba(16,26,40,.80) 430px,rgba(16,26,40,.97) 820px,#101a28),
+      url('assets/shop/winter-valley.svg') top center / 1457px 850px no-repeat,
+      #101a28 !important;
     background-color: #101a28 !important;
-    background-image:
-      linear-gradient(180deg, rgba(16,26,40,.12) 0%, rgba(16,26,40,.08) 42%, rgba(16,26,40,.28) 100%),
-      url("assets/shop/winter-mobile-forest.svg") !important;
-    background-position: center top, center top !important;
-    background-size: 100% 100%, 100% auto !important;
-    background-repeat: no-repeat, repeat-y !important;
-    background-attachment: scroll !important;
+  }
+  html.mt-winter-active .mt-bg {
+    background:
+      linear-gradient(180deg,rgba(19,27,40,.28) 0,rgba(19,27,40,.78) 330px,rgba(19,27,40,.97) 700px,#131b28 100%),
+      url('assets/shop/winter-valley.svg') top center / 1457px 850px no-repeat,
+      #131b28 !important;
+    background-color: #131b28 !important;
   }
 }
 
@@ -1027,64 +1029,8 @@ html.mt-winter-active .mt-detail-overview img {
 }
 
 
-/* Mobile contrast pass: keep controls and compact information surfaces
-   visibly separate from the illustrated winter background. Desktop is untouched. */
+/* Keep essential accessibility states while using the original winter controls. */
 @media (max-width: 600px) {
-  html.mt-winter-site body :where(
-    .mt-ghost-btn,.mt-clear-btn,.mt-icon-round,.mt-icon-btn,
-    .mt-sort-btn,.mt-filter-chip,.mt-rating-chip,.mt-genre-toggle-chip,
-    .mt-detail-nav button,.mt-journey-nav button,.mt-filter-row button,
-    .mt-rating-tabs button,.mt-library-controls button,.mt-library-menu>summary,
-    .mt-tab-v2
-  ) {
-    color: #e4f2fc !important;
-    border: 1px solid rgba(177,218,241,.48) !important;
-    background: linear-gradient(145deg,rgba(37,64,88,.96),rgba(21,39,58,.97)) !important;
-    box-shadow: 0 3px 12px rgba(2,10,20,.26),inset 0 1px rgba(239,249,255,.10) !important;
-    text-shadow: 0 1px 2px rgba(0,0,0,.32);
-  }
-  html.mt-winter-site body :where(
-    .mt-detail-nav button[aria-pressed="true"],
-    .mt-journey-nav button[aria-pressed="true"],
-    .mt-filter-chip[aria-pressed="true"],
-    .mt-rating-chip[aria-pressed="true"],
-    .mt-tab-v2.active,
-    button.active,button.selected
-  ) {
-    color: #172b3d !important;
-    border-color: rgba(245,224,177,.92) !important;
-    background: linear-gradient(135deg,#d9effb,#a9d8ed 58%,#ead7ad) !important;
-    box-shadow: 0 4px 16px rgba(105,190,228,.26),inset 0 1px rgba(255,255,255,.8) !important;
-    text-shadow: none;
-  }
-  html.mt-winter-site body :where(
-    .mt-chip,.mt-library-stats,.mt-library-utility,.mt-filter-row,
-    .mt-rating-tabs,.mt-detail-nav,.mt-journey-nav,.mt-active-filters,
-    .mt-library-menu-content,.mt-bulk-panel,.mt-status-track,
-    .mt-profile-stat,.mt-annual-category,.mt-notification-card
-  ) {
-    border-color: rgba(159,211,239,.36) !important;
-  }
-  html.mt-winter-site body :where(
-    .mt-chip,.mt-profile-stat,.mt-annual-category,.mt-notification-card,
-    .mt-bulk-panel,.mt-library-controls,.mt-filter-row,.mt-rating-tabs,
-    .mt-detail-nav,.mt-journey-nav
-  ) {
-    background-color: rgba(19,36,54,.88);
-    box-shadow: 0 5px 18px rgba(2,10,20,.20),inset 0 1px rgba(239,249,255,.055);
-  }
-  html.mt-winter-site body :where(
-    .mt-section-eyebrow,.mt-chip-label,.mt-field-label,.mt-score-of,
-    .mt-feature-hint,.mt-empty-text,.mt-data-status,.mt-muted,
-    .mt-profile-page small,.mt-detail-overview small
-  ) {
-    color: #b8cede !important;
-    text-shadow: 0 1px 3px rgba(3,12,22,.55);
-  }
-  html.mt-winter-site body :where(.mt-icon-btn,.mt-icon-round) svg,
-  html.mt-winter-site body :where(.mt-tab-icon-wrap,.mt-tab-v2) svg {
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
-  }
   html.mt-winter-site body :where(button,[role="button"]):disabled,
   html.mt-winter-site body :where(button,[role="button"])[aria-disabled="true"] {
     opacity: .68 !important;
@@ -1095,19 +1041,13 @@ html.mt-winter-active .mt-detail-overview img {
     outline: 3px solid #e8c98a !important;
     outline-offset: 3px;
   }
+  html.mt-winter-site body .mt-library-controls .mt-sort-btn {
+    border-radius: 999px !important;
+  }
 }
 
 
-/* Mobile touch-state contrast and consistent library sort-chip shape. */
-@media (max-width: 600px) {
-  html.mt-winter-site body :where(button,[role="button"]):is(:hover,:active,[aria-pressed="true"],.active,.selected) {
-    color: #eef7ff !important;
-    border-color: rgba(170,220,244,.68) !important;
-    background: linear-gradient(145deg,rgba(43,76,103,.98),rgba(24,46,68,.99)) !important;
-    box-shadow: 0 3px 14px rgba(2,10,20,.30),inset 0 1px rgba(239,249,255,.12) !important;
-    text-shadow: 0 1px 2px rgba(0,0,0,.38) !important;
-  }
-  html.mt-winter-site body .mt-library-controls .mt-sort-btn {
+
     border-radius: 999px !important;
   }
 }
