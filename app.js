@@ -2872,7 +2872,7 @@
       '<div class="mt-ceremony-hint" style="text-align:center;margin-top:8px">' +
       "Прочитал новые главы? «Оценить заново» сохранит старую оценку в историю и добавит новую в премию этого месяца</div>";
 
-    var html = emotionPicker + ratingTabs + '<div class="mt-paper mt-radar-panel"><div class="mt-rating-summary"><span class="mt-section-eyebrow">ТВОЯ ОЦЕНКА</span><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : 'Твой взгляд на эту историю') + '</span></div>' +
+    var html = emotionPicker + ratingTabs + '<div class="mt-paper mt-radar-panel"><div class="mt-rating-summary"><span class="mt-rating-summary-caption">' + (snapView ? 'Из истории впечатлений' : 'Твой взгляд на эту историю') + '</span></div>' +
       (shownCriteria.length ? radarSvg(shownCriteria, { showValues: !editable }) : "") +
       emotionRecap + "</div>" + viewActions +
       (hideBars ? "" : '<div class="mt-paper mt-criteria-panel">');
