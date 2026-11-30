@@ -106,3 +106,6 @@ html.mt-winter-active .mt-bg{
   #mt-winter-snow{display:none!important}
   html.mt-winter-active .mt-winter-hero:after{animation:none!important}
 }
+
+html.mt-winter-active{--pink:#7fb8d8;--amber:#e8c98a;--cyan:#9fd8c0;color-scheme:dark}
+html.mt-winter-active body{color:#e8eef6}
