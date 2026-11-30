@@ -746,6 +746,7 @@ html.mt-winter-site{
   --winter-surface-raised:rgba(37,60,83,.96);
   --winter-line:rgba(159,213,239,.32);
   --winter-muted:#a9bfd2;
+  color-scheme:dark;
 }
 html.mt-winter-site body :where(button,[role="button"]){
   color:#dcebf7;
@@ -798,6 +799,13 @@ html.mt-winter-site body select option,
 html.mt-winter-site body select optgroup{color:#e7f2fb;background:#1b2c40}
 html.mt-winter-site body :where(input[type="checkbox"],input[type="radio"]){accent-color:#9fd5ef}
 html.mt-winter-site body :where(a){color:#b9e2f6;text-decoration-color:rgba(185,226,246,.35)}
+html.mt-winter-site body :where(a,[role="link"]):hover{color:#f0f8ff;text-shadow:0 0 12px rgba(127,200,239,.32)}
+html.mt-winter-site body :where([popover],.mt-popover,.mt-dropdown-panel,.mt-menu-panel,.mt-filter-popover,.mt-tooltip){
+  color:#dcebf7;border:1px solid rgba(151,205,235,.34);border-radius:16px;
+  background:linear-gradient(145deg,rgba(35,57,79,.98),rgba(17,31,48,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 24px rgba(112,193,232,.10);
+}
+
 html.mt-winter-site body :where(summary){color:#d9eafa}
 html.mt-winter-site body :where(details[open])>summary{color:#f0f8ff}
 html.mt-winter-site body :where(progress,meter){accent-color:#9fd5ef}
