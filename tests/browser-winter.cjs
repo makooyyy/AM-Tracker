@@ -28,7 +28,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2026,11,10,12));
     const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
     await page.goto('http://127.0.0.1:'+server.address().port);
-    assert.equal(await page.locator('.mt-winter-widget').count(),1);
+    assert.equal(await page.locator('.mt-winter-advent').count(),1);
     assert.equal(await page.locator('#winter-entry-advent').count(),1);
     assert.match(await page.locator('#winter-entry-advent').innerText(),/подарок|подарок/i);
     await page.locator('[data-winter-entry-claim]').click();
