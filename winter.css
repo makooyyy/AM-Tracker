@@ -1117,3 +1117,8 @@ html.mt-winter-active .mt-detail-overview img {
 html.mt-winter-site body :where(button,[role="button"]) {
   border-radius: 10px !important;
 }
+
+/* Match the winter bottom navigation glass panel to the compact 10px button corners. */
+html.mt-winter-site body .mt-tabbar-inner {
+  border-radius: 10px !important;
+}
