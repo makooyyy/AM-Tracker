@@ -5,7 +5,8 @@ assert.equal(F.winterQuests.length, 7);
 assert.equal(F.adventRewards.length, 31);
 assert.equal(F.winterWindow(new Date(2026, 10, 30).getTime()).upcoming, true);
 assert.equal(F.winterWindow(dec10).active, true);
-assert.equal(F.winterWindow(new Date(2027, 0, 1).getTime()).ended, undefined);
+assert.equal(F.winterWindow(new Date(2027, 0, 1).getTime()).active, false);
+assert.equal(F.winterWindow(new Date(2027, 0, 1).getTime()).upcoming, false);
 const ts = d => new Date(2026, 11, d, 12).getTime();
 const list = [
   {id:'a',rated:true,lastRatedAt:ts(3),ratingHistory:[{ts:ts(3)}],genres:['Фэнтези'],completedAt:ts(3),
