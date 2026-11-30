@@ -48,6 +48,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-skin-glow')),'winter also keeps the Glow lighting system');
     const navStyle=await page.locator('.mt-tabbar-inner').evaluate(el=>({background:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow}));
     assert.match(navStyle.background,/linear-gradient/,'winter navigation has a layered icy background');
+    assert.match(navStyle.background,/33, 55, 76/,'winter navigation is blue-toned rather than violet');
     assert.match(navStyle.shadow,/rgba/,'winter navigation has a soft light halo');
     assert.ok((await page.locator('#app').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('winter-valley.svg'));
     await page.locator('[data-tab="journey"]').click();
