@@ -909,3 +909,84 @@ html.mt-winter-site body .mt-tabbar-inner{
   backdrop-filter:blur(16px) !important;
   -webkit-backdrop-filter:blur(16px) !important;
 }
+
+/* Winter overlay audit: dropdowns, action docks and custom result overlays.
+   These components have their own fixed purple/neutral backgrounds in design.css,
+   so give them the same icy glass treatment as the native dialogs above. */
+html.mt-winter-site body .mt-library-menu-content,
+html.mt-winter-site body .mt-bulk-dock{
+  color:#e4f1fb !important;
+  border:1px solid rgba(151,205,235,.38) !important;
+  background:
+    radial-gradient(ellipse at 12% 0,rgba(127,200,239,.16),transparent 58%),
+    linear-gradient(145deg,rgba(35,57,79,.985),rgba(17,31,48,.99)) !important;
+  box-shadow:0 22px 58px rgba(0,0,0,.48),0 0 26px rgba(112,193,232,.12),inset 0 1px rgba(245,251,255,.09) !important;
+  backdrop-filter:blur(20px) saturate(135%) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(135%) !important;
+}
+html.mt-winter-site body .mt-library-menu-content>details{
+  border-color:rgba(151,205,235,.20) !important;
+}
+html.mt-winter-site body .mt-library-menu-content>details>summary,
+html.mt-winter-site body .mt-bulk-dock summary{
+  color:#dcebf7 !important;
+}
+html.mt-winter-site body .mt-bulk-panel{
+  border-color:rgba(151,205,235,.25) !important;
+  background:linear-gradient(145deg,rgba(127,200,239,.075),rgba(255,255,255,.018)) !important;
+}
+html.mt-winter-site body .mt-bulk-panel :where(label,p){
+  color:#c2d6e6;
+}
+
+/* First-impression reveal is a custom overlay rather than a native dialog. */
+html.mt-winter-site body .mt-reveal-backdrop,
+html.mt-winter-site body .mt-feature-backdrop{
+  background:rgba(3,10,19,.78) !important;
+  backdrop-filter:blur(10px) saturate(120%) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(120%) !important;
+}
+html.mt-winter-site body .mt-reveal-card{
+  color:#e7f2fb !important;
+  border-color:rgba(151,205,235,.42) !important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(127,200,239,.22),transparent 62%),
+    linear-gradient(145deg,rgba(35,57,79,.99),rgba(17,31,48,.995)) !important;
+  box-shadow:0 28px 100px rgba(0,0,0,.62),0 0 34px rgba(112,193,232,.13),inset 0 1px rgba(245,251,255,.10) !important;
+}
+html.mt-winter-site body :where(.mt-reveal-edition,.mt-reveal-saved,.mt-reveal-kicker,.mt-reveal-verdict,.mt-reveal-title,.mt-reveal-criteria>div>span,.mt-reveal-criteria b,.mt-reveal-notes,.mt-reveal-notes p){
+  color:#dcebf7 !important;
+}
+html.mt-winter-site body .mt-reveal-saved{
+  border-color:rgba(151,205,235,.30) !important;
+  background:rgba(127,200,239,.10) !important;
+}
+html.mt-winter-site body .mt-reveal-cover{
+  border-color:rgba(151,205,235,.38) !important;
+  background:linear-gradient(145deg,#47718a,#1b3047) !important;
+}
+html.mt-winter-site body .mt-reveal-stamp{
+  color:#e8f6ff !important;
+  text-shadow:0 0 24px rgba(127,200,239,.22);
+}
+html.mt-winter-site body .mt-reveal-stamp span,
+html.mt-winter-site body .mt-reveal-footer small,
+html.mt-winter-site body .mt-reveal-notes summary span{
+  color:#a9c5d9 !important;
+}
+html.mt-winter-site body .mt-reveal-criteria{
+  border-color:rgba(151,205,235,.20) !important;
+}
+html.mt-winter-site body .mt-reveal-criteria i{
+  background:rgba(255,255,255,.10) !important;
+}
+html.mt-winter-site body .mt-reveal-criteria em{
+  background:linear-gradient(90deg,#78bfe2,#e8c98a) !important;
+}
+html.mt-winter-site body .mt-reveal-footer button{
+  color:#14283a !important;
+  border:1px solid rgba(224,243,255,.72) !important;
+  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+  box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.78) !important;
+}
+
