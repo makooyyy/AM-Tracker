@@ -990,3 +990,21 @@ html.mt-winter-site body .mt-reveal-footer button{
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.78) !important;
 }
 
+
+
+/* Mobile Winter Tale: a dedicated tall alpine night scene.
+   The tile repeats vertically with a matching midnight base, so long pages
+   never fall back to a plain black canvas below the first viewport. */
+@media (max-width: 600px) {
+  html.mt-winter-site .mt-bg,
+  html.mt-winter-active .mt-bg {
+    background-color: #101a28 !important;
+    background-image:
+      linear-gradient(180deg, rgba(16,26,40,.12) 0%, rgba(16,26,40,.08) 42%, rgba(16,26,40,.28) 100%),
+      url("assets/shop/winter-mobile-forest.svg") !important;
+    background-position: center top, center top !important;
+    background-size: 100% 100%, 100% 2200px !important;
+    background-repeat: no-repeat, repeat-y !important;
+    background-attachment: scroll !important;
+  }
+}
