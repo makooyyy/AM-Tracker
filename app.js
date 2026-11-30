@@ -678,7 +678,7 @@
     shop: {}, shopOpen: false, shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
     totalXp: 0,
     unlockedAchievements: {},
-    winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false},
+    winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[]},
     achievementFilter: 'all',
     achievementCategory: 'Все категории',
     confirmEditWinnersMonth: null,
@@ -5201,12 +5201,21 @@
 
   /* ---------- event handlers ---------- */
 
-  var winterCountdownTimer=null;
+  var winterCountdownTimer=null,winterCountdownTransitioned=false;
   function startWinterCountdown(){
     if(winterCountdownTimer)clearInterval(winterCountdownTimer);
     var el=document.querySelector('[data-winter-countdown]');if(!el)return;
-    function tick(){var ms=Math.max(0,new Date(2027,0,1).getTime()-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(!ms&&winterCountdownTimer){clearInterval(winterCountdownTimer);winterCountdownTimer=null;}}
-    tick();winterCountdownTimer=setInterval(tick,1000);
+    var upcoming=el.getAttribute('data-winter-countdown-mode')==='start';
+    var target=upcoming?new Date(2026,11,1).getTime():new Date(2027,0,1).getTime();
+    if(!upcoming)winterCountdownTransitioned=false;
+    function tick(){
+      var ms=Math.max(0,target-Date.now()),days=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);
+      el.textContent=(upcoming?days+'д ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      if(!ms&&winterCountdownTimer){clearInterval(winterCountdownTimer);winterCountdownTimer=null;
+        if(upcoming&&!winterCountdownTransitioned){winterCountdownTransitioned=true;render();}
+      }
+    }
+    tick();if(winterCountdownTimer===null)winterCountdownTimer=setInterval(tick,1000);
   }
   function attachHandlers(selected) {
     var app = document.getElementById("app");
