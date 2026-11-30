@@ -230,3 +230,55 @@ html.mt-winter-active body{color:#e8eef6}
   .mt-winter-shop-item{align-items:start}
 }
 
+/* Winter event launch screen and shared 37-goal progression */
+.mt-winter-overall,
+.mt-winter-countdown-card{
+  box-sizing:border-box;min-width:0;margin:18px 0;padding:20px;
+  border:1px solid rgba(127,184,216,.34);border-radius:20px;
+  background:radial-gradient(ellipse at 92% 0%,rgba(127,184,216,.13),transparent 54%),linear-gradient(145deg,rgba(34,49,68,.96),rgba(22,34,51,.98));
+  box-shadow:0 12px 30px rgba(3,12,24,.13),inset 0 1px 0 rgba(232,244,255,.06);
+}
+.mt-winter-overall-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mt-winter-overall-head h3{margin:5px 0 0;font-size:clamp(21px,4vw,27px);line-height:1.15;color:#e8f4ff}
+.mt-winter-overall-head>strong{flex:0 0 auto;color:#e8c98a;font-size:clamp(30px,6vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+.mt-winter-overall-count{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:17px 0 10px}
+.mt-winter-overall-count b{font-size:20px;color:#f2f7fc;font-variant-numeric:tabular-nums}
+.mt-winter-overall-count span{color:#aebfd0;font-size:13px;line-height:1.5}
+.mt-winter-overall-track{height:12px;overflow:hidden;border-radius:20px;background:#0d1928;border:1px solid #7fb8d82b;box-shadow:inset 0 2px 4px #0005}
+.mt-winter-overall-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6ca9ca,#a6d9e8 58%,#e8c98a);box-shadow:0 0 14px #9fd8f055;transition:width .45s ease}
+.mt-winter-milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 10px}
+.mt-winter-milestone{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:10px 5px 9px;border:1px solid #8eabc31e;border-radius:12px;background:#e8f4ff08;text-align:center;opacity:.72}
+.mt-winter-milestone>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #9bb6cb55;color:#b9c9d9;font-size:11px;font-weight:800}
+.mt-winter-milestone small{font-size:11px;line-height:1.3;color:#b9c9d9;overflow-wrap:anywhere}
+.mt-winter-milestone b{font-size:11px;line-height:1.3;color:#9eb2c7}
+.mt-winter-milestone.reached{opacity:1;border-color:#7fb8d855;background:#7fb8d811}
+.mt-winter-milestone.reached>span{border-color:#9fd8f0;color:#e8f4ff;background:#7fb8d82a}
+.mt-winter-milestone.claimed{border-color:#e8c98a66;background:#e8c98a12}
+.mt-winter-milestone.claimed>span{border-color:#e8c98a;color:#1b2b3d;background:#e8c98a}
+.mt-winter-milestone.claimed b{color:#e8c98a}
+.mt-winter-overall>p{margin:10px 0 0;color:#aebfd0;font-size:12px;line-height:1.6}
+.mt-winter-upcoming .mt-winter-hero{margin-bottom:18px}
+.mt-winter-countdown-card{text-align:center;padding:22px 18px}
+.mt-winter-countdown-card>strong{display:block;margin:10px 0 5px;color:#e8c98a;font-size:clamp(32px,8vw,54px);font-weight:800;letter-spacing:.035em;font-variant-numeric:tabular-nums;text-shadow:0 0 24px #e8c98a2b}
+.mt-winter-countdown-card>p{margin:0;color:#b9c9d9;font-size:13px;line-height:1.5}
+.mt-winter-overall-preview{margin-top:0}
+.mt-winter-upcoming-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.mt-winter-upcoming-grid article{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 13px;border:1px solid #7fb8d82c;border-radius:16px;background:linear-gradient(145deg,#24384cdd,#1a293bdd)}
+.mt-winter-upcoming-grid article>span{font-size:24px;line-height:1.1}
+.mt-winter-upcoming-grid b{color:#e8f4ff;font-size:14px;line-height:1.3}
+.mt-winter-upcoming-grid small{color:#aebfd0;font-size:12px;line-height:1.5}
+.mt-winter-upcoming-note{margin:14px 0 0;text-align:center;color:#aebfd0;font-size:12px;line-height:1.6}
+@media(max-width:600px){
+  .mt-winter-overall,.mt-winter-countdown-card{padding:16px 13px;border-radius:17px}
+  .mt-winter-milestones{gap:5px}
+  .mt-winter-milestone{padding:8px 3px}
+  .mt-winter-milestone small,.mt-winter-milestone b{font-size:10px}
+  .mt-winter-upcoming-grid{grid-template-columns:1fr;gap:8px}
+  .mt-winter-upcoming-grid article{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:9px;align-items:center;padding:12px}
+  .mt-winter-upcoming-grid article>span{grid-row:span 2}
+  .mt-winter-upcoming-grid small{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){
+  .mt-winter-overall-track>span{transition:none}
+}
+
