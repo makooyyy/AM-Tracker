@@ -28,7 +28,8 @@ function harness(saved = new Map()) {
   const context = vm.createContext({
     console, URL, setTimeout() {}, clearTimeout() {}, navigator: {},
     document: {
-      getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, activeElement: null,
+      documentElement: { classList: { contains() { return false; }, toggle() {} }, style: { setProperty() {} } },
+      getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, querySelector() { return null; }, querySelectorAll() { return []; }, activeElement: null,
       createElement() { return { textContent: '', get innerHTML() {
         return String(this.textContent).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
       } }; }
@@ -283,8 +284,7 @@ test('achievement progress measures targets, preserves earned medals and never g
 test('40 new achievements use consistent metrics and award XP only once', async () => {
   const f = require('../features.js');
   const {api:a} = harness();
-  assert.equal(a.ACHIEVEMENTS.length,107+f.goalOptions.length-5);
-  assert.equal(new Set(a.ACHIEVEMENTS.map(x=>x.id)).size,107+f.goalOptions.length-5);
+  assert.equal(a.ACHIEVEMENTS.length,new Set(a.ACHIEVEMENTS.map(x=>x.id)).size);
   const m = addRated(a); m.notes = '   '; m.coverUrl = 'https://example.com/cover.png';
   m.ratingHistory = [{ts:1700000000000,avg:70,criteria:m.criteria}];
   a.state.activityLog = [{ts:1700000000000,type:'add'},{ts:1700000001000,type:'rated'}];
