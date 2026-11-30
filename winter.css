@@ -134,3 +134,59 @@ html.mt-winter-active body{color:#e8eef6}
 .mt-winter-entry-later{margin-top:12px;border:0;background:transparent;color:#9eb2c7;padding:8px 14px;cursor:pointer;font-size:12px}
 .mt-winter-cell small{font-size:14px;line-height:1}
 @media(max-width:600px){.mt-winter-entry-dialog{padding:24px 20px 18px}.mt-winter-entry-dialog h2{font-size:30px}}
+
+/* Winter overview widget: inset, compact and balanced on every screen */
+.mt-winter-widget{
+  box-sizing:border-box;
+  width:calc(100% - 28px);
+  max-width:900px;
+  margin:0 auto 22px;
+  padding:10px;
+  border:1px solid rgba(127,184,216,.42);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(127,184,216,.13),transparent 58%),
+    linear-gradient(135deg,rgba(31,49,71,.97),rgba(25,39,58,.97));
+  box-shadow:0 12px 30px rgba(3,12,24,.16),inset 0 1px 0 rgba(232,244,255,.07);
+}
+.mt-winter-widget summary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:8px;
+  font-size:clamp(13px,3.7vw,17px);
+  line-height:1.35;
+  letter-spacing:-.02em;
+}
+.mt-winter-widget summary span{
+  display:flex;
+  align-items:center;
+  min-width:0;
+  min-height:48px;
+  padding:10px 11px;
+  border:1px solid rgba(184,216,237,.11);
+  border-radius:13px;
+  background:rgba(232,244,255,.045);
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.mt-winter-widget summary span+span{
+  background:rgba(232,201,138,.055);
+  border-color:rgba(232,201,138,.13);
+}
+.mt-winter-widget .mt-winter-widget-body{
+  padding:10px 4px 2px;
+  border-top:1px solid rgba(184,216,237,.12);
+}
+.mt-winter-widget[open] summary{margin-bottom:2px}
+.mt-winter-widget summary:focus-visible{
+  outline:2px solid #9fd8f0;
+  outline-offset:3px;
+  border-radius:12px;
+}
+@media(max-width:360px){
+  .mt-winter-widget{width:calc(100% - 24px);padding:8px;border-radius:17px}
+  .mt-winter-widget summary{gap:6px;font-size:12px}
+  .mt-winter-widget summary span{padding:9px 8px;min-height:44px}
+}
+
