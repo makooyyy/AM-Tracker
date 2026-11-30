@@ -1025,3 +1025,74 @@ html.mt-winter-site .mt-detail-overview img,
 html.mt-winter-active .mt-detail-overview img {
   box-shadow: 0 8px 22px rgba(3,12,24,.48), 0 0 0 1px rgba(184,216,232,.16) !important;
 }
+
+
+/* Mobile contrast pass: keep controls and compact information surfaces
+   visibly separate from the illustrated winter background. Desktop is untouched. */
+@media (max-width: 600px) {
+  html.mt-winter-site body :where(
+    .mt-ghost-btn,.mt-clear-btn,.mt-icon-round,.mt-icon-btn,
+    .mt-sort-btn,.mt-filter-chip,.mt-rating-chip,.mt-genre-toggle-chip,
+    .mt-detail-nav button,.mt-journey-nav button,.mt-filter-row button,
+    .mt-rating-tabs button,.mt-library-controls button,.mt-library-menu>summary,
+    .mt-tab-v2
+  ) {
+    color: #e4f2fc !important;
+    border: 1px solid rgba(177,218,241,.48) !important;
+    background: linear-gradient(145deg,rgba(37,64,88,.96),rgba(21,39,58,.97)) !important;
+    box-shadow: 0 3px 12px rgba(2,10,20,.26),inset 0 1px rgba(239,249,255,.10) !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,.32);
+  }
+  html.mt-winter-site body :where(
+    .mt-detail-nav button[aria-pressed="true"],
+    .mt-journey-nav button[aria-pressed="true"],
+    .mt-filter-chip[aria-pressed="true"],
+    .mt-rating-chip[aria-pressed="true"],
+    .mt-tab-v2.active,
+    button.active,button.selected
+  ) {
+    color: #172b3d !important;
+    border-color: rgba(245,224,177,.92) !important;
+    background: linear-gradient(135deg,#d9effb,#a9d8ed 58%,#ead7ad) !important;
+    box-shadow: 0 4px 16px rgba(105,190,228,.26),inset 0 1px rgba(255,255,255,.8) !important;
+    text-shadow: none;
+  }
+  html.mt-winter-site body :where(
+    .mt-chip,.mt-library-stats,.mt-library-utility,.mt-filter-row,
+    .mt-rating-tabs,.mt-detail-nav,.mt-journey-nav,.mt-active-filters,
+    .mt-library-menu-content,.mt-bulk-panel,.mt-status-track,
+    .mt-profile-stat,.mt-annual-category,.mt-notification-card
+  ) {
+    border-color: rgba(159,211,239,.36) !important;
+  }
+  html.mt-winter-site body :where(
+    .mt-chip,.mt-profile-stat,.mt-annual-category,.mt-notification-card,
+    .mt-bulk-panel,.mt-library-controls,.mt-filter-row,.mt-rating-tabs,
+    .mt-detail-nav,.mt-journey-nav
+  ) {
+    background-color: rgba(19,36,54,.88);
+    box-shadow: 0 5px 18px rgba(2,10,20,.20),inset 0 1px rgba(239,249,255,.055);
+  }
+  html.mt-winter-site body :where(
+    .mt-section-eyebrow,.mt-chip-label,.mt-field-label,.mt-score-of,
+    .mt-feature-hint,.mt-empty-text,.mt-data-status,.mt-muted,
+    .mt-profile-page small,.mt-detail-overview small
+  ) {
+    color: #b8cede !important;
+    text-shadow: 0 1px 3px rgba(3,12,22,.55);
+  }
+  html.mt-winter-site body :where(.mt-icon-btn,.mt-icon-round) svg,
+  html.mt-winter-site body :where(.mt-tab-icon-wrap,.mt-tab-v2) svg {
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
+  }
+  html.mt-winter-site body :where(button,[role="button"]):disabled,
+  html.mt-winter-site body :where(button,[role="button"])[aria-disabled="true"] {
+    opacity: .68 !important;
+    filter: saturate(.72);
+  }
+  html.mt-winter-site body :where(button,[role="button"]):focus-visible,
+  html.mt-winter-site body :where(a,input,select,textarea):focus-visible {
+    outline: 3px solid #e8c98a !important;
+    outline-offset: 3px;
+  }
+}
