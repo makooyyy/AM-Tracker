@@ -282,3 +282,57 @@ html.mt-winter-active body{color:#e8eef6}
   .mt-winter-overall-track>span{transition:none}
 }
 
+
+
+/* Winter story refresh · launch countdown and shared event progress */
+.mt-winter-upcoming .mt-winter-hero{position:relative;overflow:hidden}
+.mt-winter-upcoming .mt-winter-hero:after{pointer-events:none}
+.mt-winter-countdown-card{position:relative;overflow:hidden}
+.mt-winter-countdown-card:before{content:"✧";position:absolute;top:8px;right:18px;color:#e8c98a55;font-size:42px;pointer-events:none}
+.mt-winter-countdown{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:7px;max-width:560px;margin:17px auto 12px}
+.mt-winter-countdown-unit{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 5px 10px;border:1px solid #9fd8f044;border-radius:14px;background:linear-gradient(155deg,#314a62dd,#192a3ddd);box-shadow:inset 0 1px 0 #e8f4ff12,0 8px 18px #07111e33}
+.mt-winter-countdown-unit>span{color:#f2f7fc;font-size:clamp(23px,5vw,36px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 18px #9fd8f055}
+.mt-winter-countdown-unit>small{color:#b9c9d9;font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.07em}
+.mt-winter-countdown>i{color:#e8c98a;font-style:normal;font-size:clamp(16px,3vw,24px);text-align:center}
+.mt-winter-progress-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 18px}
+.mt-winter-progress-sources>div{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;row-gap:3px;min-width:0;padding:12px;border:1px solid #8eabc32c;border-radius:14px;background:linear-gradient(145deg,#e8f4ff0c,#e8f4ff05)}
+.mt-winter-progress-sources>div>span{grid-row:span 2;font-size:22px;text-align:center}
+.mt-winter-progress-sources small{color:#aebfd0;font-size:11px;line-height:1.35}
+.mt-winter-progress-sources b{color:#f2f7fc;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+.mt-winter-milestone-heading{display:flex;flex-direction:column;gap:4px;margin-top:18px}
+.mt-winter-milestone-heading>small{color:#aebfd0;font-size:11px;line-height:1.4}
+.mt-winter-milestone{position:relative}
+.mt-winter-milestone em{color:#879db2;font-size:9px;font-style:normal;line-height:1.3}
+.mt-winter-milestone.next{opacity:1;border-color:#e8c98a77;background:linear-gradient(145deg,#e8c98a18,#7fb8d80c);box-shadow:0 0 18px #e8c98a0c}
+.mt-winter-milestone.next>span{border-color:#e8c98a;color:#e8c98a}
+.mt-winter-milestone.claimed em{color:#e8c98a}
+.mt-winter-milestone.preview{opacity:.82}
+.mt-winter-milestone.preview>span{color:#e8c98a;border-color:#e8c98a66}
+.mt-winter-overall-preview .mt-winter-overall-head>strong{color:#e8c98a}
+@media(max-width:600px){
+  .mt-winter-countdown{gap:4px;margin:14px auto 10px}
+  .mt-winter-countdown-unit{padding:11px 2px 9px;border-radius:11px}
+  .mt-winter-countdown-unit>span{font-size:clamp(19px,6vw,27px)}
+  .mt-winter-countdown-unit>small{font-size:8px;letter-spacing:.025em}
+  .mt-winter-progress-sources{gap:7px}
+  .mt-winter-progress-sources>div{grid-template-columns:22px minmax(0,1fr);column-gap:6px;padding:10px 8px}
+  .mt-winter-progress-sources>div>span{font-size:18px}
+  .mt-winter-progress-sources small{font-size:10px}
+  .mt-winter-progress-sources b{font-size:15px}
+  .mt-winter-milestones{gap:5px}
+  .mt-winter-milestone{padding:9px 3px 8px;gap:4px}
+  .mt-winter-milestone>span{width:30px;height:30px}
+  .mt-winter-milestone small{font-size:10px}
+  .mt-winter-milestone b{font-size:10px}
+  .mt-winter-milestone em{font-size:8px}
+}
+@media(max-width:360px){
+  .mt-winter-countdown{gap:3px}
+  .mt-winter-countdown-unit{padding-left:1px;padding-right:1px}
+  .mt-winter-countdown-unit>span{font-size:19px}
+  .mt-winter-countdown-unit>small{font-size:7px}
+  .mt-winter-milestones{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .mt-winter-countdown-unit,.mt-winter-milestone{scroll-behavior:auto}
+}
