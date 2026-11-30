@@ -6201,7 +6201,7 @@
   window.AMApp = {
     titles: function () { return state.manhwas; },
     awards: function () { return { w: state.awardWinners, c: state.awardCandidates, e: state.awardEditUsed }; },
-    progress: function () { return { x: state.totalXp, a: state.unlockedAchievements, shop: state.shop }; },
+    progress: function () { return { x: state.totalXp, a: state.unlockedAchievements, shop: state.shop, w: state.winter }; },
     log: function () { return state.activityLog; },
     profile: function () { return state.profile; },
     sanitizeProfile: sanitizeProfile,
@@ -6244,8 +6244,10 @@
           state.shop=nextShop;saveShop();
           state.totalXp = ch.progress.x || 0;
           state.unlockedAchievements = ch.progress.a || {};
+          state.winter = Object.assign({}, state.winter, ch.progress.w || {});
           saveXp();
           saveAchievements();
+          saveWinter();
         }
         if (ch.profile) {
           state.profile = sanitizeProfile(ch.profile);
