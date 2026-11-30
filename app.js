@@ -3451,7 +3451,7 @@
     var items=Features.shopItems.filter(function(i){
       var winterReward=!!(i.eventOnly&&(/^(w26_|advent_)/.test(i.eventOnly)||i.eventOnly==='winter-shop'));
       var eventLocked=!!(i.exclusive||i.eventOnly);
-      var visible=state.shopAvailability==='owned'?ownsStyle(i.id):state.shopAvailability==='affordable'?(!eventLocked&&!ownsStyle(i.id)&&i.price<=balance):state.shopAvailability==='unowned'?!ownsStyle(i.id):(!eventLocked||winterReward);
+      var visible=state.shopAvailability==='owned'?ownsStyle(i.id):state.shopAvailability==='affordable'?(!eventLocked&&!ownsStyle(i.id)&&i.price<=balance):state.shopAvailability==='unowned'?(!ownsStyle(i.id)&&(!eventLocked||winterReward)):(!eventLocked||winterReward);
       return visible&&(state.shopCategory==='all'||i.kind===state.shopCategory)&&(state.shopRarity==='all'||i.rarity===state.shopRarity);
     });
     var collection=Features.shopCollections.find(function(c){return c.id===state.shopSet;});
