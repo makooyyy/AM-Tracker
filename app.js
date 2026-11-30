@@ -4531,12 +4531,12 @@
     if(!Features.winterWindow(Date.now()).active||Math.random()>.4)return;
     var v=state.winter,dayKey=new Date().toLocaleDateString('en-CA');
     if(v.randomDay!==dayKey){v.randomDay=dayKey;v.randomToday=0;}
-    if((v.randomToday||0)>=50||Date.now()-(v.lastSpawn||0)<15000)return;
+    if((v.randomToday||0)>=15||Date.now()-(v.lastSpawn||0)<15000)return;
     v.lastSpawn=Date.now();var old=document.getElementById('winter-floating-flake');if(old)old.remove();
     var el=document.createElement('button');el.id='winter-floating-flake';el.type='button';el.textContent='❄';el.setAttribute('aria-label','Собрать снежинки');
     el.style.cssText='position:fixed;z-index:9999;left:'+(12+Math.random()*76)+'%;top:'+(18+Math.random()*62)+'%;font-size:30px;color:#d9f2ff;text-shadow:0 0 16px #7fb8d8;animation:mtWinterFloat 2.8s ease-in-out infinite;background:transparent;border:0;padding:12px;cursor:pointer';
     document.body.appendChild(el);var timer=setTimeout(function(){el.remove();},10000);
-    el.addEventListener('click',function(){clearTimeout(timer);var amount=Math.min(1+Math.floor(Math.random()*5),50-(v.randomToday||0));v.flakes+=amount;v.collected=(v.collected||0)+amount;v.randomToday=(v.randomToday||0)+amount;recordWinterHistory('bonus','Найденная снежинка',{flakes:amount});saveWinter();playWinterChime(990);el.classList.add('collected');el.textContent='+'+amount+' ❄';el.disabled=true;setTimeout(function(){el.remove();},650);});
+    el.addEventListener('click',function(){clearTimeout(timer);var amount=Math.min(1+Math.floor(Math.random()*5),15-(v.randomToday||0));v.flakes+=amount;v.collected=(v.collected||0)+amount;v.randomToday=(v.randomToday||0)+amount;recordWinterHistory('bonus','Найденная снежинка',{flakes:amount});saveWinter();playWinterChime(990);el.classList.add('collected');el.textContent='+'+amount+' ❄';el.disabled=true;setTimeout(function(){el.remove();},650);});
   }
   function openWinterAdvent(day){
     var w=Features.winterWindow(Date.now()),today=w.active?new Date().getDate():0,r=Features.adventRewards.find(function(x){return x.day===day;});
