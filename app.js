@@ -527,13 +527,15 @@
       unlocked.forEach(function (a) {
         xpGain += a.xp || 0;
         var q=Features.winterQuests.find(function(x){return x.id===a.id;});
-        if(q){state.winter.coins=(state.winter.coins||0)+q.xp;state.winter.stats=state.winter.stats||{xp:0,coins:0};state.winter.stats.xp=(state.winter.stats.xp||0)+q.xp;state.winter.stats.coins=(state.winter.stats.coins||0)+q.xp;var flakes=({w26_sparkle:10,w26_stories:15,w26_lights:15,w26_crown:20})[q.id]||0;state.winter.flakes=(state.winter.flakes||0)+flakes;state.winter.collected=(state.winter.collected||0)+flakes;recordWinterHistory('reward',q.name,{flakes:flakes,xp:a.xp||0,coins:q.xp},Features.shopItem(q.reward).name,'quest:'+q.id);}
+        if(q){state.winter.coins=(state.winter.coins||0)+q.xp;state.winter.stats=state.winter.stats||{xp:0,coins:0};state.winter.stats.xp=(state.winter.stats.xp||0)+q.xp;state.winter.stats.coins=(state.winter.stats.coins||0)+q.xp;var flakes=({w26_sparkle:10,w26_stories:15,w26_lights:15,w26_crown:20})[q.id]||0;state.winter.flakes=(state.winter.flakes||0)+flakes;state.winter.collected=(state.winter.collected||0)+flakes;recordWinterHistory('reward',q.name,{flakes:flakes,coins:q.xp},Features.shopItem(q.reward).name,'quest:'+q.id);}
         if(String(a.id).indexOf('goal_reward_')===0){state.winter.flakes=(state.winter.flakes||0)+5;state.winter.collected=(state.winter.collected||0)+5;recordWinterHistory('bonus','Награда за выполненную цель',{flakes:5},'', 'goal:'+a.id);}
       });
       saveAchievements();
       if (xpGain) {
         var mult=winterXpMultiplier();if(state.winter.doubleNext){mult*=2;state.winter.doubleNext=false;}
-        state.totalXp += Math.round(xpGain*mult);
+        var actualAchievementXp=Math.round(xpGain*mult);state.totalXp += actualAchievementXp;
+        var winterQuestIds=unlocked.filter(function(a){return Features.winterQuests.some(function(q){return q.id===a.id;});}).map(function(a){return a.id;}).sort();
+        if(winterQuestIds.length)recordWinterHistory('xp','Опыт за зимние задания',{xp:actualAchievementXp},'','quest-xp:'+winterQuestIds.join(','));
         saveXp();
       }
       saveWinter();
