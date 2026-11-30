@@ -4531,8 +4531,8 @@
   function renderWinterShop(){
     var w=Features.winterWindow(Date.now()),finalDay=w.active&&new Date().getDate()===31,list=finalDay?Features.winterFinalShopItems:Features.winterShopItems;
     var rows=list.map(function(it){
-      var owned=(it.item&&state.winter.owned.includes(it.item))||(it.type==='bundle'&&(state.winter.purchases[it.id]||0)>0),used=state.winter.purchases[it.id]||0;
-      return '<article class="mt-winter-shop-item"><div><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p></div><b>'+it.price+' ❄</b><button class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(finalDay?'1':'0')+'" '+(owned||state.winter.flakes<(it.price||0)||it.limit&&used>=it.limit?'disabled':'')+'>'+(owned?'Получено':it.limit&&used>=it.limit?'Лимит':'Купить')+'</button></article>';
+      var owned=(it.item&&state.winter.owned.includes(it.item))||(it.type==='bundle'&&(state.winter.purchases[it.id]||0)>0)||(it.id==='final_gift'&&state.winter.finalGift),used=state.winter.purchases[it.id]||0,cooldown=it.id==='free_pouch'&&state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3;
+      return '<article class="mt-winter-shop-item"><div><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p></div><b>'+it.price+' ❄</b><button class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(finalDay?'1':'0')+'" '+(owned||cooldown||state.winter.flakes<(it.price||0)||it.limit&&used>=it.limit?'disabled':'')+'>'+(owned?'Получено':cooldown?'Доступно позже':it.limit&&used>=it.limit?'Лимит':'Купить')+'</button></article>';
     }).join('');
     return '<section class="mt-winter-shop"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>Магазин <em>зимы</em></h3><p>Баланс: <strong>'+state.winter.flakes+' ❄</strong></p></div>'+(!w.active?'<p>Магазин закрыт.</p>':rows)+'</section>';
   }
