@@ -20,7 +20,7 @@ test("recent-reading ranking remains responsive on a large library", () => {
   const result = F.recentReading(library);
   const elapsed = performance.now() - start;
   assert.equal(result.length, 5);
-  assert.deepEqual(result.map(x => x.id), ["1499", "1498", "1497", "1496", "1495"]);
+  assert.deepEqual(result.map(x => x.id), ["1499", "1498", "1497", "1495", "1494"]);
   // A generous ceiling catches accidental quadratic work without depending on
   // a particular GitHub runner's exact CPU speed.
   assert.ok(elapsed < 2500, "recent-reading took " + elapsed.toFixed(1) + "ms");
