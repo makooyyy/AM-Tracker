@@ -50,7 +50,6 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.equal(await page.evaluate(()=>e2e.state.winter.freezes),0);
     assert.ok(await page.evaluate(()=>e2e.state.winter.opened.includes(10)));
     assert.ok(await page.evaluate(()=>e2e.state.winter.owned.includes('frame-w26-advent-frost')));
-    assert.ok(await page.evaluate(()=>e2e.state.winter.owned.includes('frame-w26-advent-frost')));
     await page.locator('[data-winter-preview="night"]').click();
     assert.equal(await page.locator('[data-winter-preview="night"][aria-pressed="true"]').count(),1);
     await page.evaluate(()=>{e2e.state.winter.flakes=100;e2e.render();});
