@@ -4584,7 +4584,7 @@
     saveWinter();playWinterChime(820);return true;
   }
   var winterShopFilter='all';
-  function winterShopCategory(it){if(['theme','frame','badge','bundle'].includes(it.type))return 'cosmetics';if(it.type==='boost')return 'boosts';if(it.type==='surprise')return 'chests';if(it.type==='convert')return 'exchange';return 'all';}
+  function winterShopCategory(it){if(['theme','frame','badge','bundle'].includes(it.type))return 'cosmetics';if(it.type==='boost'||it.type==='snowflake')return 'boosts';if(it.type==='surprise')return 'chests';if(it.type==='convert')return 'exchange';return 'all';}
   function winterShopDetails(it){
     if(it.id==='chest')return 'Шансы: 25% · +60 XP, 25% · +80 монет, 25% · +8 ❄, 25% · значок. Повторный значок заменяется на +8 ❄.';
     if(it.id==='big_chest')return 'Гарантированно один из 3 эксклюзивов: Северное сияние, Морозный трон или Снежный барс. Уже полученные предметы исключаются; за полную коллекцию — +15 ❄.';
