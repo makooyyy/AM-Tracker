@@ -1003,7 +1003,7 @@ html.mt-winter-site body .mt-reveal-footer button{
       linear-gradient(180deg, rgba(16,26,40,.12) 0%, rgba(16,26,40,.08) 42%, rgba(16,26,40,.28) 100%),
       url("assets/shop/winter-mobile-forest.svg") !important;
     background-position: center top, center top !important;
-    background-size: 100% 100%, 100% 2200px !important;
+    background-size: 100% 100%, 100% auto !important;
     background-repeat: no-repeat, repeat-y !important;
     background-attachment: scroll !important;
   }
