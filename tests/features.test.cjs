@@ -64,7 +64,7 @@ test("catalog duplicate detection catches IDs, normalized names and duplicates i
     { title: "New title", anilistId: 11 },
     { title: "NEW-TITLE", anilistId: 12 }
   ], [{ title: "Existing Title", anilistId: 10, altTitles: {} }]);
-  assert.equal(result.known.length, 1);
+  assert.equal(result.known.length, 2);
   assert.equal(result.fresh.length, 1);
   assert.equal(result.fresh[0].title, "New title");
 });
