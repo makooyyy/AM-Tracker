@@ -1523,11 +1523,13 @@
     out.boosts=(Array.isArray(obj.boosts)?obj.boosts:[]).filter(function(b){return isPlainObject(b)&&[50,100,200].includes(Number(b.pct))&&Number.isFinite(Number(b.expires));}).map(function(b){return {pct:Number(b.pct),expires:Number(b.expires)};});
     if(isPlainObject(obj.purchases))Object.keys(obj.purchases).slice(0,100).forEach(function(k){out.purchases[k]=Math.max(0,Math.floor(Number(obj.purchases[k])||0));});
     ['streak','maxStreak','collected','spent'].forEach(function(k){out[k]=Math.max(0,Math.floor(Number(obj[k])||0));});
-    out.lastDay=typeof obj.lastDay==='string'&&/^2026-12-([0-2][0-9]|3[01]|0[1-9])$/.test(obj.lastDay)?obj.lastDay:'';
+    var lastDayMatch=typeof obj.lastDay==='string'?/^2026-12-(0?[1-9]|[12][0-9]|3[01])$/.exec(obj.lastDay):null;
+    out.lastDay=lastDayMatch?'2026-12-'+String(Number(lastDayMatch[1])).padStart(2,'0'):'';
     ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
     if(Number.isInteger(obj.pouchDay)&&obj.pouchDay>=1&&obj.pouchDay<=31)out.pouchDay=obj.pouchDay;
     if(Number.isFinite(Number(obj.pouchClaimedAt))&&Number(obj.pouchClaimedAt)>0)out.pouchClaimedAt=Math.floor(Number(obj.pouchClaimedAt));
-    if(typeof obj.randomDay==='string'&&/^2026-12-(0[1-9]|[12][0-9]|3[01])$/.test(obj.randomDay))out.randomDay=obj.randomDay;
+    var randomDayMatch=typeof obj.randomDay==='string'?/^2026-12-(0?[1-9]|[12][0-9]|3[01])$/.exec(obj.randomDay):null;
+    if(randomDayMatch)out.randomDay='2026-12-'+String(Number(randomDayMatch[1])).padStart(2,'0');
     out.randomToday=Math.max(0,Math.min(15,Math.floor(Number(obj.randomToday)||0)));
     if(Number.isFinite(Number(obj.lastSpawn))&&Number(obj.lastSpawn)>0)out.lastSpawn=Math.floor(Number(obj.lastSpawn));
     if(isPlainObject(obj.stats))out.stats={xp:Math.max(0,Math.floor(Number(obj.stats.xp)||0)),coins:Math.max(0,Math.floor(Number(obj.stats.coins)||0))};
@@ -4507,8 +4509,8 @@
     values=values||{};var history=state.winter.history=Array.isArray(state.winter.history)?state.winter.history:[];
     var key=id||('w26-'+Date.now()+'-'+(++winterHistorySequence));if(history.some(function(e){return e.id===key;}))return;
     var flakes=Math.floor(Number(values.flakes)||0),xp=Math.floor(Number(values.xp)||0),coins=Math.floor(Number(values.coins)||0);
-    if(!flakes&&!xp&&!coins&&!item&&!earned&&!spent)return;
     var earned=Number.isFinite(Number(values.earned))?Math.max(0,Math.floor(Number(values.earned))):Math.max(0,flakes),spent=Number.isFinite(Number(values.spent))?Math.max(0,Math.floor(Number(values.spent))):Math.max(0,-flakes);
+    if(!flakes&&!xp&&!coins&&!item&&!earned&&!spent)return;
     history.push({id:key,ts:Date.now(),type:type||'reward',title:String(title||'Зимняя награда').slice(0,140),flakes:flakes,earned:earned,spent:spent,xp:Math.max(0,xp),coins:coins,item:item||''});
     if(history.length>500)history.splice(0,history.length-500);
   }
@@ -4521,7 +4523,7 @@
   function winterXpMultiplier(){var now=Date.now(),active=(state.winter.boosts||[]).filter(function(b){return b.expires>now;});state.winter.boosts=active;return active.reduce(function(max,b){return Math.max(max,1+(Number(b.pct)||0)/100);},1);}
   function updateWinterStreak(){
     if(!Features.winterWindow(Date.now()).active)return;
-    var now=new Date(),today=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate(),v=state.winter;
+    var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),v=state.winter;
     if(v.lastDay===today)return;
     var prev=v.lastDay?new Date(v.lastDay.replace(/-/g,'/')):null;
     var gap=prev?Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(prev.getFullYear(),prev.getMonth(),prev.getDate()))/86400000):0;
@@ -4532,7 +4534,7 @@
   }
   function spawnWinterSnowflake(){
     if(!Features.winterWindow(Date.now()).active||Math.random()>.4)return;
-    var v=state.winter,dayKey=new Date().toLocaleDateString('en-CA');
+    var v=state.winter,dayNow=new Date(),dayKey=dayNow.getFullYear()+'-'+String(dayNow.getMonth()+1).padStart(2,'0')+'-'+String(dayNow.getDate()).padStart(2,'0');
     if(v.randomDay!==dayKey){v.randomDay=dayKey;v.randomToday=0;}
     if((v.randomToday||0)>=15||Date.now()-(v.lastSpawn||0)<15000)return;
     v.lastSpawn=Date.now();var old=document.getElementById('winter-floating-flake');if(old)old.remove();
