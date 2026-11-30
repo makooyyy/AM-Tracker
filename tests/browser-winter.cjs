@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if (name === 'sync.js') body = '';
     if (name === 'app.js') body = body.toString().replace(
       '/* ---------- boot ---------- */',
-      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem}; /* ---------- boot ---------- */'
+      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem, updateWinterStreak, spawnWinterSnowflake}; /* ---------- boot ---------- */'
     );
     res.end(body);
   });
@@ -28,12 +28,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2026,11,10,12));
     const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());
     await page.goto('http://127.0.0.1:'+server.address().port);
+    assert.equal(await page.locator('.mt-winter-widget').count(),1);
     await page.locator('[data-tab="journey"]').click();
     await page.locator('[data-journey-section="winter"]').click();
     assert.equal(await page.locator('.mt-winter-quest').count(),7);
     assert.equal(await page.locator('.mt-winter-quest.earned').count(),0);
     assert.equal(await page.locator('[data-advent-day]').count(),31);
     assert.equal(await page.locator('[data-advent-day]:not(:disabled)').count(),10);
+    await page.evaluate(()=>{e2e.state.winter.lastDay='2026-12-08';e2e.state.winter.freezes=0;e2e.updateWinterStreak();e2e.render();});
+    assert.ok(await page.evaluate(()=>e2e.state.winter.freezes===1));
+    await page.locator('[data-advent-day="9"]').click();
+    assert.ok(await page.evaluate(()=>e2e.state.winter.opened.includes(9)));
+    assert.equal(await page.evaluate(()=>e2e.state.winter.freezes),0);
     await page.locator('[data-advent-day="10"]').click();
     assert.ok(await page.evaluate(()=>e2e.state.winter.opened.includes(10)));
     assert.ok(await page.evaluate(()=>e2e.state.winter.owned.includes('frame-w26-advent-frost')));
@@ -43,6 +49,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('[data-winter-buy="winter-flower"]').click();
     assert.ok(await page.evaluate(()=>e2e.state.winter.owned.includes('badge-winter-flower')));
     assert.equal(await page.evaluate(()=>e2e.state.winter.flakes),80);
+    await page.evaluate(()=>{const old=Math.random;Math.random=()=>0.2;e2e.spawnWinterSnowflake();Math.random=old;});
+    assert.equal(await page.locator('#winter-floating-flake').count(),1);
+    const flakesBefore=await page.evaluate(()=>e2e.state.winter.flakes);
+    await page.locator('#winter-floating-flake').click();
+    assert.ok(await page.evaluate(n=>e2e.state.winter.flakes>n,flakesBefore));
     for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width);}
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(()=>{
@@ -76,6 +87,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('[data-tab="journey"]').click();
     await page.locator('[data-archive-open="winter"]').click();
     assert.equal(await page.evaluate(()=>e2e.state.winter.converted),true);
+    await page.locator('[data-tab="profile"]').click();
+    assert.equal(await page.locator('.mt-winter-stats').count(),1);
     assert.deepEqual(errors,[]);
     console.log('PASS Winter Tale: quest count, advent rewards, preview, snowflake shop, mobile widths, all seven quests, profile persistence');
   } finally { if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve)); }
