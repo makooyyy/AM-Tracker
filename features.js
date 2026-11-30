@@ -437,8 +437,18 @@
     return rng()<.5?chosen:chosen.slice().reverse();
   }
   function recentReading(list) {
-    function time(m){return Math.max(m.completedAt||0,m.lastRatedAt||0,readingProgress(m).updatedAt,...journal(m.journal).map(function(e){return e.ts;}));}
-    return list.filter(function(m){return m.status!=='plan'&&m.status!=='dropped'&&(m.rated||m.status==='done'||readingProgress(m).updatedAt||journal(m.journal).length);}).slice().sort(function(a,b){return time(b)-time(a);}).slice(0,5);
+    var candidates=[];
+    (Array.isArray(list)?list:[]).forEach(function(m){
+      if(!m||m.status==='plan'||m.status==='dropped')return;
+      var entries=journal(m.journal),reading=m.reading||{};
+      var updatedAt=Number.isFinite(reading.updatedAt)?reading.updatedAt:0;
+      if(!(m.rated||m.status==='done'||updatedAt||entries.length))return;
+      var latest=Math.max(m.completedAt||0,m.lastRatedAt||0,updatedAt);
+      entries.forEach(function(e){if(e.ts>latest)latest=e.ts;});
+      candidates.push({manhwa:m,ts:latest});
+    });
+    candidates.sort(function(a,b){return b.ts-a.ts;});
+    return candidates.slice(0,5).map(function(x){return x.manhwa;});
   }
   function titleKey(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
   function unseenMedia(media,list){
