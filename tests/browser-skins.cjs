@@ -37,6 +37,7 @@ for(const width of [320,390,1280]){
   await choose(page,'winter');assert.deepEqual(await classes(page),{glow:true,hw:false,winter:true},'winter layers Glow lighting');
   const nav=await page.locator('.mt-tabbar-inner').evaluate(el=>({bg:getComputedStyle(el).backgroundImage,shadow:getComputedStyle(el).boxShadow}));
   assert.match(nav.bg,/linear-gradient/,'winter nav has its own layered surface');
+  assert.match(nav.bg,/33, 55, 76/,'winter navigation uses the icy blue palette rather than Glow violet');
   assert.match(nav.shadow,/rgba/,'winter nav has a soft glow');
   await choose(page,'classic');assert.deepEqual(await classes(page),{glow:false,hw:false,winter:false},'classic disables winter and Glow skins');
   await choose(page,'winter');assert.deepEqual(await classes(page),{glow:true,hw:false,winter:true});
