@@ -3613,8 +3613,8 @@
     return '<section class="mt-paper mt-month-recap"><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ / ИТОГИ ГОДА</span><h2>Твой '+year+' год в историях</h2><div class="mt-recap-stats">'+[[d.chapters,'глав в дневнике'],[d.finished,'завершено тайтлов'],[d.goals,'выполнено целей'],[d.xp,'XP и монет заработано']].map(function(x){return '<div><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>';}).join('')+'</div><div class="mt-recap-highlight"><small>ВЫСШАЯ ОЦЕНКА ГОДА</small><strong>'+escapeHtml(d.best?d.best.title:'Пока нет оценённых тайтлов')+'</strong>'+(d.best?'<span>'+Math.round(d.best.score)+' / 100</span>':'')+'</div><div class="mt-recap-highlight"><small>ЛЮБИМАЯ ГЛАВА</small><strong>'+escapeHtml(d.chapterBest?d.chapterBest.title:'Пока нет оценок глав')+'</strong>'+(d.chapterBest?'<span>Глава '+d.chapterBest.chapter+' · '+d.chapterBest.rating+' / 10</span>':'')+'</div><p class="mt-feature-hint">По сохранённой истории: главы учитываются по записям дневника. Старые удалённые записи могут не попасть в итог. При равных оценках показан один из лидеров.</p><button class="mt-primary-btn" id="recap-download">Сохранить итог в PNG</button></section>';
   }
   function renderReadingInsights(){
-    var months=[],now=new Date(),chapterKeys={},totalEntries=0,activeDays={};
-    for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+pad2(d.getMonth()+1),label:MONTH_NAMES[d.getMonth()],count:0});}
+    var months=[],now=new Date(),chapterKeys={},totalEntries=0,activeDays={},monthShort=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+    for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+pad2(d.getMonth()+1),label:monthShort[d.getMonth()],count:0});}
     var byMonth={};months.forEach(function(m){byMonth[m.key]=m;});
     state.manhwas.forEach(function(m){Features.journal(m.journal).forEach(function(e){
       var d=new Date(e.ts),key=d.getFullYear()+'-'+pad2(d.getMonth()+1),chapterKey=String(m.id)+':'+String(e.chapter);
