@@ -4553,14 +4553,15 @@
     }
     saveWinter();return true;
   }
-  function renderWinterShop(){
-    var w=Features.winterWindow(Date.now()),finalDay=w.active&&new Date().getDate()===31,list=finalDay?Features.winterFinalShopItems:Features.winterShopItems;
+  function renderWinterShop(forceFinal){
+    var w=Features.winterWindow(Date.now()),finalDay=!!forceFinal||(w.active&&new Date().getDate()===31),list=finalDay?Features.winterFinalShopItems:w.ended?Features.winterShopItems.concat(Features.winterFinalShopItems):Features.winterShopItems;
     var rows=list.map(function(it){
-      var owned=(it.item&&state.winter.owned.includes(it.item))||(it.type==='bundle'&&(state.winter.purchases[it.id]||0)>0)||(it.id==='final_gift'&&state.winter.finalGift),used=state.winter.purchases[it.id]||0,cooldown=it.id==='free_pouch'&&state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3;
-      return '<article class="mt-winter-shop-item"><div><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p></div><b>'+it.price+' ❄</b><button class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(finalDay?'1':'0')+'" '+(owned||cooldown||state.winter.flakes<(it.price||0)||it.limit&&used>=it.limit?'disabled':'')+'>'+(owned?'Получено':cooldown?'Доступно позже':it.limit&&used>=it.limit?'Лимит':'Купить')+'</button></article>';
+      var isFinal=Features.winterFinalShopItems.some(function(x){return x.id===it.id;}),owned=(it.item&&state.winter.owned.includes(it.item))||(it.type==='bundle'&&(state.winter.purchases[it.id]||0)>0)||(it.id==='final_gift'&&state.winter.finalGift),used=state.winter.purchases[it.id]||0,cooldown=it.id==='free_pouch'&&state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3;
+      return '<article class="mt-winter-shop-item"><div><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p></div><b>'+it.price+' ❄</b><button class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(isFinal?'1':'0')+'" '+(!w.active||owned||cooldown||state.winter.flakes<(it.price||0)||it.limit&&used>=it.limit?'disabled':'')+'>'+(owned?'Получено':w.ended?'Недоступно':cooldown?'Доступно позже':it.limit&&used>=it.limit?'Лимит':'Купить')+'</button></article>';
     }).join('');
-    return '<section class="mt-winter-shop"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>Магазин <em>зимы</em></h3><p>Баланс: <strong>'+state.winter.flakes+' ❄</strong></p></div>'+(!w.active?'<p>Магазин закрыт.</p>':rows)+'</section>';
+    return '<section class="mt-winter-shop"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>Магазин <em>зимы</em></h3><p>Баланс: <strong>'+state.winter.flakes+' ❄</strong></p>'+(finalDay?'<p>Витрина закроется через <strong class="mt-winter-countdown" data-winter-countdown>--:--:--</strong></p>':'')+'</div>'+(!w.active?(w.ended?'<p>Архив магазина — покупки закрыты.</p>':'<p>Магазин закрыт.</p>'):rows)+'</section>';
   }
+  function renderWinterFinalShop(){return renderWinterShop(true);}
   function renderWinter(){
     var now=Date.now(),w=Features.winterWindow(now),day=w.active?new Date(now).getDate():0;
     if(w.active)updateWinterStreak();
@@ -4575,7 +4576,7 @@
       '<section class="mt-winter-advent"><div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">31 ОКНО · 1—31 ДЕКАБРЯ</span><h3>Адвент-календарь</h3></div><b>'+opened.length+' / 31 открыто</b></div><div class="mt-winter-balance">❄ '+state.winter.flakes+' снежинок · 🔥 стрик '+(state.winter.streak||0)+' дн. · 🧊 заморозки '+(state.winter.freezes||0)+'/3</div><div class="mt-winter-grid">'+advent+'</div><p class="mt-winter-hint">Пропущенные дни можно открыть за 5 ❄ и одну заморозку (до 3 за событие). За использование вернётся +3 ❄. Будущие окна пока закрыты.</p></section>'+
       '<div class="mt-winter-intro"><h3>Собери свою зиму</h3><p>Задания выполняются автоматически по твоим действиям с 1 декабря. Награды выдаются один раз и остаются навсегда. Применить их можно в редакторе профиля.</p><div class="mt-winter-preview-tabs"><button class="mt-ghost-btn" data-winter-preview="valley" aria-pressed="'+(winterPreview==='valley')+'">Снежная долина</button><button class="mt-ghost-btn" data-winter-preview="night" aria-pressed="'+(winterPreview==='night')+'">Новогодняя ночь</button></div><div class="mt-winter-preview"><strong>'+preview.name+'</strong><span>Тема · '+Features.shopItem(preview.theme).name+' / '+Features.shopItem(preview.frame).name+' / '+Features.shopItem(preview.badge).name+'</span></div><button class="mt-ghost-btn" id="winter-wardrobe">Мои украшения →</button></div>'+
       '<div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">7 ЗАДАНИЙ · 1600 XP</span><h3>Задания зимы</h3></div></div><div class="mt-winter-quests">'+questHtml+'</div>'+
-      renderWinterShop()+'<details class="mt-winter-rules"><summary>Правила события</summary><p>Событие проходит с 1 по 31 декабря 2026 года по местному времени. Прогресс рассчитывается по записям дневника, оценкам и завершениям. Каждую ячейку можно открыть один раз; пропущенные дни доступны позже.</p><p>Собранные украшения остаются в коллекции после события. Снежинки можно потратить в магазине до завершения ивента.</p></details></section>';
+      ((w.active&&day===31)?renderWinterFinalShop():renderWinterShop())+'<details class="mt-winter-rules"><summary>Правила события</summary><p>Событие проходит с 1 по 31 декабря 2026 года по местному времени. Прогресс рассчитывается по записям дневника, оценкам и завершениям. Каждую ячейку можно открыть один раз; пропущенные дни доступны позже.</p><p>Собранные украшения остаются в коллекции после события. Снежинки можно потратить в магазине до завершения ивента.</p></details></section>';
   }
 
   function renderJourney() {
@@ -5097,8 +5098,17 @@
   }
 
   /* ---------- event handlers ---------- */
+
+  var winterCountdownTimer=null;
+  function startWinterCountdown(){
+    if(winterCountdownTimer)clearInterval(winterCountdownTimer);
+    var el=document.querySelector('[data-winter-countdown]');if(!el)return;
+    function tick(){var ms=Math.max(0,new Date(2027,0,1).getTime()-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(!ms&&winterCountdownTimer){clearInterval(winterCountdownTimer);winterCountdownTimer=null;}}
+    tick();winterCountdownTimer=setInterval(tick,1000);
+  }
   function attachHandlers(selected) {
     var app = document.getElementById("app");
+    startWinterCountdown();
     app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
     app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();openWinterAdvent(day);checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();});});
 
