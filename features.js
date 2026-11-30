@@ -437,7 +437,10 @@
     return rng()<.5?chosen:chosen.slice().reverse();
   }
   function recentReading(list) {
-    var candidates=[];
+    // Keep only the five newest candidates while scanning. Sorting every
+    // eligible title made this O(n log n) and allocated an array for the
+    // entire library even though the UI only displays five entries.
+    var top=[];
     (Array.isArray(list)?list:[]).forEach(function(m){
       if(!m||m.status==='plan'||m.status==='dropped')return;
       var entries=journal(m.journal),reading=m.reading||{};
@@ -445,10 +448,12 @@
       if(!(m.rated||m.status==='done'||updatedAt||entries.length))return;
       var latest=Math.max(m.completedAt||0,m.lastRatedAt||0,updatedAt);
       entries.forEach(function(e){if(e.ts>latest)latest=e.ts;});
-      candidates.push({manhwa:m,ts:latest});
+      var candidate={manhwa:m,ts:latest},position=0;
+      // >= preserves the original stable-sort order for equal timestamps.
+      while(position<top.length&&top[position].ts>=latest)position++;
+      if(position<5){top.splice(position,0,candidate);if(top.length>5)top.pop();}
     });
-    candidates.sort(function(a,b){return b.ts-a.ts;});
-    return candidates.slice(0,5).map(function(x){return x.manhwa;});
+    return top.map(function(x){return x.manhwa;});
   }
   function titleKey(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
   function unseenMedia(media,list){
