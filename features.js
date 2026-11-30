@@ -529,7 +529,7 @@
     var union={};[a,b].forEach(function(raw){Object.keys(raw||{}).forEach(function(id){if(!shopItem(id)||shopItem(id).exclusive||shopItem(id).eventOnly||!Number.isFinite(raw[id])||raw[id]<=0)return;union[id]=union[id]?Math.min(union[id],raw[id]):raw[id];});});
     return cleanShop(union,xp);
   }
-  function coinBalance(xp,owned){return Math.max(0,Math.floor(Number.isFinite(xp)?xp:0)-Object.keys(cleanShop(owned,xp)).reduce(function(n,id){return n+shopItem(id).price;},0));}
+  function coinBalance(xp,owned,bonus){var budget=Math.max(0,Math.floor(Number.isFinite(xp)?xp:0)+Math.max(0,Math.floor(Number(bonus)||0)));return Math.max(0,budget-Object.keys(cleanShop(owned,budget)).reduce(function(n,id){return n+shopItem(id).price;},0));}
   function cleanStyle(raw){var out={};['theme','frame','badge'].forEach(function(k){var item=raw&&shopItem(raw[k]);out[k]=item&&item.kind===k?item.id:'';});return out;}
 
 
