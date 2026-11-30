@@ -16,7 +16,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     if (name === 'sync.js') body = '';
     if (name === 'app.js') body = body.toString().replace(
       '/* ---------- boot ---------- */',
-      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem, updateWinterStreak, spawnWinterSnowflake, sanitizeImportedWinter}; /* ---------- boot ---------- */'
+      'window.e2e = {state, render, newManhwa, average, openTitle, saveXp, saveWinter, checkAchievements, openWinterAdvent, buyWinterItem, updateWinterStreak, spawnWinterSnowflake, sanitizeImportedWinter, finalizeWinterEvent, playWinterAdventSound}; /* ---------- boot ---------- */'
     );
     res.end(body);
   });
@@ -50,6 +50,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.ok(await page.evaluate(()=>e2e.state.winter.opened.includes(10)));
     assert.ok(await page.evaluate(()=>e2e.state.winter.history.some(e=>e.id==='advent:10')),'claiming a gift writes a history entry');
     assert.ok(await page.evaluate(()=>e2e.state.winter.history.every(e=>Number.isFinite(e.earned)&&Number.isFinite(e.spent))),'history stores gross earned and spent totals');
+    await page.locator('[data-tab="profile"]').click();
+    await page.locator('#account-settings-open').click();
+    await page.locator('[data-ui-setting="hideWinterWidget"]').check();
+    await page.locator('#account-settings-back').click();
+    await page.locator('[data-tab="library"]').click();
+    assert.equal(await page.locator('.mt-winter-widget').count(),0,'winter widget can be hidden from settings');
+    await page.locator('[data-tab="profile"]').click();
+    await page.locator('#account-settings-open').click();
+    await page.locator('[data-ui-setting="hideWinterWidget"]').uncheck();
+    await page.locator('#account-settings-back').click();
+    await page.locator('[data-tab="journey"]').click();
+    await page.locator('[data-journey-section="winter"]').click();
     assert.equal(await page.locator('#mt-winter-snow i').count(),12,'mobile snowfall uses the lightweight particle count');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-active')));
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-site')),'active winter event applies the winter skin');
@@ -147,8 +159,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2027,0,1,12));
     await page.locator('[data-tab="journey"]').click();
     await page.locator('[data-archive-open="winter"]').click();
-    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),true);
+    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),false,'event balance waits for the user's conversion choice');
     await page.locator('[data-tab="profile"]').click();
+    assert.equal(await page.locator('.mt-winter-conversion').count(),1,'profile offers the final snowflake exchange');
+    const remainingFlakes=await page.evaluate(()=>e2e.state.winter.flakes),xpBefore=await page.evaluate(()=>e2e.state.totalXp);
+    await page.locator('[data-winter-convert="xp"]').click();
+    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),true,'conversion is finalized only after a choice');
+    assert.equal(await page.evaluate(()=>e2e.state.winter.conversionChoice),'xp');
+    assert.equal(await page.evaluate(()=>e2e.state.totalXp)-xpBefore,Math.min(500,remainingFlakes)*5,'snowflakes convert at 1 to 5 XP');
+    assert.equal(await page.evaluate(()=>e2e.state.winter.bank),Math.max(0,remainingFlakes-500),'flakes above the cap remain in the winter bank');
     assert.equal(await page.locator('#mt-winter-snow i').count(),12,'snowfall continues after leaving the event tab');
     assert.equal(await page.locator('.mt-winter-stats').count(),1);
     await page.locator('#shop-open').click();
