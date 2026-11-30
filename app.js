@@ -3612,6 +3612,20 @@
     if(year>=new Date().getFullYear())return '';var key=String(year),d=recapData(key);
     return '<section class="mt-paper mt-month-recap"><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ / ИТОГИ ГОДА</span><h2>Твой '+year+' год в историях</h2><div class="mt-recap-stats">'+[[d.chapters,'глав в дневнике'],[d.finished,'завершено тайтлов'],[d.goals,'выполнено целей'],[d.xp,'XP и монет заработано']].map(function(x){return '<div><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>';}).join('')+'</div><div class="mt-recap-highlight"><small>ВЫСШАЯ ОЦЕНКА ГОДА</small><strong>'+escapeHtml(d.best?d.best.title:'Пока нет оценённых тайтлов')+'</strong>'+(d.best?'<span>'+Math.round(d.best.score)+' / 100</span>':'')+'</div><div class="mt-recap-highlight"><small>ЛЮБИМАЯ ГЛАВА</small><strong>'+escapeHtml(d.chapterBest?d.chapterBest.title:'Пока нет оценок глав')+'</strong>'+(d.chapterBest?'<span>Глава '+d.chapterBest.chapter+' · '+d.chapterBest.rating+' / 10</span>':'')+'</div><p class="mt-feature-hint">По сохранённой истории: главы учитываются по записям дневника. Старые удалённые записи могут не попасть в итог. При равных оценках показан один из лидеров.</p><button class="mt-primary-btn" id="recap-download">Сохранить итог в PNG</button></section>';
   }
+  function renderReadingInsights(){
+    var months=[],now=new Date(),chapterKeys={},totalEntries=0,activeDays={},monthShort=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+    for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+pad2(d.getMonth()+1),label:monthShort[d.getMonth()],count:0});}
+    var byMonth={};months.forEach(function(m){byMonth[m.key]=m;});
+    state.manhwas.forEach(function(m){Features.journal(m.journal).forEach(function(e){
+      var d=new Date(e.ts),key=d.getFullYear()+'-'+pad2(d.getMonth()+1),chapterKey=String(m.id)+':'+String(e.chapter);
+      if(!chapterKeys[chapterKey]){chapterKeys[chapterKey]=true;totalEntries++;if(byMonth[key])byMonth[key].count++;}
+      if(byMonth[key])activeDays[d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())]=true;
+    });});
+    var max=Math.max(1,...months.map(function(m){return m.count;}));
+    var bars=months.map(function(m){var pct=Math.round(m.count/max*100);return '<div class="mt-reading-month"><div class="mt-reading-month-bar"><span style="height:'+pct+'%" title="'+m.count+' записей по главам"></span></div><strong>'+m.count+'</strong><small>'+escapeHtml(m.label)+'</small></div>';}).join('');
+    return '<section class="mt-paper mt-reading-insights"><div class="mt-panel-title">Динамика чтения</div><p class="mt-profile-caption">Уникальные главы из дневника за последние 6 месяцев</p><div class="mt-reading-chart" role="img" aria-label="Количество уникальных записей по главам за последние шесть месяцев">'+bars+'</div><div class="mt-reading-totals"><div><strong>'+totalEntries+'</strong><span>глав в дневнике</span></div><div><strong>'+Object.keys(activeDays).length+'</strong><span>дней с записями за период</span></div></div>'+(totalEntries?'':'<p class="mt-feature-hint">Добавляй записи по главам в карточках тайтлов — здесь появится история активности.</p>')+'</section>';
+  }
+
   function renderProfile() {
     if(state.accountSettings)return renderSettings();
     if(state.shopOpen) return renderShop();
@@ -3646,7 +3660,7 @@
     html +=
       '<div class="mt-paper"><div class="mt-panel-title">Твоя коллекция</div><p class="mt-profile-caption">Как продвигается чтение</p>' +
       '<div class="mt-status-track">' + track + "</div>" +
-      '<div class="mt-status-legend">' + legend + "</div></div>";
+      '<div class="mt-status-legend">' + legend + "</div></div>" + renderReadingInsights();
 
     var agg = aggregateCriteria();
     if (agg.length >= 3) {
@@ -5062,19 +5076,19 @@
   }
 
   /* ---------- AniList catalog ---------- */
-  var catalog = {search:'',country:'',genre:'',status:'',sort:'POPULARITY_DESC',items:[],page:0,more:false,started:false,loading:false,error:'',detail:null,addStatus:'plan',scroll:0,controller:null,observer:null,cooldown:0};
+  var catalog = {search:'',recent:[],country:'',genre:'',status:'',sort:'POPULARITY_DESC',items:[],page:0,more:false,started:false,loading:false,error:'',detail:null,addStatus:'plan',addCollection:'',filtersOpen:false,scroll:0,controller:null,observer:null,cooldown:0};
   var CATALOG_STATUSES=[['','Любой статус'],['RELEASING','Выходит'],['FINISHED','Завершён'],['NOT_YET_RELEASED','Анонсирован'],['HIATUS','На паузе'],['CANCELLED','Отменён']];
   var CATALOG_QUERY='query Catalog($page:Int,$search:String,$country:CountryCode,$genre:String,$status:MediaStatus,$sort:[MediaSort]){Page(page:$page,perPage:24){pageInfo{hasNextPage} media(type:MANGA,format_in:[MANGA,ONE_SHOT],search:$search,countryOfOrigin:$country,genre:$genre,status:$status,sort:$sort){id title{english romaji native} synonyms coverImage{large color} genres countryOfOrigin status averageScore chapters volumes description(asHtml:false) startDate{year}}}}';
   function catalogTitle(m){return m.title.english||m.title.romaji||m.title.native||'Без названия';}
-  function catalogMatch(media){return state.manhwas.find(function(m){return !Features.unseenMedia([media],[m]).length;});}
+  function catalogMatch(media){return state.manhwas.find(function(m){return (media&&Number.isInteger(media.id)&&Number(m.anilistId)===media.id)||!Features.unseenMedia([media],[m]).length;});}
   function catalogDescription(media){
     // Render API text as text, never as executable HTML.
     var doc=new DOMParser().parseFromString(String(media.description||'').replace(/<br\s*\/?\s*>/gi,'\n'),'text/html');
     doc.querySelectorAll('script,style,iframe').forEach(function(el){el.remove();});
     return (doc.body.textContent||'').trim().slice(0,12000);
   }
-  function saveCatalogFilters(){try{window.sessionStorage.setItem('mt-catalog-filters',JSON.stringify({search:catalog.search,country:catalog.country,genre:catalog.genre,status:catalog.status,sort:catalog.sort}));}catch(e){}}
-  function loadCatalogFilters(){try{var saved=JSON.parse(window.sessionStorage.getItem('mt-catalog-filters')||'{}');['search','country','genre','status','sort'].forEach(function(key){if(typeof saved[key]==='string'&&saved[key].length<=200)catalog[key]=saved[key];});}catch(e){}}
+  function saveCatalogFilters(){try{window.sessionStorage.setItem('mt-catalog-filters',JSON.stringify({search:catalog.search,recent:catalog.recent.slice(0,6),country:catalog.country,genre:catalog.genre,status:catalog.status,sort:catalog.sort}));}catch(e){}}
+  function loadCatalogFilters(){try{var saved=JSON.parse(window.sessionStorage.getItem('mt-catalog-filters')||'{}');['search','country','genre','status','sort'].forEach(function(key){if(typeof saved[key]==='string'&&saved[key].length<=200)catalog[key]=saved[key];});catalog.recent=Array.isArray(saved.recent)?saved.recent.filter(function(q){return typeof q==='string'&&q.trim()&&q.length<=200;}).slice(0,6):[];}catch(e){catalog.recent=[];}}
   function loadCatalog(reset){
     if(reset)saveCatalogFilters();
     if(catalog.loading&&!reset)return;
@@ -5108,6 +5122,7 @@
       '<form id="catalog-search-form" class="mt-catalog-controls"><div class="mt-catalog-search"><input id="catalog-search" class="mt-input" type="search" maxlength="200" aria-label="Название тайтла" placeholder="Найти историю…" value="'+escapeHtml(catalog.search)+'" /><button class="mt-primary-btn" type="submit" aria-label="Найти тайтл"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div>'+
       '<div class="mt-catalog-toolbar"><label class="mt-catalog-sort-label"><span aria-hidden="true">↕</span><select class="mt-input" id="catalog-sort" aria-label="Сортировка"'+(catalog.search.trim()?' disabled':'')+'>'+ (catalog.search.trim()?'<option>По совпадению</option>':catalogOptions([['POPULARITY_DESC','Популярные'],['SCORE_DESC','По рейтингу'],['TRENDING_DESC','В тренде'],['START_DATE_DESC','Сначала новые']],catalog.sort))+'</select></label><button type="button" class="mt-catalog-filter-toggle" id="catalog-filter-toggle" aria-controls="catalog-filter-panel" aria-expanded="'+!!catalog.filtersOpen+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>Фильтры'+(filters.length?'<b>'+filters.length+'</b>':'')+'</button></div>'+
       '<div id="catalog-filter-panel"'+(catalog.filtersOpen?'':' hidden')+'><div class="mt-catalog-filter-heading"><strong>Подбери под настроение</strong><button type="button" id="catalog-reset">Сбросить</button></div><div class="mt-catalog-filters"><label>Тип<select class="mt-input" id="catalog-country">'+catalogOptions([['','Все типы'],['JP','Манга'],['KR','Манхва'],['CN','Маньхуа']],catalog.country)+'</select></label><label>Жанр<select class="mt-input" id="catalog-genre">'+catalogOptions([['','Все жанры']].concat(Object.keys(ANILIST_GENRE_RU).map(function(g){return [g,ANILIST_GENRE_RU[g]];})),catalog.genre)+'</select></label><label>Статус выхода<select class="mt-input" id="catalog-status">'+catalogOptions(CATALOG_STATUSES,catalog.status)+'</select></label></div><p>Фильтры применяются сразу. Для поиска попробуй английское или оригинальное название.</p><button type="button" id="catalog-filters-done" class="mt-ghost-btn">Показать тайтлы</button></div></form>'+
+      (catalog.recent.length?'<div class="mt-catalog-recent" aria-label="Недавние поиски"><span>Недавнее:</span>'+catalog.recent.map(function(q){return '<button type="button" data-catalog-recent="'+attrEsc(q)+'">'+escapeHtml(q)+'</button>';}).join('')+'</div>':'')+
       (chips?'<div class="mt-catalog-chips" aria-label="Выбранные фильтры">'+chips+'</div>':'')+
       '<label class="mt-catalog-hide"><input id="catalog-hide-owned" type="checkbox"'+(usability.hideOwned?' checked':'')+' /> Скрыть добавленные в библиотеку</label>'+
       (usability.hideOwned&&catalog.items.length&&!catalog.items.some(function(m){return !catalogMatch(m);})?'<p class="mt-feature-hint">Все загруженные тайтлы уже в библиотеке. Загрузи ещё или отключи фильтр.</p>':'')+
@@ -5126,7 +5141,8 @@
     bind('catalog-filters-done','click',function(){toggleFilters(false);});
     bind('catalog-reset','click',function(){catalog.country='';catalog.genre='';catalog.status='';loadCatalog(true);render();});
     document.querySelectorAll('[data-catalog-clear]').forEach(function(el){el.addEventListener('click',function(){catalog[el.getAttribute('data-catalog-clear')]='';loadCatalog(true);render();});});
-    bind('catalog-search-form','submit',function(e){e.preventDefault();loadCatalog(true);render();});
+    bind('catalog-search-form','submit',function(e){e.preventDefault();var q=catalog.search.trim();if(q){catalog.recent=[q].concat(catalog.recent.filter(function(x){return x.toLocaleLowerCase()!==q.toLocaleLowerCase();})).slice(0,6);}saveCatalogFilters();loadCatalog(true);render();});
+    document.querySelectorAll('[data-catalog-recent]').forEach(function(el){el.addEventListener('click',function(){catalog.search=el.getAttribute('data-catalog-recent')||'';saveCatalogFilters();loadCatalog(true);render();});});
     ['country','genre','status','sort'].forEach(function(key){bind('catalog-'+key,'change',function(e){catalog[key]=e.target.value;loadCatalog(true);render();});});
     bind('catalog-retry','click',function(){loadCatalog(false);render();});
     bind('catalog-more','click',function(){loadCatalog(false);render();});
