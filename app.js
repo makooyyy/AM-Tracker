@@ -6239,12 +6239,12 @@
           saveAwards();
         }
         if (ch.progress) {
+          state.winter = Object.assign({}, state.winter, ch.progress.w || {});
           var nextShop=Features.cleanShop(ch.progress.shop,(ch.progress.x||0)+((state.winter&&state.winter.coins)||0));
           if(Object.keys(state.shop).some(function(id){return !nextShop[id];}))state.shopNotice='Покупки сверены между устройствами. Оформление сверх доступного баланса не списано — его можно купить позже.';
           state.shop=nextShop;saveShop();
           state.totalXp = ch.progress.x || 0;
           state.unlockedAchievements = ch.progress.a || {};
-          state.winter = Object.assign({}, state.winter, ch.progress.w || {});
           saveXp();
           saveAchievements();
           saveWinter();
