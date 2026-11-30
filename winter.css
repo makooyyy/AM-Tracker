@@ -992,21 +992,25 @@ html.mt-winter-site body .mt-reveal-footer button{
 
 
 
-/* Mobile Winter Tale: restore the original winter valley illustration,
-   with a taller, proportion-preserving crop for longer pages on Android. */
+/* Mobile Winter Tale: the original valley scene continues down the page
+   as a vertical tile, matching the previous endless mobile backdrop. */
 @media (max-width: 600px) {
   html.mt-winter-site .mt-bg {
     background:
       linear-gradient(180deg,rgba(16,26,40,.28),rgba(16,26,40,.80) 430px,rgba(16,26,40,.97) 820px,#101a28),
-      url('assets/shop/winter-valley.svg') top center / 1457px 850px no-repeat,
+      url('assets/shop/winter-valley.svg') top center / 1457px 850px repeat-y,
       #101a28 !important;
+    background-repeat: no-repeat, repeat-y, repeat !important;
+    background-attachment: scroll !important;
     background-color: #101a28 !important;
   }
   html.mt-winter-active .mt-bg {
     background:
       linear-gradient(180deg,rgba(19,27,40,.28) 0,rgba(19,27,40,.78) 330px,rgba(19,27,40,.97) 700px,#131b28 100%),
-      url('assets/shop/winter-valley.svg') top center / 1457px 850px no-repeat,
+      url('assets/shop/winter-valley.svg') top center / 1457px 850px repeat-y,
       #131b28 !important;
+    background-repeat: no-repeat, repeat-y, repeat !important;
+    background-attachment: scroll !important;
     background-color: #131b28 !important;
   }
 }
