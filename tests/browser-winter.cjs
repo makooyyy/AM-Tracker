@@ -54,6 +54,11 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-active')));
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-winter-site')),'active winter event applies the winter skin');
     assert.ok(await page.evaluate(()=>document.documentElement.classList.contains('mt-skin-glow')),'winter also keeps the Glow lighting system');
+    assert.equal(await page.locator('#mt-winter-snow i').count(),12,'snowfall remains enabled while winter skin is active');
+    const transparentNav=await page.locator('.mt-tabbar-inner').evaluate(el=>({bg:getComputedStyle(el).backgroundColor,border:getComputedStyle(el).borderTopWidth,shadow:getComputedStyle(el).boxShadow,filter:getComputedStyle(el).backdropFilter}));
+    assert.ok(transparentNav.bg==='rgba(0, 0, 0, 0)'||transparentNav.bg==='transparent','winter bottom navigation has no panel fill');
+    assert.equal(transparentNav.border,'0px','winter bottom navigation has no enclosing border');
+    assert.equal(transparentNav.shadow,'none','winter bottom navigation has no enclosing shadow');
     const coverSizing=await page.evaluate(()=>{
       const card=document.createElement('div');card.className='mt-grid-card';
       const cover=document.createElement('button');cover.className='mt-cover';cover.style.backgroundImage='url("https://example.invalid/cover.jpg")';
