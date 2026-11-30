@@ -878,3 +878,17 @@ html.mt-winter-site body :where(.mt-winter-entry-dialog,.mt-backup-preview,.mt-e
 @media(prefers-reduced-motion:reduce){
   html.mt-winter-site body :where(button,[role="button"]){transition:none!important}
 }
+
+
+/* Regression fix: the app-wide winter button skin uses the background shorthand.
+   Library covers are buttons with an inline background-image, so restore the
+   cover-specific sizing/position after the generic button layer. */
+html.mt-winter-site .mt-grid-card > .mt-cover{
+  background-size:cover !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+}
+html.mt-winter-site .mt-library-list .mt-grid-card > .mt-cover{
+  background-size:cover !important;
+  background-position:center center !important;
+}
