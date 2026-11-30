@@ -730,3 +730,151 @@ html.mt-winter-site .mt-profile-page .mt-legend-item{color:#d5e5f1}
   html.mt-winter-site .mt-shop-page .mt-shop-wallet{padding:12px 10px}
   html.mt-winter-site .mt-shop-page .mt-shop-wallet b{font-size:20px}
 }
+
+
+/* Winter Tale · application-wide interaction and overlay system
+   Keep this layer last: every app surface (including dynamically-created dialogs)
+   inherits the same winter palette instead of falling back to Glow's violet defaults. */
+html.mt-winter-site{
+  --winter-ice:#dff3ff;
+  --winter-sky:#9fd5ef;
+  --winter-glow:#80c8ef;
+  --winter-gold:#e8c98a;
+  --winter-mint:#a9e3ce;
+  --winter-ink:#142438;
+  --winter-surface:rgba(28,47,68,.94);
+  --winter-surface-raised:rgba(37,60,83,.96);
+  --winter-line:rgba(159,213,239,.32);
+  --winter-muted:#a9bfd2;
+  color-scheme:dark;
+}
+html.mt-winter-site body :where(button,[role="button"]){
+  color:#dcebf7;
+  border-color:var(--winter-line);
+  background:linear-gradient(145deg,rgba(132,190,222,.105),rgba(231,244,255,.035));
+  box-shadow:inset 0 1px rgba(245,251,255,.055);
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease,filter .18s ease;
+}
+html.mt-winter-site body :where(button,[role="button"]):not(:disabled):hover{
+  border-color:rgba(174,222,244,.58);
+  background:linear-gradient(135deg,rgba(139,207,238,.20),rgba(232,201,138,.10));
+  box-shadow:0 0 18px rgba(112,193,232,.12),inset 0 1px rgba(255,255,255,.10);
+}
+html.mt-winter-site body :where(button,[role="button"]):not(:disabled):active{transform:translateY(1px) scale(.985)}
+html.mt-winter-site body :where(button,[role="button"]):disabled,
+html.mt-winter-site body :where(button,[role="button"])[aria-disabled="true"]{
+  opacity:.48;filter:saturate(.62);cursor:not-allowed;
+}
+html.mt-winter-site body :where(button,[role="button"]):focus-visible,
+html.mt-winter-site body :where(a,input,select,textarea,summary):focus-visible{
+  outline:2px solid #a9def5;outline-offset:3px;
+  box-shadow:0 0 0 4px rgba(127,200,239,.16),0 0 18px rgba(127,200,239,.22);
+}
+html.mt-winter-site body :where(.mt-primary-btn,.mt-add-btn,[data-primary-action]){
+  color:#14283a;border:1px solid rgba(224,243,255,.72);
+  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%);
+  box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.78);
+  text-shadow:0 1px rgba(255,255,255,.25);
+}
+html.mt-winter-site body :where(.mt-ghost-btn,.mt-clear-btn,.mt-icon-round,.mt-sort-btn,.mt-filter-chip,.mt-rating-chip,.mt-genre-toggle-chip){
+  color:#c9dfef;border-color:rgba(151,205,235,.34);
+  background:linear-gradient(135deg,rgba(133,190,220,.105),rgba(255,255,255,.025));
+}
+html.mt-winter-site body :where(button,a,.mt-tab-v2,.mt-filter-chip,.mt-rating-chip)[aria-pressed="true"],
+html.mt-winter-site body :where(button,a).active,
+html.mt-winter-site body :where(button,a).selected{
+  border-color:rgba(232,201,138,.62);
+  background:linear-gradient(135deg,rgba(128,198,231,.24),rgba(232,201,138,.13));
+  color:#f0f8ff;
+  box-shadow:inset 0 0 0 1px rgba(184,222,241,.12),0 0 18px rgba(111,194,231,.12);
+}
+html.mt-winter-site body :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.mt-input){
+  color:#e7f2fb;border-color:rgba(151,205,235,.34);
+  background:linear-gradient(145deg,rgba(13,29,46,.86),rgba(27,46,66,.92));
+  box-shadow:inset 0 1px rgba(255,255,255,.045);
+  accent-color:#a9d9ef;
+}
+html.mt-winter-site body :where(input,textarea,select)::placeholder{color:#8fa9bd}
+html.mt-winter-site body select option,
+html.mt-winter-site body select optgroup{color:#e7f2fb;background:#1b2c40}
+html.mt-winter-site body :where(input[type="checkbox"],input[type="radio"]){accent-color:#9fd5ef}
+html.mt-winter-site body :where(a){color:#b9e2f6;text-decoration-color:rgba(185,226,246,.35)}
+html.mt-winter-site body :where(a,[role="link"]):hover{color:#f0f8ff;text-shadow:0 0 12px rgba(127,200,239,.32)}
+html.mt-winter-site body :where([popover],.mt-popover,.mt-dropdown-panel,.mt-menu-panel,.mt-filter-popover,.mt-tooltip){
+  color:#dcebf7;border:1px solid rgba(151,205,235,.34);border-radius:16px;
+  background:linear-gradient(145deg,rgba(35,57,79,.98),rgba(17,31,48,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 24px rgba(112,193,232,.10);
+}
+
+html.mt-winter-site body :where(summary){color:#d9eafa}
+html.mt-winter-site body :where(details[open])>summary{color:#f0f8ff}
+html.mt-winter-site body :where(progress,meter){accent-color:#9fd5ef}
+
+/* All in-app modal families share the same icy glass, including late-created dialogs. */
+html.mt-winter-site body :where(dialog[open], [role="dialog"],.mt-feature-dialog,.mt-action-sheet,.mt-chapter-sheet,.mt-backup-preview,.mt-export-preview){
+  color:#e7f2fb;border:1px solid rgba(151,205,235,.42);border-radius:24px;
+  background:
+    radial-gradient(ellipse at 12% 0,rgba(127,200,239,.18),transparent 58%),
+    linear-gradient(145deg,rgba(35,57,79,.985),rgba(17,31,48,.99));
+  box-shadow:0 26px 90px rgba(0,0,0,.58),0 0 32px rgba(112,193,232,.12),inset 0 1px rgba(245,251,255,.11);
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+}
+html.mt-winter-site body :where(dialog[open], [role="dialog"])::backdrop{
+  background:rgba(3,10,19,.72);backdrop-filter:blur(7px);
+}
+html.mt-winter-site body :where(dialog[open], [role="dialog"]) :where(h1,h2,h3,strong,label,legend){color:#edf7ff}
+html.mt-winter-site body :where(dialog[open], [role="dialog"]) :where(p,small,.mt-feature-hint){color:#adc3d6}
+html.mt-winter-site body :where(dialog[open], [role="dialog"]) :where(button,a){border-radius:14px}
+html.mt-winter-site body :where(.mt-action-sheet>header,.mt-chapter-sheet>header,.mt-backup-preview>header,.mt-export-preview>header){
+  border-color:rgba(151,205,235,.22);
+  background:linear-gradient(90deg,rgba(127,200,239,.10),rgba(232,201,138,.055));
+}
+html.mt-winter-site body :where(.mt-dialog-close,#chapter-sheet-close,.mt-action-sheet #title-quick-close){
+  color:#dff3ff;border:1px solid rgba(151,205,235,.35);
+  background:rgba(220,242,255,.07);
+}
+html.mt-winter-site body :where(.mt-toast,[role="status"].mt-toast,.mt-notice,.mt-update-notice,.mt-draft-notice){
+  color:#e7f2fb;border:1px solid rgba(151,205,235,.38);
+  background:linear-gradient(145deg,rgba(35,58,80,.97),rgba(18,33,50,.98));
+  box-shadow:0 14px 36px rgba(0,0,0,.35),0 0 22px rgba(112,193,232,.10);
+}
+html.mt-winter-site body :where(.mt-library-menu,.mt-library-menu[open],.mt-menu,.mt-dropdown,.mt-popover,.mt-context-menu,[role="menu"],[role="listbox"]){
+  color:#dcebf7;border-color:rgba(151,205,235,.34);
+  background:linear-gradient(145deg,rgba(35,57,79,.98),rgba(17,31,48,.99));
+  box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 24px rgba(112,193,232,.10);
+}
+html.mt-winter-site body :where(.mt-library-menu>summary,.mt-editor-fold>summary,.mt-award-help>summary,.mt-journal-chart-fold>summary,.mt-quick-notes>summary){
+  color:#dcebf7;border-color:rgba(151,205,235,.20);
+}
+html.mt-winter-site body :where(.mt-paper,.mt-settings-card,.mt-rank-panel,.mt-achievement-passport,.mt-goal-card,.mt-collection-card,.mt-catalog-detail-top,.mt-catalog-add,.mt-shop-entry,.mt-journey-panel,.mt-discovery-card,.mt-feature-dialog,.mt-event-card,.mt-award-card,.mt-goal-panel,.mt-profile-stat,.mt-annual-category,.mt-notification-card){
+  border-color:rgba(139,199,230,.28);
+}
+html.mt-winter-site body :where(.mt-filter-row,.mt-rating-tabs,.mt-shop-filters,.mt-journey-nav,.mt-detail-nav,.mt-achievement-filters,.mt-achievement-categories) :where(button,[role="button"]){
+  border-color:rgba(151,205,235,.30);
+  background:linear-gradient(135deg,rgba(133,190,220,.10),rgba(255,255,255,.025));
+  color:#bdd5e6;
+}
+html.mt-winter-site body :where(.mt-tabbar-inner,.mt-tabbar,.mt-bottom-nav,.mt-mobile-nav){
+  border-color:rgba(151,211,240,.32);
+  background:linear-gradient(135deg,rgba(33,55,76,.97),rgba(17,30,47,.97));
+  box-shadow:0 -5px 32px rgba(87,173,215,.12),0 14px 42px rgba(0,0,0,.42),inset 0 1px rgba(240,249,255,.12);
+}
+html.mt-winter-site body :where(.mt-tab-v2,.mt-tab-v2.active){color:#c3d9e9}
+html.mt-winter-site body :where(.mt-tab-v2.active){color:#f0f8ff}
+html.mt-winter-site body :where(.mt-tab-v2.active .mt-tab-icon-wrap){filter:drop-shadow(0 0 8px rgba(129,207,242,.72))}
+html.mt-winter-site body :where(.mt-shop-item,.mt-collection-card,.mt-achv-row,.mt-goal-card,.mt-notif-card,.mt-annual-winner,.mt-annual-runner){
+  border-color:rgba(151,205,235,.22);
+}
+html.mt-winter-site body :where(.mt-shop-item,.mt-collection-card,.mt-achv-row,.mt-goal-card,.mt-notif-card,.mt-annual-winner,.mt-annual-runner):hover{
+  box-shadow:0 12px 30px rgba(5,16,30,.28),0 0 22px rgba(112,193,232,.10);
+}
+html.mt-winter-site body :where(.mt-winter-entry-dialog,.mt-backup-preview,.mt-export-preview,.mt-feature-dialog,.mt-action-sheet,.mt-chapter-sheet) :where(button){
+  color:#dcebf7;
+}
+@media(hover:none){
+  html.mt-winter-site body :where(button,[role="button"]):active{filter:brightness(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+  html.mt-winter-site body :where(button,[role="button"]){transition:none!important}
+}

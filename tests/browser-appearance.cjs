@@ -71,7 +71,29 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.screenshot({path:path.join(root,'test-results','season-settings.png'),animations:'disabled'});
     await page.locator('[data-appearance="auto"]').click();assert.equal(await page.locator('html.mt-halloween-site').count(),0);
     await page.reload();assert.equal(await page.locator('html.mt-halloween-site').count(),0);
-    assert.deepEqual(errors,[]);console.log('PASS seasonal skin: responsive tabs, default in event, classic override, permanent Halloween, automatic expiry');
+
+    /* Winter auto mode must use the same complete skin as manual Winter. */
+    await page.clock.setFixedTime(new Date(2026,11,15,12));
+    await page.reload();
+    assert.equal(await page.locator('html.mt-winter-site').count(),1,'auto appearance selects the unified winter skin in winter season');
+    assert.equal(await page.locator('html.mt-skin-glow').count(),1,'winter keeps the shared Glow layout foundation');
+    for(const tab of ['library','catalog','journey','awards','profile']){
+      await page.locator('[data-tab="'+tab+'"]').click();
+      assert.equal(await page.locator('html.mt-winter-site').count(),1,'winter skin remains active on '+tab);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'winter layout '+tab);
+    }
+    const controlStyles=await page.evaluate(()=>{
+      const button=document.createElement('button');button.textContent='Winter control';document.body.appendChild(button);
+      const buttonStyle=getComputedStyle(button);
+      const dialog=document.createElement('dialog');dialog.className='mt-feature-dialog';dialog.textContent='Winter dialog';document.body.appendChild(dialog);dialog.showModal();
+      const dialogStyle=getComputedStyle(dialog);
+      const result={buttonBorder:buttonStyle.borderTopColor,buttonBackground:buttonStyle.backgroundImage,dialogBorder:dialogStyle.borderTopColor,dialogBackground:dialogStyle.backgroundImage,dialogBackdrop:getComputedStyle(dialog,'::backdrop').backgroundColor};
+      dialog.close();dialog.remove();button.remove();return result;
+    });
+    assert.notEqual(controlStyles.buttonBackground,'none','generic buttons receive winter glass treatment');
+    assert.notEqual(controlStyles.dialogBackground,'none','dynamically-created dialogs receive winter glass treatment');
+    assert.notEqual(controlStyles.dialogBackdrop,'rgba(0, 0, 0, 0)','dialog backdrop is themed');
+    assert.deepEqual(errors,[]);console.log('PASS seasonal skin: five tabs, winter auto mode, shared Glow foundation, dynamic buttons and dialogs');
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
