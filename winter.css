@@ -1049,3 +1049,12 @@ html.mt-winter-active .mt-detail-overview img {
     border-radius: 999px !important;
   }
 }
+
+
+/* Secret golden snowflake collectible and its permanent profile title. */
+.mt-hero{position:relative}
+.mt-secret-snowflake{position:absolute;z-index:4;top:13px;right:51px;width:27px;height:27px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#e8c98a;font:700 15px/1 Georgia,serif;opacity:.23;cursor:pointer;filter:drop-shadow(0 0 5px #e8c98a55);transition:opacity .2s ease,transform .2s ease}
+.mt-secret-snowflake:hover,.mt-secret-snowflake:focus-visible{opacity:.95;transform:rotate(18deg) scale(1.12);outline:1px solid #e8c98a88;outline-offset:2px}
+@media(hover:none){.mt-secret-snowflake{opacity:.3}}
+.mt-secret-title{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 10px;border:1px solid #e8c98a66;border-radius:999px;background:linear-gradient(110deg,#5a482b66,#24374a99);color:#f0d99c;font-size:10px;font-weight:800;letter-spacing:.035em;box-shadow:inset 0 1px #fff2,0 3px 12px #0002}
+.mt-secret-title span{font-size:13px;text-shadow:0 0 8px #f4d58c99}
