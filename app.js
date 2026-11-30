@@ -509,6 +509,9 @@
     ACHIEVEMENTS.push({id:q.id,name:q.name,desc:q.text,category:'Новый год 2026',icon:q.icon,xp:q.xp,check:function(){return Features.winterWindow(Date.now()).active&&Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,Date.now())[q.metric]>=q.target;}});
   });
 
+  // Secret seasonal collectible. It is intentionally omitted from the list until found.
+  ACHIEVEMENTS.push({id:'golden_winter_tracker',name:'Следопыт Золотой Зимы',desc:'Обнаружь спрятанную золотую снежинку',category:'Секретные находки',icon:'❄️',xp:0,secret:true,check:function(){return !!state.unlockedAchievements.golden_winter_tracker;}});
+
   // Persists newly-met achievements permanently — once unlocked, never
   // re-checked or revoked even if the underlying stat later drops (e.g. a
   // title gets deleted). Called after every logged action.
@@ -3413,7 +3416,7 @@
   }
 
   function renderAchievementsTab() {
-    var metrics = achievementMetrics(), rows = ACHIEVEMENTS.map(function (a) { return {a:a,p:achievementProgress(a,metrics)}; });
+    var metrics = achievementMetrics(), rows = ACHIEVEMENTS.filter(function(a){return !a.secret||!!state.unlockedAchievements[a.id];}).map(function (a) { return {a:a,p:achievementProgress(a,metrics)}; });
     var unlocked = rows.filter(function (r) { return r.p.unlocked; }), percent = Math.round(unlocked.length / rows.length * 100);
     var next = rows.filter(function (r) { return !r.p.unlocked && r.p.measured && r.p.fraction > 0 && r.p.fraction < 1; }).sort(function (a,b) { return b.p.fraction-a.p.fraction || a.p.target-b.p.target; }).slice(0,3);
     if (!next.length) next = rows.filter(function (r) { return !r.p.unlocked; }).slice(0,3);
@@ -3429,7 +3432,7 @@
     html += '<div class="mt-achievement-heading"><h2>Все достижения</h2><span>Всего: ' + rows.length + '</span></div>' +
       '<div class="mt-achievement-filters" role="group" aria-label="Статус достижения">' + [['all','Все'],['locked','Впереди'],['earned','Получены']].map(function (f) {
         return '<button data-achievement-filter="' + f[0] + '" aria-pressed="' + (state.achievementFilter === f[0]) + '">' + f[1] + '</button>';
-      }).join('') + '</div><div class="mt-achievement-categories" role="group" aria-label="Категория достижения">' + ['Все категории'].concat(ACHIEVEMENT_CATEGORIES).map(function (c) {
+      }).join('') + '</div><div class="mt-achievement-categories" role="group" aria-label="Категория достижения">' + ['Все категории'].concat(ACHIEVEMENT_CATEGORIES, state.unlockedAchievements.golden_winter_tracker ? ['Секретные находки'] : []).map(function (c) {
         return '<button data-achievement-category="' + escapeHtml(c) + '" aria-pressed="' + (state.achievementCategory === c) + '">' + escapeHtml(c) + '</button>';
       }).join('') + '</div>';
     var visible = rows.filter(function (r) { return (state.achievementCategory === 'Все категории' || r.a.category === state.achievementCategory) && (state.achievementFilter === 'all' || (state.achievementFilter === 'earned' ? r.p.unlocked : !r.p.unlocked)); });
@@ -3967,12 +3970,13 @@
       '<div class="mt-hero'+styleClasses(style)+'">' +
       '<div class="mt-hero-glow" style="background:radial-gradient(120% 90% at 0% 0%,' + glow[0] + "59,transparent 60%)," +
       "radial-gradient(90% 80% at 100% 100%," + glow[glow.length - 1] + '33,transparent 60%)"></div>' +
+      (winterAppearance() && !state.unlockedAchievements.golden_winter_tracker ? '<button type="button" class="mt-secret-snowflake" id="golden-snowflake" aria-label="Декоративная снежинка" title="✧">❄</button>' : '') +
       '<button class="mt-hero-edit" id="prof-edit" aria-label="Редактировать профиль">✎</button>' +
       '<div class="mt-hero-main">' +
       '<button class="mt-hero-avatar-ring" id="prof-avatar-open" aria-label="Сменить аватар" style="background:linear-gradient(135deg,' +
       rank.gradient.join(",") + ')">' + avatarHtml(shown) + "</button>" +
       '<div class="mt-hero-id">' +
-      '<div class="mt-hero-nick">' + escapeHtml(displayNick()) + "</div>" + styleBadge(style) + bio + renderRankBadge() +
+      '<div class="mt-hero-nick">' + escapeHtml(displayNick()) + "</div>" + styleBadge(style) + (state.unlockedAchievements.golden_winter_tracker ? '<span class="mt-secret-title"><span aria-hidden="true">❄</span> Следопыт Золотой Зимы</span>' : '') + bio + renderRankBadge() +
       (since ? '<div class="mt-hero-since">' + escapeHtml(since) + "</div>" : "") +
       "</div></div>" +
       "</div>"
@@ -5357,6 +5361,14 @@
   function attachHandlers(selected) {
     var app = document.getElementById("app");
     startWinterCountdown();
+    var goldenSnowflake=document.getElementById('golden-snowflake');
+    if(goldenSnowflake)goldenSnowflake.addEventListener('click',function(){
+      if(state.unlockedAchievements.golden_winter_tracker)return;
+      state.unlockedAchievements.golden_winter_tracker=Date.now();
+      saveAchievements();
+      render();
+      showToast('Секрет найден! Получен титул «Следопыт Золотой Зимы»');
+    });
     app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
     app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();openWinterAdvent(day);checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();});});
 
