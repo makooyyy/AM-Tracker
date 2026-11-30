@@ -3506,7 +3506,14 @@
   // Skins: «Сияние» (glow, the main design), classic (the previous design) and the seasonal Halloween one.
   function glowAppearance(){return !halloweenAppearance()&&uiSettings.appearance!=='classic';}
   function halloweenAppearance(){return uiSettings.appearance==='halloween'||(uiSettings.appearance==='auto'&&Features.halloweenWindow(Date.now()).active);}
-  function winterAppearance(){return uiSettings.appearance==='winter'||(uiSettings.appearance==='auto'&&Features.winterWindow(Date.now()).active);}
+  function winterAppearance(){
+    if(uiSettings.appearance==='winter')return true;
+    if(uiSettings.appearance!=='auto')return false;
+    var now=new Date(),month=now.getMonth(),eventWindow=Features.winterWindow(now.getTime());
+    /* Auto mode uses one complete winter skin for the pre-event season and the winter months.
+       The event countdown itself remains governed by winterWindow(). */
+    return !!eventWindow.active||month===10||month===11||month===0||month===1;
+  }
   function applyUiSettings(){
     if(document.documentElement){
       document.documentElement.classList.toggle('mt-reduce-motion',uiSettings.reduceMotion);
