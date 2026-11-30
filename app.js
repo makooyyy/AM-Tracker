@@ -5160,17 +5160,19 @@
 
   /* ---------- main render ---------- */
   function syncWinterAtmosphere(){
-    var active=Features.winterWindow(Date.now()).active||Features.winterWindow(Date.now()).upcoming;
-    var enabled=active&&uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var windowState=Features.winterWindow(Date.now()),active=windowState.active||windowState.upcoming;
+    var eventScreen=state.tab==='journey'&&state.journeyUI&&state.journeyUI.section==='winter';
+    var motionAllowed=uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     document.documentElement.classList.toggle('mt-winter-active',!!active);
     var layer=document.getElementById('mt-winter-snow');
-    if(!enabled){if(layer)layer.remove();return;}
+    /* Keep the seasonal skin globally, but animate snowfall only on the event screen. */
+    if(!active||!eventScreen||!motionAllowed){if(layer)layer.remove();return;}
     if(layer)return;
     layer=document.createElement('div');layer.id='mt-winter-snow';layer.setAttribute('aria-hidden','true');
-    var count=window.innerWidth<=600?28:48;
+    var count=window.innerWidth<=600?12:20;
     for(var i=0;i<count;i++){
-      var flake=document.createElement('i'),size=2+Math.random()*4,duration=9+Math.random()*17;
-      flake.style.cssText='left:'+Math.random()*100+'%;--flake-size:'+size+'px;--flake-opacity:'+(.28+Math.random()*.62)+';--flake-blur:'+(Math.random()*1.1)+'px;--flake-duration:'+duration+'s;--flake-delay:'+(-Math.random()*duration)+'s;--flake-drift:'+(-55+Math.random()*110)+'px';
+      var flake=document.createElement('i'),size=2+Math.random()*3,duration=13+Math.random()*15;
+      flake.style.cssText='left:'+Math.random()*100+'%;--flake-size:'+size+'px;--flake-opacity:'+(.22+Math.random()*.48)+';--flake-duration:'+duration+'s;--flake-delay:'+(-Math.random()*duration)+'s;--flake-drift:'+(-35+Math.random()*70)+'px';
       layer.appendChild(flake);
     }
     document.body.appendChild(layer);
