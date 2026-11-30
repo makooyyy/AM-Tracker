@@ -1111,3 +1111,9 @@ html.mt-winter-active .mt-detail-overview img {
     border-radius: 999px !important;
   }
 }
+
+
+/* Winter UI: use a restrained corner radius across every interactive button. */
+html.mt-winter-site body :where(button,[role="button"]) {
+  border-radius: 10px !important;
+}
