@@ -1527,6 +1527,9 @@
     ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
     if(Number.isInteger(obj.pouchDay)&&obj.pouchDay>=1&&obj.pouchDay<=31)out.pouchDay=obj.pouchDay;
     if(Number.isFinite(Number(obj.pouchClaimedAt))&&Number(obj.pouchClaimedAt)>0)out.pouchClaimedAt=Math.floor(Number(obj.pouchClaimedAt));
+    if(typeof obj.randomDay==='string'&&/^2026-12-(0[1-9]|[12][0-9]|3[01])$/.test(obj.randomDay))out.randomDay=obj.randomDay;
+    out.randomToday=Math.max(0,Math.min(15,Math.floor(Number(obj.randomToday)||0)));
+    if(Number.isFinite(Number(obj.lastSpawn))&&Number(obj.lastSpawn)>0)out.lastSpawn=Math.floor(Number(obj.lastSpawn));
     if(isPlainObject(obj.stats))out.stats={xp:Math.max(0,Math.floor(Number(obj.stats.xp)||0)),coins:Math.max(0,Math.floor(Number(obj.stats.coins)||0))};
     out.history=(Array.isArray(obj.history)?obj.history:[]).filter(function(e){return isPlainObject(e)&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(Number(e.ts));}).slice(-500).map(function(e){var flakes=Math.max(-100000,Math.min(100000,Math.floor(Number(e.flakes)||0)));return {id:e.id.slice(0,120),ts:Math.max(0,Math.floor(Number(e.ts)||0)),type:['reward','purchase','bonus','xp','convert'].includes(e.type)?e.type:'reward',title:e.title.slice(0,140),flakes:flakes,earned:Math.max(0,Math.floor(Number.isFinite(Number(e.earned))?Number(e.earned):flakes)),spent:Math.max(0,Math.floor(Number.isFinite(Number(e.spent))?Number(e.spent):-flakes)),xp:Math.max(0,Math.floor(Number(e.xp)||0)),coins:Math.max(-100000,Math.min(100000,Math.floor(Number(e.coins)||0))),item:typeof e.item==='string'?e.item.slice(0,100):''};});
     return out;
