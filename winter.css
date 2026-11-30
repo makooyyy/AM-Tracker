@@ -606,3 +606,38 @@ html.mt-winter-site.mt-skin-glow .mt-hero-avatar-ring{
   box-shadow:none;
   will-change:transform;
 }
+
+
+/* Winter economy · clear wallet, categories and readable shop cards */
+.mt-winter-wallet-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.mt-winter-wallet-stats>span{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #7fb8d82b;border-radius:12px;background:#d9edff08}
+.mt-winter-wallet-stats b{color:#e8c98a;font-size:16px;font-variant-numeric:tabular-nums}
+.mt-winter-wallet-stats small{color:#a7b6c8;font-size:10px}
+.mt-winter-shop-filters{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px;margin:12px 0 2px;scrollbar-width:thin}
+.mt-winter-shop-filters button{flex:0 0 auto;padding:8px 12px;border:1px solid #7fb8d833;border-radius:999px;background:#d9edff08;color:#b9d8ea;font:inherit;font-size:11px;cursor:pointer}
+.mt-winter-shop-filters button[aria-pressed=true]{border-color:#e8c98a99;background:linear-gradient(135deg,#e8c98a20,#7fb8d820);color:#fff1cf;box-shadow:0 0 15px #e8c98a10}
+.mt-winter-shop-item{grid-template-columns:minmax(0,1fr) minmax(112px,auto);align-items:center;gap:12px;padding:14px 0}
+.mt-winter-shop-item-main{display:flex;min-width:0;flex-direction:column;gap:5px}
+.mt-winter-shop-item-main strong{line-height:1.35}
+.mt-winter-shop-item-main p{margin:0;line-height:1.5}
+.mt-winter-shop-item-main small{color:#91abc0;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.mt-winter-shop-item-main .mt-winter-shop-limit{color:#e8c98a}
+.mt-winter-shop-action{display:flex;min-width:112px;flex-direction:column;align-items:flex-end;gap:5px}
+.mt-winter-shop-action>b{color:#e8c98a;font-size:15px;white-space:nowrap}
+.mt-winter-shop-status{color:#9fb5c8;font-size:9px;line-height:1.35;text-align:right}
+.mt-winter-shop-action button{min-width:104px;margin:0}
+.mt-winter-shop-item.is-owned{opacity:.72}
+.mt-winter-shop-empty{padding:18px 10px;text-align:center;color:#a7b6c8;font-size:12px}
+@media(max-width:600px){
+ .mt-winter-shop-item{grid-template-columns:minmax(0,1fr) 100px;gap:9px}
+ .mt-winter-shop-action{min-width:0;width:100%}
+ .mt-winter-shop-item .mt-winter-shop-action button{grid-column:auto;min-width:0;width:100%;padding-inline:7px;font-size:11px}
+ .mt-winter-shop-status{font-size:9px}
+}
+@media(max-width:360px){
+ .mt-winter-shop-item{grid-template-columns:minmax(0,1fr) 88px;gap:7px}
+ .mt-winter-shop-action button{font-size:10px}
+ .mt-winter-wallet-stats b{font-size:14px}
+}
+
+.mt-winter-economy-note{margin-top:9px;color:#91abc0;font-size:10px;line-height:1.55}

@@ -294,6 +294,8 @@
     function mergeProgressInto(local, remoteP, ch) {
       var lw=local.w||{},rw=remoteP.w||{},mw=Object.assign({},lw,rw);
       ['flakes','coins','freezes','collected','spent','maxStreak'].forEach(function(k){mw[k]=Math.max(Number(lw[k])||0,Number(rw[k])||0);if(k==='freezes')mw[k]=Math.min(3,mw[k]);});
+      /* Reconcile the wallet from monotonic totals so an older device snapshot cannot restore already-spent flakes. */
+      if((Number(mw.collected)||0)+(Number(mw.spent)||0)>0)mw.flakes=Math.max(0,(Number(mw.collected)||0)-(Number(mw.spent)||0));
       ['opened','owned'].forEach(function(k){mw[k]=Array.from(new Set((Array.isArray(lw[k])?lw[k]:[]).concat(Array.isArray(rw[k])?rw[k]:[])));});
       mw.purchases=Object.assign({},lw.purchases||{});Object.keys(rw.purchases||{}).forEach(function(k){mw.purchases[k]=Math.max(Number(mw.purchases[k])||0,Number(rw.purchases[k])||0);});
       mw.boosts=(Array.isArray(lw.boosts)?lw.boosts:[]).concat(Array.isArray(rw.boosts)?rw.boosts:[]).filter(function(b,i,all){return b&&all.findIndex(function(x){return x&&x.pct===b.pct&&x.expires===b.expires;})===i;});
