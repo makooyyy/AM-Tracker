@@ -6410,7 +6410,7 @@
   loadUsability();
   loadNotifState();
   loadCatalogFilters();
-  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();finalizeWinterEvent();}).then(render).catch(function () { render(); }).then(function () {
+  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();finalizeWinterEvent();}).then(function(){var w=Features.winterWindow(Date.now()),day=new Date().getDate();if(w.active&&!(state.winter.opened||[]).includes(day)){state.tab='journey';state.journeyUI.section='winter';}render();}).catch(function () { render(); }).then(function () {
     if (!window.AMSync) return;
     // Repaint only the status line when the sync state changes (so a form the
     // user is typing into is never wiped); a full render when signing in/out.
