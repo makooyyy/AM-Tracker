@@ -1058,3 +1058,14 @@ html.mt-winter-active .mt-detail-overview img {
 @media(hover:none){.mt-secret-snowflake{opacity:.3}}
 .mt-secret-title{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:5px 10px;border:1px solid #e8c98a66;border-radius:999px;background:linear-gradient(110deg,#5a482b66,#24374a99);color:#f0d99c;font-size:10px;font-weight:800;letter-spacing:.035em;box-shadow:inset 0 1px #fff2,0 3px 12px #0002}
 .mt-secret-title span{font-size:13px;text-shadow:0 0 8px #f4d58c99}
+
+
+/* End-of-event snowflake exchange: explicit choice, never auto-convert. */
+.mt-winter-conversion{margin:18px 0;padding:20px;border:1px solid rgba(232,201,138,.42);border-radius:18px;background:linear-gradient(145deg,rgba(49,58,68,.98),rgba(29,43,59,.98));color:#e8f4ff}
+.mt-winter-conversion h3{margin:7px 0 8px;font:500 24px Georgia,serif;color:#e8c98a}
+.mt-winter-conversion p{font-size:13px;line-height:1.65;color:#c3d2e1}
+.mt-winter-conversion p strong{color:#fff}
+.mt-winter-conversion-options{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.mt-winter-conversion-options button{flex:1 1 190px;min-height:44px}
+.mt-winter-conversion>small{display:block;color:#a7b6c8;font-size:11px;line-height:1.55}
+@media(max-width:600px){.mt-winter-conversion{padding:16px}.mt-winter-conversion-options{flex-direction:column}.mt-winter-conversion-options button{width:100%}}
