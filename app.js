@@ -4504,7 +4504,7 @@
     values=values||{};var history=state.winter.history=Array.isArray(state.winter.history)?state.winter.history:[];
     var key=id||('w26-'+Date.now()+'-'+(++winterHistorySequence));if(history.some(function(e){return e.id===key;}))return;
     var flakes=Math.floor(Number(values.flakes)||0),xp=Math.floor(Number(values.xp)||0),coins=Math.floor(Number(values.coins)||0);
-    if(!flakes&&!xp&&!coins&&!item)return;
+    if(!flakes&&!xp&&!coins&&!item&&!earned&&!spent)return;
     var earned=Number.isFinite(Number(values.earned))?Math.max(0,Math.floor(Number(values.earned))):Math.max(0,flakes),spent=Number.isFinite(Number(values.spent))?Math.max(0,Math.floor(Number(values.spent))):Math.max(0,-flakes);
     history.push({id:key,ts:Date.now(),type:type||'reward',title:String(title||'Зимняя награда').slice(0,140),flakes:flakes,earned:earned,spent:spent,xp:Math.max(0,xp),coins:coins,item:item||''});
     if(history.length>500)history.splice(0,history.length-500);
@@ -4565,7 +4565,7 @@
     if(!it||!w.active||(final&&!finalDay)||(!final&&finalDay)||state.winter.flakes<(it.price||0))return false;
     var purchaseKey=winterPurchaseKey(id,it.period),used=state.winter.purchases[purchaseKey]||0,purchaseXp=0,purchaseCoins=0,purchaseFlakes=0,purchaseItem='';
     if(it.type==='snowflake'){
-      if(id==='free_pouch'&&(state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3))return false;
+      if(id==='free_pouch'){var pouchWait=state.winter.pouchClaimedAt?Date.now()-state.winter.pouchClaimedAt<259200000:state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3;if(pouchWait)return false;}
       if(id==='final_gift'&&state.winter.finalGift)return false;
       if(id==='free_pouch')state.winter.pouchDay=new Date().getDate();else state.winter.finalGift=true;
       state.winter.flakes+=(id==='final_gift'?10:5);state.winter.collected=(state.winter.collected||0)+(id==='final_gift'?10:5);if(id==='free_pouch'){state.winter.pouchClaimedAt=Date.now();state.winter.pouchDay=new Date().getDate();}recordWinterHistory('bonus',it.name,{flakes:id==='final_gift'?10:5,earned:id==='final_gift'?10:5},'','pouch:'+id+':'+Date.now());
