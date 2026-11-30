@@ -25,7 +25,7 @@ for(const width of [320,390,1280]){
   assert.deepEqual(await classes(page),{glow:true,hw:false,winter:false},'default is the new design');
   await page.click('[data-tab="profile"]');await page.click('#account-settings-open');
   const names=await page.$$eval('[data-appearance] strong',e=>e.map(x=>x.textContent));
-  assert.deepEqual(names,['По сезону','Сияние','Классический','Ночь историй']);
+  assert.deepEqual(names,['По сезону','Зимняя сказка','Сияние','Классический','Ночь историй']);
   await page.locator('[data-appearance="classic"]').click();
   assert.deepEqual(await classes(page),{glow:false,hw:false,winter:false},'classic removes the new design');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage==='none'||!/radial/.test(getComputedStyle(document.body).backgroundImage)),true,'classic has no glow background');
