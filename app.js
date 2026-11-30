@@ -1974,6 +1974,22 @@
     return (ru && ru.trim()) ? ru : m.title;
   }
 
+  // Stable decorative cover assignment: the same title always gets the same
+  // artwork in a given visual slot, without adding anything to synced data.
+  function coverArtPlaceholder(m, extraClass) {
+    var seed = String((m && (m.id || m.title)) || (m ? displayTitle(m) : "am-cover"));
+    var hash = 2166136261;
+    for (var i = 0; i < seed.length; i++) {
+      hash ^= seed.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    var variant = (hash >>> 0) % 10;
+    var symbols = ["✦", "◇", "☾", "❖", "✧", "⟡", "❋", "✺", "⌁", "❄"];
+    return '<span class="mt-cover-art' + (extraClass ? " " + extraClass : "") +
+      '" data-cover-variant="' + variant + '" aria-hidden="true"><span class="mt-cover-art-symbol">' +
+      symbols[variant] + '</span></span>';
+  }
+
   // Position in the "новые" sort: when the title was added, or — once it has
   // been re-rated with «Оценить заново» — when that re-rate happened.
   function recencyTs(m) {
@@ -2099,7 +2115,7 @@
     return (
       '<button class="mt-winner-card" ' + (m.awardSnapshot ? awardPreviewAttrs(m) : 'data-open-id="' + escapeHtml(m.id) + '"') + '>' +
       '<div class="mt-winner-cover' + (m.coverUrl ? "" : " mt-winner-cover-empty") + '" style="' + coverStyle + '">' +
-      (m.coverUrl ? "" : '<span class="mt-winner-cover-fallback">' + escapeHtml((displayTitle(m)[0] || "?").toUpperCase()) + "</span>") +
+      (m.coverUrl ? "" : coverArtPlaceholder(m)) +
       '<span class="mt-winner-trophy-badge">🏆</span>' +
       "</div>" +
       '<div class="mt-winner-category">' + escapeHtml(subtitle) + "</div>" +
@@ -2115,7 +2131,7 @@
     return (
       '<button class="mt-winner-card" ' + awardPreviewAttrs(w) + '>' +
       '<div class="mt-winner-cover' + (w.coverUrl ? "" : " mt-winner-cover-empty") + '" style="' + coverStyle + '">' +
-      (w.coverUrl ? "" : '<span class="mt-winner-cover-fallback">' + escapeHtml((displayTitle(w)[0] || "?").toUpperCase()) + "</span>") +
+      (w.coverUrl ? "" : coverArtPlaceholder(w)) +
       '<span class="mt-winner-trophy-badge">' + awardIcon(ck) + "</span>" +
       "</div>" +
       '<div class="mt-winner-category">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
@@ -2674,7 +2690,7 @@
           (libraryUI.bulk?'<button class="mt-select-title" data-select-title="'+escapeHtml(m.id)+'" aria-pressed="'+libraryUI.selected.includes(m.id)+'">'+(libraryUI.selected.includes(m.id)?'✓ Выбрано':'Выбрать')+'</button>':'')+
           '<button class="mt-cover' + (m.coverUrl ? "" : " mt-cover-empty") + (isWinnerTitle ? " mt-cover-winner" : "") +
           '" style="' + coverStyle + '" data-open-id="' + m.id + '" aria-label="Открыть: ' + escapeHtml(title) + '">' +
-          (m.coverUrl ? "" : '<span class="mt-cover-fallback">' + escapeHtml((title[0] || "?").toUpperCase()) + "</span>") +
+          (m.coverUrl ? "" : coverArtPlaceholder(m)) +
           '<div class="mt-cover-top-row">' +
           '<span class="mt-cover-status" style="background:' + st.color + '">' + st.label + "</span>" +
           (isRockBottom ? '<span class="mt-cover-worst" title="Оценено на дно по всем критериям">🤮</span>' : "") +
@@ -2742,7 +2758,7 @@
     var url = m.coverUrl || "";
     var preview = url
       ? '<div class="mt-cover-preview" style="background-image:url(\'' + escapeHtml(url).replace(/'/g, "%27") + "')\"></div>"
-      : '<div class="mt-cover-preview mt-cover-preview-empty">нет обложки</div>';
+      : '<div class="mt-cover-preview mt-cover-preview-empty">' + coverArtPlaceholder(m) + '</div>';
     return (
       '<div class="mt-paper">' +
       '<div class="mt-panel-title">ОБЛОЖКА</div>' +
