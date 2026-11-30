@@ -1,4 +1,4 @@
-var CACHE_NAME = "manhwa-tracker-v148";
+var CACHE_NAME = "manhwa-tracker-v149";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -14,6 +14,7 @@ var CORE_ASSETS = [
   "./styles.css",
   "./design.css", "./redesign.css",
   "./halloween.css",
+  "./winter.css",
   "./icons/mark.svg",
   "./app.js",
   "./features.js",
@@ -30,6 +31,28 @@ var OPTIONAL_ASSETS = [
   "./assets/shop/halloween-pumpkin.svg",
   "./assets/shop/halloween-bat.svg",
   "./assets/shop/halloween-keeper.svg",
+  "./assets/shop/winter-valley.svg",
+  "./assets/shop/winter-night.svg",
+  "./assets/shop/winter-snowflake.svg",
+  "./assets/shop/winter-star.svg",
+  "./assets/shop/winter-keeper.svg",
+  "./assets/shop/winter-flower.svg",
+  "./assets/shop/winter-rose.svg",
+  "./assets/shop/winter-aurora.svg",
+  "./assets/shop/winter-bars.svg",
+  "./assets/shop/winter-throne.svg",
+  "./assets/shop/winter-fireworks.svg",
+  "./assets/shop/winter-sparkler.svg",
+  "./assets/shop/winter-newyear-night.svg",
+  "./assets/shop/winter-queen.svg",
+  "./assets/shop/winter-midnight-set.svg",
+  "./assets/shop/winter-advent-chest.svg",
+  "./assets/shop/badge-w26-advent-crown.svg",
+  "./assets/shop/badge-w26-advent-gift.svg",
+  "./assets/shop/badge-w26-advent-snow.svg",
+  "./assets/shop/badge-w26-advent-star.svg",
+  "./assets/ui/snowflake.svg",
+  "./assets/ui/chest.svg",
   "./assets/shop/theme-freefall.webp",
   "./assets/shop/frame-freefall.webp",
   "./assets/shop/theme-rain.webp",
