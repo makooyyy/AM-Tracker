@@ -1744,7 +1744,7 @@
     persistKey(ACHIEVEMENTS_STORAGE_KEY, state.unlockedAchievements).catch(function () {});
     syncPing();
   }
-  function saveWinter() { persistKey(WINTER_STORAGE_KEY, state.winter).catch(function(){}); }
+  function saveWinter() { persistKey(WINTER_STORAGE_KEY, state.winter).catch(function(){}); syncPing(); }
 
   // Records one diary entry. Only called for meaningful, user-initiated
   // moments (not every slider tick) — see the call sites. Caps the log so a
