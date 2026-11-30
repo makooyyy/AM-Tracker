@@ -416,12 +416,11 @@ html.mt-winter-site .mt-library-stats strong{color:#f0f8ff;text-shadow:0 0 18px 
 
 /* Navigation is part of the seasonal skin on both phones and desktop. */
 html.mt-winter-site .mt-tabbar-inner{
-  border:1px solid rgba(151,211,240,.32);
-  border-radius:28px;
-  background:linear-gradient(135deg,rgba(33,55,76,.97),rgba(17,30,47,.97));
-  box-shadow:0 -5px 32px rgba(87,173,215,.12),0 14px 42px rgba(0,0,0,.42),inset 0 1px rgba(240,249,255,.12);
-  backdrop-filter:blur(20px) saturate(135%);
-  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 html.mt-winter-site .mt-tab-v2{
   border-radius:21px;
