@@ -76,6 +76,7 @@ body {
 
 .mt-header { padding: 28px 16px 18px; }
 .mt-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mt-title-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mt-title {
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
