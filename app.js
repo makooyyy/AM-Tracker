@@ -4591,6 +4591,29 @@
     if(history.length>500)history.splice(0,history.length-500);
   }
   function grantWinterItem(id){if(id&&Features.shopItem(id)&&!state.winter.owned.includes(id)){state.winter.owned.push(id);return true;}return false;}
+  function renderWinterRewardReveal(day){
+    var entry=(state.winter.history||[]).find(function(e){return e.id==='advent:'+day;});
+    if(!entry)return '';
+    var rewards=[];
+    if(entry.xp)rewards.push('<div class="mt-winter-reveal-reward"><span>✦</span><div><strong>+'+entry.xp+' XP</strong><small>Опыт</small></div></div>');
+    if(entry.coins)rewards.push('<div class="mt-winter-reveal-reward"><span>◈</span><div><strong>+'+entry.coins+' монет</strong><small>Зимняя валюта</small></div></div>');
+    if(entry.flakes)rewards.push('<div class="mt-winter-reveal-reward"><span>❄</span><div><strong>'+(entry.flakes>0?'+':'')+entry.flakes+' снежинок</strong><small>Изменение баланса</small></div></div>');
+    var special=entry.item?'<div class="mt-winter-reveal-special"><span>🎁</span><div><small>Особая награда</small><strong>'+escapeHtml(entry.item)+'</strong></div></div>':'';
+    var freeze=entry.spent>0?'<p class="mt-winter-reveal-note">Использована заморозка: −'+entry.spent+' ❄ · возвращено +3 ❄</p>':'';
+    return '<div class="mt-winter-reveal-art" aria-hidden="true">🎉</div><span class="mt-section-eyebrow">ЗИМНЯЯ СКАЗКА · АДВЕНТ</span><h2 id="winter-reveal-title">Подарок открыт!</h2><p class="mt-winter-reveal-subtitle">Ячейка №'+day+' · вот что тебе досталось</p>'+
+      (rewards.length?'<div class="mt-winter-reveal-grid">'+rewards.join('')+'</div>':'')+special+freeze+
+      '<button type="button" class="mt-primary-btn" data-winter-reward-close>Отлично!</button>';
+  }
+  function showWinterRewardReveal(day){
+    var content=renderWinterRewardReveal(day);if(!content)return;
+    var old=document.getElementById('winter-reward-reveal');if(old)old.remove();
+    var dialog=document.createElement('dialog');dialog.id='winter-reward-reveal';dialog.className='mt-winter-reward-dialog';
+    dialog.setAttribute('aria-labelledby','winter-reveal-title');dialog.innerHTML=content;document.body.appendChild(dialog);
+    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+    var close=function(){if(dialog.open&&typeof dialog.close==='function')dialog.close();dialog.remove();};
+    dialog.querySelector('[data-winter-reward-close]').addEventListener('click',close);
+    dialog.addEventListener('click',function(e){if(e.target===dialog)close();});
+  }
   function playWinterChime(freq){
     if(!uiSettings.eventEffects||uiSettings.reduceMotion||window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     try{var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;var ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq||880;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.55);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.58);osc.onended=function(){ctx.close();};}catch(e){}
@@ -4746,7 +4769,7 @@
     dialog.querySelector('[data-winter-entry-close]').addEventListener('click',close);
     dialog.querySelector('[data-winter-entry-claim]').addEventListener('click',function(){
       if(!openWinterAdvent(day))return;
-      checkAchievements();close();render();showToast('Подарок за '+day+' декабря получен! Загляни в профиль и баланс.');
+      checkAchievements();close();render();showWinterRewardReveal(day);
     });
     dialog.addEventListener('click',function(e){if(e.target===dialog)close();});
   }
@@ -5050,7 +5073,7 @@
     if(journalList)journalList.onclick=function(e){var el=e.target.closest('[data-journal-delete]');if(!el)return;var m=selected&&findManhwa(selected.id);if(!m)return;var removed=Features.journal(m.journal).find(function(x){return x.id===el.getAttribute('data-journal-delete');});if(!removed||!window.confirm('Удалить запись главы '+removed.chapter+(removed.rating?' вместе с оценкой '+removed.rating+' / 10':'')+'? Отменить удаление можно до перезагрузки страницы.'))return;if(removed)lastUndo={kind:'journal',id:m.id,entry:removed};m.journal=Features.journal(m.journal).filter(function(x){return x.id!==el.getAttribute('data-journal-delete');});m.updatedAt=Date.now();save();render();};
     document.getElementById('app').querySelectorAll('[data-halloween-preview]').forEach(function(el){el.addEventListener('click',function(){halloweenPreview=el.getAttribute('data-halloween-preview');render();});});
     document.getElementById('app').querySelectorAll('[data-winter-preview]').forEach(function(el){el.addEventListener('click',function(){winterPreview=el.getAttribute('data-winter-preview');render();});});
-    document.getElementById('app').querySelectorAll('[data-advent-day]').forEach(function(el){el.addEventListener('click',function(){if(openWinterAdvent(Number(el.getAttribute('data-advent-day')))){checkAchievements();render();}});});
+    document.getElementById('app').querySelectorAll('[data-advent-day]').forEach(function(el){el.addEventListener('click',function(){var day=Number(el.getAttribute('data-advent-day'));if(openWinterAdvent(day)){checkAchievements();render();showWinterRewardReveal(day);}});});
     document.getElementById('app').querySelectorAll('[data-winter-buy]').forEach(function(el){el.addEventListener('click',function(){buyWinterItem(el.getAttribute('data-winter-buy'),el.getAttribute('data-winter-final')==='1');render();});});
     document.getElementById('app').querySelectorAll('[data-winter-history-filter]').forEach(function(el){el.addEventListener('click',function(){winterHistoryFilter=el.getAttribute('data-winter-history-filter');winterHistoryExpanded=false;render();});});
     document.getElementById('app').querySelectorAll('[data-winter-shop-filter]').forEach(function(el){el.addEventListener('click',function(){winterShopFilter=el.getAttribute('data-winter-shop-filter');render();});});
@@ -5419,7 +5442,7 @@
     });
     app.querySelectorAll('[data-winter-convert]').forEach(function(el){el.addEventListener('click',function(){var choice=el.getAttribute('data-winter-convert');if(finalizeWinterEvent(choice)){render();showToast(choice==='xp'?'Снежинки обменены на XP!':'Снежинки обменены на зимние монеты!');}});});
     app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
-    app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();openWinterAdvent(day);checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();});});
+    app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();if(openWinterAdvent(day)){checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();showWinterRewardReveal(day);}});});
 
     app.querySelectorAll('[data-achievement-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () { state.achievementFilter = btn.getAttribute('data-achievement-filter'); render(); });
