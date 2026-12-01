@@ -816,6 +816,25 @@ test('chapter ratings accept whole points and tenths only', () => {
   assert.deepEqual(kept.map(e => [e.chapter, e.rating]), [[1, 9.9], [2, 8], [3, undefined]]);
 });
 
+test('advent reward reveal shows the exact reward contents and missed-day freeze details', () => {
+  const {api:a} = harness();
+  a.state.winter.history = [{
+    id: 'advent:24', ts: 1, type: 'reward', title: 'Подарок адвента · день 24',
+    flakes: 5, earned: 8, spent: 5, xp: 30, coins: 100,
+    item: 'Значок «Подарок»'
+  }];
+  const html = a.renderWinterRewardReveal(24);
+  assert.match(html, /Подарок открыт/);
+  assert.match(html, /Ячейка №24/);
+  assert.match(html, /\+30 XP/);
+  assert.match(html, /\+100 монет/);
+  assert.match(html, /\+5 снежинок/);
+  assert.match(html, /Значок «Подарок»/);
+  assert.match(html, /Использована заморозка/);
+  assert.match(html, /data-winter-reward-close/);
+  assert.equal(a.renderWinterRewardReveal(25), '');
+});
+
 test('cover loader refuses unsafe addresses and has no failure text by default', async () => {
   const f = require('../features.js');
   for (const bad of ['', null, undefined, 'javascript:alert(1)', 'file:///etc/passwd', 'data:text/html,<b>x</b>', 'ftp://example.com/a.png']) {
