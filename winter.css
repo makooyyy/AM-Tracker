@@ -1262,3 +1262,23 @@ html.mt-winter-site .mt-month-awards .mt-nominee-checkbox,html.mt-winter-site .m
 html.mt-winter-site .mt-month-awards .mt-nominee-card.picked .mt-nominee-checkbox,html.mt-winter-site .mt-month-awards .mt-nominee-card.confirming .mt-nominee-trophy{border-color:#b9e8ff;background:linear-gradient(135deg,#d9f3ff,#8ec9e9);color:#102b40;}
 html.mt-winter-site .mt-award-confirm-panel{border-color:rgba(167,222,247,.38);background:linear-gradient(110deg,rgba(31,83,114,.78),rgba(11,42,66,.92));}
 html.mt-winter-site .mt-award-confirm-panel .mt-primary-btn{border-color:rgba(195,232,250,.5);background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);color:#14283a;}
+
+/* Advent reward reveal: clear, immediate feedback after a gift is claimed. */
+.mt-winter-reward-dialog{width:min(440px,calc(100% - 28px));max-width:440px;max-height:min(86vh,720px);overflow:auto;padding:clamp(22px,5vw,32px);border:1px solid rgba(167,220,246,.38);border-radius:22px;background:radial-gradient(ellipse at 50% 0,rgba(93,169,210,.24),transparent 58%),linear-gradient(155deg,#102f49,#081d31 78%);color:#eaf7ff;text-align:center;box-shadow:0 24px 90px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.09);}
+.mt-winter-reward-dialog::backdrop{background:rgba(1,10,19,.76);backdrop-filter:blur(7px);}
+.mt-winter-reveal-art{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 15px;border:1px solid rgba(178,224,246,.35);border-radius:24px;background:linear-gradient(145deg,rgba(138,204,235,.22),rgba(255,255,255,.04));font-size:38px;box-shadow:0 10px 32px rgba(65,151,195,.18);}
+.mt-winter-reward-dialog .mt-section-eyebrow{color:#a9dff8;font-size:9px;letter-spacing:.16em;}
+.mt-winter-reward-dialog h2{margin:9px 0 5px;color:#f1f9ff;font-size:clamp(25px,6vw,32px);line-height:1.15;}
+.mt-winter-reveal-subtitle{margin:0 0 18px;color:#a9c7dc;font-size:12px;}
+.mt-winter-reveal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;margin:16px 0;}
+.mt-winter-reveal-reward{display:flex;align-items:center;gap:10px;min-height:68px;padding:12px;border:1px solid rgba(163,215,242,.2);border-radius:13px;background:rgba(114,180,215,.1);text-align:left;}
+.mt-winter-reveal-reward>span{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:rgba(164,216,243,.14);color:#d8f1ff;font-size:18px;}
+.mt-winter-reveal-reward>div,.mt-winter-reveal-special>div{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.mt-winter-reveal-reward strong{color:#eaf7ff;font-size:13px;font-variant-numeric:tabular-nums;}
+.mt-winter-reveal-reward small,.mt-winter-reveal-special small{color:#9dbbd0;font-size:9px;}
+.mt-winter-reveal-special{display:flex;align-items:center;gap:12px;margin:10px 0 15px;padding:14px;border:1px solid rgba(220,201,155,.32);border-radius:14px;background:linear-gradient(110deg,rgba(182,153,95,.15),rgba(116,164,193,.08));text-align:left;}
+.mt-winter-reveal-special>span{font-size:25px;}
+.mt-winter-reveal-special strong{color:#f3e5c4;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
+.mt-winter-reveal-note{margin:10px 0 15px;color:#a9c7dc;font-size:10px;line-height:1.5;}
+.mt-winter-reward-dialog [data-winter-reward-close]{width:100%;margin-top:8px;border-color:rgba(190,229,249,.42);background:linear-gradient(135deg,#d9f1fc,#9acde6 58%,#e7d6ad);color:#10283b;}
+@media(max-width:380px){.mt-winter-reward-dialog{padding:21px 17px;border-radius:18px;}.mt-winter-reveal-grid{grid-template-columns:1fr 1fr;}.mt-winter-reveal-reward{gap:7px;padding:9px;}.mt-winter-reveal-reward strong{font-size:11px;}}
