@@ -711,6 +711,8 @@
     confirmDeleteId: null,
     confirmWinnerPick: null,
     awardsCandidatesConfirmed: false,
+    awardCandidateQuery: "",
+    awardCandidateFilter: "all",
     candidatePanelOpen: false,
     statusPickerOpen: false,
     showAllRanks: false,
@@ -2299,55 +2301,81 @@
         '<div class="mt-award-sub">Победитель выбран — изменить нельзя</div></div>' +
         "</div></div>";
     } else if (!state.awardsCandidatesConfirmed) {
-      // Step 1: pick who's even in the running (multi-select, stays until confirmed).
+      // Step 1: build a visual shortlist. Search and filters never discard saved picks.
       var candidateIds = getCandidateIds(monthKey, ck);
+      var candidateQuery = String(state.awardCandidateQuery || "").trim().toLocaleLowerCase();
+      var candidateFilter = state.awardCandidateFilter || "all";
       var pickRows = pool.map(function (p) {
         var checked = candidateIds.indexOf(p.manhwa.id) !== -1;
-        return (
-          '<div class="mt-nominee-row' + (checked ? " picked" : "") + '" data-toggle-candidate="' + p.manhwa.id +
-          '" data-month="' + monthKey + '" data-category="' + escapeHtml(ck) + '">' +
-          '<span class="mt-nominee-checkbox">' + (checked ? "☑" : "☐") + "</span>" +
-          '<div class="mt-nominee-info"><div class="mt-nominee-title">' + escapeHtml(displayTitle(p.manhwa)) + "</div></div>" +
+        var title = displayTitle(p.manhwa), haystack = title.toLocaleLowerCase();
+        var hidden = (candidateQuery && haystack.indexOf(candidateQuery) === -1) ||
+          (candidateFilter === "picked" && !checked) || (candidateFilter === "unpicked" && checked);
+        var cover = p.manhwa.coverUrl
+          ? '<img class="mt-nominee-cover" src="' + escapeHtml(p.manhwa.coverUrl) + '" alt="Обложка ' + escapeHtml(title) + '" loading="lazy" decoding="async">'
+          : '<span class="mt-nominee-cover mt-nominee-cover-empty" aria-hidden="true">▧</span>';
+        return '<button type="button" class="mt-nominee-row mt-nominee-card' + (checked ? " picked" : "") + '" data-toggle-candidate="' + escapeHtml(p.manhwa.id) +
+          '" data-month="' + monthKey + '" data-category="' + escapeHtml(ck) + '" data-nominee-search="' + escapeHtml(haystack) +
+          '" data-nominee-selected="' + (checked ? "true" : "false") + '"' + (hidden ? " hidden" : "") + '>' +
+          cover + '<span class="mt-nominee-checkbox" aria-hidden="true">' + (checked ? "✓" : "+") + "</span>" +
+          '<span class="mt-nominee-info"><span class="mt-nominee-title">' + escapeHtml(title) + "</span>" +
+          '<span class="mt-nominee-meta">' + (p.manhwa.type ? escapeHtml(p.manhwa.type) + " · " : "") +
+          (checked ? "В списке кандидатов" : "Нажми, чтобы добавить") + "</span></span>" +
           '<span class="mt-nominee-score" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(p.score) : criterionColor(p.score)) + '">' +
-          (isOverallScaleCategory(ck) ? Math.round(p.score) : p.score.toFixed(1)) + "</span>" +
-          "</div>"
-        );
+          (isOverallScaleCategory(ck) ? Math.round(p.score) + "/100" : p.score.toFixed(1) + "/10") + "</span></button>";
       }).join("");
-
-      html +=
-        '<div class="mt-paper">' +
-        '<div class="mt-panel-title">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
-        '<div class="mt-ceremony-hint">Отметь тайтлы, которые претендуют на эту награду</div>' +
-        pickRows +
-        '<button class="mt-primary-btn" id="confirm-candidates-btn"' +
-        (candidateIds.length === 0 ? " disabled" : "") +
-        ' style="width:100%;margin-top:12px">Готово — выбрать победителя (' + candidateIds.length + ')</button>' +
-        "</div>";
+      html += '<div class="mt-paper mt-award-picker">' +
+        '<div class="mt-award-stepper"><span class="mt-award-step active"><b>1</b><span>Кандидаты</span></span><i></i><span class="mt-award-step"><b>2</b><span>Победитель</span></span></div>' +
+        '<div class="mt-award-picker-heading"><div><div class="mt-panel-title">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
+        '<div class="mt-ceremony-hint">Отметь тайтлы, которые будут бороться за награду</div></div>' +
+        '<div class="mt-award-selected-count"><strong>' + candidateIds.length + '</strong><span>выбрано</span></div></div>' +
+        '<label class="mt-award-search-wrap"><span aria-hidden="true">⌕</span><input id="award-candidate-search" type="search" value="' + escapeHtml(state.awardCandidateQuery || "") +
+        '" placeholder="Найти тайтл по названию…" autocomplete="off" aria-label="Поиск кандидатов"></label>' +
+        '<div class="mt-award-candidate-filters" role="group" aria-label="Фильтр кандидатов">' +
+        '<button type="button" data-award-candidate-filter="all" class="' + (candidateFilter === "all" ? "active" : "") + '">Все <span>' + pool.length + '</span></button>' +
+        '<button type="button" data-award-candidate-filter="picked" class="' + (candidateFilter === "picked" ? "active" : "") + '">Выбраны <span>' + candidateIds.length + '</span></button>' +
+        '<button type="button" data-award-candidate-filter="unpicked" class="' + (candidateFilter === "unpicked" ? "active" : "") + '">Не выбраны <span>' + Math.max(0, pool.length - candidateIds.length) + '</span></button></div>' +
+        '<div class="mt-award-list-meta" id="award-candidate-list-meta">Показано ' + pool.length + " из " + pool.length + " тайтлов · сначала лучшие оценки</div>" +
+        '<div class="mt-award-nominee-list">' + pickRows + '</div>' +
+        '<div class="mt-award-empty-filter" id="award-candidate-empty" hidden>По этому запросу ничего не найдено. Попробуй другое название или фильтр.</div>' +
+        '<button class="mt-primary-btn mt-award-continue" id="confirm-candidates-btn"' + (candidateIds.length === 0 ? " disabled" : "") +
+        ' style="width:100%;margin-top:16px">Продолжить к выбору победителя <span>→</span></button>' +
+        '<div class="mt-award-picker-footnote">Выбранные кандидаты сохраняются при переключении номинаций.</div></div>';
     } else {
-      // Step 2: crown one of the chosen candidates.
+      // Step 2: choose the winner from the visual shortlist, then confirm explicitly.
+      var winnerQuery = String(state.awardCandidateQuery || "").trim().toLocaleLowerCase();
       var rows = candidates.map(function (c) {
-        var pickKey = monthKey + "|" + ck + "|" + c.manhwa.id;
+        var title = displayTitle(c.manhwa), pickKey = monthKey + "|" + ck + "|" + c.manhwa.id;
         var confirming = state.confirmWinnerPick === pickKey;
-        return (
-          '<div class="mt-nominee-row' + (confirming ? " confirming" : "") + '" data-pick-winner="' + c.manhwa.id +
-          '" data-month="' + monthKey + '" data-category="' + escapeHtml(ck) + '">' +
-          '<span class="mt-nominee-trophy">' + (confirming ? awardIcon(ck) : "") + "</span>" +
-          '<div class="mt-nominee-info"><div class="mt-nominee-title">' + escapeHtml(displayTitle(c.manhwa)) + "</div>" +
-          (confirming ? '<div class="mt-nominee-confirm">Точно этот? Нажми ещё раз</div>' : "") + "</div>" +
+        var cover = c.manhwa.coverUrl
+          ? '<img class="mt-nominee-cover" src="' + escapeHtml(c.manhwa.coverUrl) + '" alt="Обложка ' + escapeHtml(title) + '" loading="lazy" decoding="async">'
+          : '<span class="mt-nominee-cover mt-nominee-cover-empty" aria-hidden="true">▧</span>';
+        return '<button type="button" class="mt-nominee-row mt-nominee-card mt-winner-pick-card' + (confirming ? " confirming" : "") + '" data-pick-winner="' + escapeHtml(c.manhwa.id) +
+          '" data-month="' + monthKey + '" data-category="' + escapeHtml(ck) + '" data-nominee-search="' + escapeHtml(title.toLocaleLowerCase()) +
+          '"' + (winnerQuery && title.toLocaleLowerCase().indexOf(winnerQuery) === -1 ? " hidden" : "") + '>' +
+          cover + '<span class="mt-nominee-trophy">' + (confirming ? awardIcon(ck) : "○") + "</span>" +
+          '<span class="mt-nominee-info"><span class="mt-nominee-title">' + escapeHtml(title) + "</span>" +
+          '<span class="mt-nominee-meta">' + (confirming ? "Выбран · ожидает подтверждения" : "Нажми, чтобы выбрать победителя") + "</span></span>" +
           '<span class="mt-nominee-score" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(c.score) : criterionColor(c.score)) + '">' +
-          (isOverallScaleCategory(ck) ? Math.round(c.score) : c.score.toFixed(1)) + "</span>" +
-          "</div>"
-        );
+          (isOverallScaleCategory(ck) ? Math.round(c.score) + "/100" : c.score.toFixed(1) + "/10") + "</span></button>";
       }).join("");
-
-      html +=
-        '<div class="mt-paper">' +
-        '<div class="mt-panel-title">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
-        '<div class="mt-ceremony-hint">Выбери победителя среди кандидатов — выбор нельзя будет изменить</div>' +
-        rows +
-        '<button class="mt-ghost-btn" id="edit-candidates-btn"' +
-        ' style="width:100%;margin-top:12px">✎ Изменить список кандидатов</button>' +
-        "</div>";
+      var confirmingEntry = candidates.filter(function (c) {
+        return state.confirmWinnerPick === monthKey + "|" + ck + "|" + c.manhwa.id;
+      })[0];
+      var confirmPanel = confirmingEntry
+        ? '<div class="mt-award-confirm-panel"><span class="mt-award-confirm-icon">' + awardIcon(ck) + '</span><div><strong>Подтвердить победителя?</strong><span>' + escapeHtml(displayTitle(confirmingEntry.manhwa)) + '</span></div>' +
+          '<button type="button" class="mt-primary-btn" id="confirm-award-winner" data-id="' + escapeHtml(confirmingEntry.manhwa.id) + '" data-month="' + monthKey + '" data-category="' + escapeHtml(ck) + '">Подтвердить</button>' +
+          '<button type="button" class="mt-ghost-btn" id="cancel-award-winner">Отмена</button></div>' : "";
+      html += '<div class="mt-paper mt-award-picker">' +
+        '<div class="mt-award-stepper"><span class="mt-award-step complete"><b>✓</b><span>Кандидаты · ' + candidates.length + '</span></span><i></i><span class="mt-award-step active"><b>2</b><span>Победитель</span></span></div>' +
+        '<div class="mt-award-picker-heading"><div><div class="mt-panel-title">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
+        '<div class="mt-ceremony-hint">Сравни обложки и оценки, затем выбери одного победителя</div></div>' +
+        '<div class="mt-award-selected-count"><strong>' + candidates.length + '</strong><span>финалистов</span></div></div>' +
+        '<label class="mt-award-search-wrap"><span aria-hidden="true">⌕</span><input id="award-candidate-search" type="search" value="' + escapeHtml(state.awardCandidateQuery || "") +
+        '" placeholder="Найти среди финалистов…" autocomplete="off" aria-label="Поиск среди финалистов"></label>' +
+        '<div class="mt-award-list-meta" id="award-candidate-list-meta">Финалисты отсортированы по оценке</div>' +
+        '<div class="mt-award-nominee-list">' + rows + '</div>' +
+        '<div class="mt-award-empty-filter" id="award-candidate-empty"' + (candidates.length ? " hidden" : "") + '>В этой номинации пока нет выбранных кандидатов.</div>' +
+        confirmPanel + '<button class="mt-ghost-btn mt-award-back" id="edit-candidates-btn" style="width:100%;margin-top:14px">← Вернуться к списку кандидатов</button></div>';
     }
 
     html += awardHelp + "</div>";
@@ -5412,7 +5440,7 @@
     });
     app.querySelectorAll('[data-awards-month]').forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.awardsMonth = btn.getAttribute('data-awards-month'); state.awardsCategory = null; state.confirmWinnerPick = null; state.awardsCandidatesConfirmed = false; render();
+        state.awardsMonth = btn.getAttribute('data-awards-month'); state.awardsCategory = null; state.confirmWinnerPick = null; state.awardsCandidatesConfirmed = false; state.awardCandidateQuery = ""; state.awardCandidateFilter = "all"; render();
       });
     });
     app.querySelectorAll('[data-preview-month]').forEach(function (el) {
@@ -5777,18 +5805,51 @@
         var monthKey = row.getAttribute("data-month");
         var categoryKey = row.getAttribute("data-category");
         var pickKey = monthKey + "|" + categoryKey + "|" + manhwaId;
-        if (state.confirmWinnerPick === pickKey) {
-          if (setWinner(monthKey, categoryKey, manhwaId)) {
-            var wm = findManhwa(manhwaId);
-            logActivity("award", manhwaId, wm ? displayTitle(wm) : "", { monthKey: monthKey, categoryKey: categoryKey });
-          }
-          state.confirmWinnerPick = null;
-          render();
-        } else {
-          state.confirmWinnerPick = pickKey;
-          render();
-        }
+        state.confirmWinnerPick = pickKey;
+        render();
       });
+    });
+
+    var confirmAwardWinnerBtn = document.getElementById("confirm-award-winner");
+    if (confirmAwardWinnerBtn) confirmAwardWinnerBtn.addEventListener("click", function () {
+      var manhwaId = confirmAwardWinnerBtn.getAttribute("data-id");
+      var monthKey = confirmAwardWinnerBtn.getAttribute("data-month");
+      var categoryKey = confirmAwardWinnerBtn.getAttribute("data-category");
+      if (setWinner(monthKey, categoryKey, manhwaId)) {
+        var wm = findManhwa(manhwaId);
+        logActivity("award", manhwaId, wm ? displayTitle(wm) : "", { monthKey: monthKey, categoryKey: categoryKey });
+      }
+      state.confirmWinnerPick = null;
+      render();
+    });
+    var cancelAwardWinnerBtn = document.getElementById("cancel-award-winner");
+    if (cancelAwardWinnerBtn) cancelAwardWinnerBtn.addEventListener("click", function () {
+      state.confirmWinnerPick = null;
+      render();
+    });
+    app.querySelectorAll("[data-award-candidate-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.awardCandidateFilter = btn.getAttribute("data-award-candidate-filter") || "all";
+        render();
+      });
+    });
+    var awardCandidateSearch = document.getElementById("award-candidate-search");
+    if (awardCandidateSearch) awardCandidateSearch.addEventListener("input", function () {
+      state.awardCandidateQuery = awardCandidateSearch.value;
+      var query = state.awardCandidateQuery.trim().toLocaleLowerCase();
+      var filter = state.awardCandidateFilter || "all", visible = 0;
+      app.querySelectorAll("[data-nominee-search]").forEach(function (row) {
+        var matchesQuery = !query || (row.getAttribute("data-nominee-search") || "").indexOf(query) !== -1;
+        var selected = row.getAttribute("data-nominee-selected");
+        var matchesFilter = !selected || filter === "all" ||
+          (filter === "picked" && selected === "true") || (filter === "unpicked" && selected === "false");
+        row.hidden = !(matchesQuery && matchesFilter);
+        if (!row.hidden) visible++;
+      });
+      var meta = document.getElementById("award-candidate-list-meta");
+      if (meta) meta.textContent = "Показано " + visible + " из " + app.querySelectorAll("[data-nominee-search]").length + " тайтлов";
+      var empty = document.getElementById("award-candidate-empty");
+      if (empty) empty.hidden = visible > 0;
     });
 
     app.querySelectorAll("[data-toggle-candidate]").forEach(function (row) {
@@ -5853,6 +5914,8 @@
         state.awardsCategory = btn.getAttribute("data-award-category");
         state.confirmWinnerPick = null;
         state.awardsCandidatesConfirmed = false;
+        state.awardCandidateQuery = "";
+        state.awardCandidateFilter = "all";
         render();
       });
     });
