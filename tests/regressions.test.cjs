@@ -878,5 +878,6 @@ test('Advent calendar uses a stable mix of regular, wide, tall, and featured cel
   assert.equal(new Set(classes).size, 4);
   const css = fs.readFileSync('winter.css', 'utf8');
   assert.match(css, /\.mt-winter-cell\.size-feature\s*\{[^}]*grid-column:\s*span 2;[^}]*grid-row:\s*span 2;/s);
-  assert.match(css, /grid-template-columns:\s*repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-columns:\s*repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-auto-rows:clamp\(42px,calc\(\(100vw - 104px\)\/5\),56px\)/);
 });
