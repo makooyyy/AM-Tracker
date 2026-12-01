@@ -25,8 +25,14 @@ function harness(saved = new Map()) {
   }
   const app = element();
   const fail = new Set();
+  // Keep app-side seasonal checks stable across CI dates (notably Dec 1 advent prompts).
+  const fixedNow = new Date(2026, 10, 30, 12).getTime();
+  const FixedDate = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [fixedNow])); }
+    static now() { return fixedNow; }
+  };
   const context = vm.createContext({
-    console, URL, setTimeout() {}, clearTimeout() {}, navigator: {},
+    console, URL, Date: FixedDate, setTimeout() {}, clearTimeout() {}, navigator: {},
     document: {
       documentElement: { classList: { contains() { return false; }, toggle() {} }, style: { setProperty() {} } },
       getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, querySelector() { return null; }, querySelectorAll() { return []; }, activeElement: null,
