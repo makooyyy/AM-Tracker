@@ -51,7 +51,7 @@ function harness(saved = new Map()) {
     idbAvailable = false;
     window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
       cancelRerating, saveRatingDrafts, loadRatingDrafts, loadChapterDrafts, save, goBack, render,
-      renderLibrary, renderProfile, aggregateCriteria, sortedManhwas, ratedScore,
+      renderLibrary, renderProfile, renderWinterRewardReveal, aggregateCriteria, sortedManhwas, ratedScore,
       sanitizeImportedManhwa,
       setWinner, getWinner, normalizeWinners, purgeAwardReferences, championsForYear,
       eligibleForMonth, lastCompletedMonthKey, renderAwardsTab, renderComparison, renderYearSummary, yearsWithData,
