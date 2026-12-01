@@ -846,6 +846,6 @@ test('cover loader refuses unsafe addresses and has no failure text by default',
 
 test('monthly award confirmation buttons stay horizontal and side-by-side on mobile', () => {
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'design.css'), 'utf8');
-  assert.match(css, /\.mt-award-confirm-panel\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);\}/);
+  assert.match(css, /@media\(max-width:600px\)[\s\S]*?\.mt-award-confirm-panel\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);\}/);
   assert.match(css, /\.mt-award-confirm-panel \.mt-primary-btn,\s*\.mt-award-confirm-panel \.mt-ghost-btn\s*\{[^}]*grid-row:auto;grid-column:auto;[^}]*writing-mode:horizontal-tb;/);
 });

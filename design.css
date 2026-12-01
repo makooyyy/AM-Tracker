@@ -1743,3 +1743,13 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
   .mt-award-confirm-panel .mt-primary-btn,
   .mt-award-confirm-panel .mt-ghost-btn{grid-row:auto;grid-column:auto;min-width:0;width:100%;white-space:nowrap;writing-mode:horizontal-tb;}
 }
+
+
+/* Keep winner confirmation actions readable and horizontal on all phone widths. */
+@media(max-width:600px){
+  .mt-award-confirm-panel{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mt-award-confirm-panel .mt-award-confirm-icon,
+  .mt-award-confirm-panel>div{grid-column:1/-1;}
+  .mt-award-confirm-panel .mt-primary-btn,
+  .mt-award-confirm-panel .mt-ghost-btn{grid-row:auto;grid-column:auto;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:42px;padding:10px 8px;white-space:nowrap;writing-mode:horizontal-tb;}
+}
