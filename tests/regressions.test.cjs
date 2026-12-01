@@ -225,6 +225,22 @@ test('monthly award picker shows cover cards, searchable filters and explicit wi
   assert.match(html, /Подтвердить победителя/);
 });
 
+test('worst monthly award is opt-in and does not block the regular ceremony', () => {
+  const {api:a} = harness(), m = addRated(a, 8), key = a.lastCompletedMonthKey();
+  m.lastRatedAt = new Date(key + '-15T12:00:00').getTime();
+  a.state.awardsMonth = key;
+  a.state.awardsCategory = 'overall';
+  let html = a.renderAwardsTab();
+  assert.doesNotMatch(html, /data-award-category="worst"/);
+  assert.doesNotMatch(html, /data-award-enable-worst=/);
+  a.state.awardOptionalWorstMonth = key;
+  a.state.awardsCategory = 'worst';
+  html = a.renderAwardsTab();
+  assert.match(html, /Худший тайтл месяца/);
+  assert.match(html, /data-award-disable-worst=/);
+  assert.match(html, /mt-award-step active/);
+});
+
 test('award snapshots survive rerating, renaming, deleting and backup normalization', async () => {
   const {api:a} = harness(), m = addRated(a), key = a.lastCompletedMonthKey();
   m.lastRatedAt = new Date(key+'-15T12:00:00').getTime(); m.coverUrl = 'https://example.com/old.png';
