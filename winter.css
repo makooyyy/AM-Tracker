@@ -1245,3 +1245,20 @@ html.mt-winter-site body .mt-achievement-page :where(button,a):focus-visible{
   html.mt-winter-site body .mt-catalog-page .mt-catalog-filters{gap:10px}
   html.mt-winter-site body .mt-catalog-page .mt-catalog-filters label{min-width:0}
 }
+
+/* Winter edition: monthly award picker — frosted panels and icy finalist cards. */
+html.mt-winter-site .mt-month-awards .mt-award-picker{border-color:rgba(171,220,246,.23);background:linear-gradient(145deg,rgba(18,53,78,.78),rgba(8,28,47,.88));box-shadow:0 14px 36px rgba(2,15,28,.25),inset 0 1px rgba(255,255,255,.07);}
+html.mt-winter-site .mt-award-stepper>i{background:linear-gradient(90deg,rgba(145,207,237,.45),rgba(145,207,237,.12));}
+html.mt-winter-site .mt-award-step.active>b,html.mt-winter-site .mt-award-step.complete>b{border-color:#a9dff8;background:rgba(118,190,224,.15);color:#d8f1ff;}
+html.mt-winter-site .mt-award-selected-count{border-color:rgba(165,218,245,.25);background:rgba(107,177,213,.1);}
+html.mt-winter-site .mt-award-selected-count strong{color:#d8efff;}
+html.mt-winter-site .mt-award-search-wrap{border-color:rgba(167,216,241,.22);background:rgba(4,22,39,.48);}
+html.mt-winter-site .mt-award-search-wrap:focus-within{border-color:#9bd6f3;box-shadow:0 0 0 3px rgba(119,193,229,.13);}
+html.mt-winter-site .mt-award-candidate-filters button.active{border-color:rgba(162,216,244,.58);background:rgba(113,184,220,.16);color:#e8f7ff;}
+html.mt-winter-site .mt-month-awards .mt-nominee-card{border-color:rgba(168,215,240,.15);background:linear-gradient(115deg,rgba(25,65,91,.62),rgba(11,37,59,.72));}
+html.mt-winter-site .mt-month-awards .mt-nominee-card:hover{border-color:rgba(173,224,248,.48);background:linear-gradient(115deg,rgba(34,84,114,.72),rgba(13,46,70,.82));}
+html.mt-winter-site .mt-month-awards .mt-nominee-card.picked,html.mt-winter-site .mt-month-awards .mt-nominee-card.confirming{border-color:#9bd8f5;background:linear-gradient(110deg,rgba(96,166,204,.24),rgba(16,54,79,.78));box-shadow:inset 3px 0 #9bd8f5,0 5px 18px rgba(49,135,180,.12);}
+html.mt-winter-site .mt-month-awards .mt-nominee-checkbox,html.mt-winter-site .mt-month-awards .mt-nominee-trophy{border-color:rgba(175,223,246,.32);color:#cfeeff;}
+html.mt-winter-site .mt-month-awards .mt-nominee-card.picked .mt-nominee-checkbox,html.mt-winter-site .mt-month-awards .mt-nominee-card.confirming .mt-nominee-trophy{border-color:#b9e8ff;background:linear-gradient(135deg,#d9f3ff,#8ec9e9);color:#102b40;}
+html.mt-winter-site .mt-award-confirm-panel{border-color:rgba(167,222,247,.38);background:linear-gradient(110deg,rgba(31,83,114,.78),rgba(11,42,66,.92));}
+html.mt-winter-site .mt-award-confirm-panel .mt-primary-btn{border-color:rgba(195,232,250,.5);background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);color:#14283a;}

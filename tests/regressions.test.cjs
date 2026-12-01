@@ -25,8 +25,14 @@ function harness(saved = new Map()) {
   }
   const app = element();
   const fail = new Set();
+  // Keep app-side seasonal checks stable across CI dates (notably Dec 1 advent prompts).
+  const fixedNow = new Date(2026, 10, 30, 12).getTime();
+  const FixedDate = class extends Date {
+    constructor(...args) { super(...(args.length ? args : [fixedNow])); }
+    static now() { return fixedNow; }
+  };
   const context = vm.createContext({
-    console, URL, setTimeout() {}, clearTimeout() {}, navigator: {},
+    console, URL, Date: FixedDate, setTimeout() {}, clearTimeout() {}, navigator: {},
     document: {
       documentElement: { classList: { contains() { return false; }, toggle() {} }, style: { setProperty() {} } },
       getElementById(id) { return id === 'app' ? app : elements.get(id) || null; }, querySelector() { return null; }, querySelectorAll() { return []; }, activeElement: null,
@@ -194,6 +200,29 @@ test('rerating captures review and reason, and compares added and removed criter
   const html = a.renderComparison(m);
   assert.match(html, /New chapters/); assert.match(html, /Новый/); assert.match(html, /Убран/);
   await a.flush();
+});
+
+
+test('monthly award picker shows cover cards, searchable filters and explicit winner confirmation', () => {
+  const {api:a} = harness(), m = addRated(a), key = a.lastCompletedMonthKey();
+  m.lastRatedAt = new Date(key + '-15T12:00:00').getTime();
+  m.coverUrl = 'https://example.com/cover.jpg';
+  a.state.awardsMonth = key;
+  a.state.awardsCategory = 'overall';
+  let html = a.renderAwardsTab();
+  assert.match(html, /mt-award-step active/);
+  assert.match(html, /id="award-candidate-search"/);
+  assert.match(html, /data-award-candidate-filter="picked"/);
+  assert.match(html, /class="mt-nominee-cover"/);
+  assert.match(html, /data-toggle-candidate=/);
+  a.state.awardCandidates[key] = { overall: [m.id] };
+  a.state.awardsCandidatesConfirmed = true;
+  a.state.confirmWinnerPick = key + '|overall|' + m.id;
+  html = a.renderAwardsTab();
+  assert.match(html, /Кандидаты · 1/);
+  assert.match(html, /data-pick-winner=/);
+  assert.match(html, /id="confirm-award-winner"/);
+  assert.match(html, /Подтвердить победителя/);
 });
 
 test('award snapshots survive rerating, renaming, deleting and backup normalization', async () => {
