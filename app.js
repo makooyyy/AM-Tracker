@@ -689,6 +689,7 @@
     confirmEditWinnersMonth: null,
     awardsView: "month",
     awardsCategory: null,
+    awardOptionalWorstMonth: null,
     revealManhwaId: null,
     awardsYear: null,
     searchQuery: "",
@@ -936,6 +937,7 @@
   // Categories worth showing for a month — at least one eligible title exists for them.
   function availableCategoriesForMonth(monthKey) {
     return AWARD_CATEGORY_KEYS.filter(function (ck) {
+      if (ck === "worst" && !getWinner(monthKey, ck) && state.awardOptionalWorstMonth !== monthKey) return false;
       return !!getWinner(monthKey, ck) || eligiblePoolForCategory(monthKey, ck).length > 0;
     });
   }
@@ -2237,9 +2239,12 @@
     }
 
     var decidedCategories = availableCategories.filter(function (ck) { return !!getWinner(monthKey, ck); });
-    var allDecided = decidedCategories.length === availableCategories.length;
+    // The anti-award is opt-in: it never blocks the regular monthly ceremony.
+    var requiredCategories = availableCategories.filter(function (ck) { return ck !== "worst"; });
+    var allDecided = requiredCategories.length > 0 && requiredCategories.every(function (ck) { return !!getWinner(monthKey, ck); });
+    var optionalWorstInProgress = state.awardOptionalWorstMonth === monthKey && !getWinner(monthKey, "worst");
 
-    if (allDecided) {
+    if (allDecided && !optionalWorstInProgress) {
       var editConfirming = state.confirmEditWinnersMonth === monthKey;
       html +=
         '<div class="mt-winner-section-title">🏆 ПОБЕДИТЕЛИ МЕСЯЦА</div>' +
@@ -2250,6 +2255,12 @@
         "</div>";
 
       html += renderNextMonthCandidatesPreview();
+
+      if (!getWinner(monthKey, "worst")) {
+        html += '<button type="button" class="mt-ghost-btn mt-award-optional-action" data-award-enable-worst="' + monthKey +
+          '" style="width:100%;margin-top:12px">＋ Добавить необязательную номинацию «Худший тайтл месяца»</button>' +
+          '<div class="mt-award-picker-footnote">Эту номинацию можно пропустить — остальные итоги месяца от неё не зависят.</div>';
+      }
 
       if (canEditWinners(monthKey)) {
         html +=
@@ -2324,6 +2335,7 @@
           (isOverallScaleCategory(ck) ? Math.round(p.score) + "/100" : p.score.toFixed(1) + "/10") + "</span></button>";
       }).join("");
       html += '<div class="mt-paper mt-award-picker">' +
+        (ck === "worst" ? '<button type="button" class="mt-ghost-btn mt-award-optional-action" data-award-disable-worst="' + monthKey + '" style="width:100%;margin-bottom:14px">← Не проводить эту номинацию</button>' : '') +
         '<div class="mt-award-stepper"><span class="mt-award-step active"><b>1</b><span>Кандидаты</span></span><i></i><span class="mt-award-step"><b>2</b><span>Победитель</span></span></div>' +
         '<div class="mt-award-picker-heading"><div><div class="mt-panel-title">' + escapeHtml(AWARD_LABELS[ck] || ck) + "</div>" +
         '<div class="mt-ceremony-hint">Отметь тайтлы, которые будут бороться за награду</div></div>' +
@@ -5923,6 +5935,28 @@
         state.confirmEditWinnersMonth = monthKey;
         render();
       }
+    });
+
+    app.querySelectorAll("[data-award-enable-worst]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var monthKey = btn.getAttribute("data-award-enable-worst");
+        state.awardOptionalWorstMonth = monthKey;
+        state.awardsCategory = "worst";
+        state.awardsCandidatesConfirmed = false;
+        state.confirmWinnerPick = null;
+        state.awardCandidateQuery = "";
+        state.awardCandidateFilter = "all";
+        render();
+      });
+    });
+    app.querySelectorAll("[data-award-disable-worst]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.awardOptionalWorstMonth = null;
+        state.awardsCategory = null;
+        state.awardsCandidatesConfirmed = false;
+        state.confirmWinnerPick = null;
+        render();
+      });
     });
 
     app.querySelectorAll("[data-awards-view]").forEach(function (btn) {
