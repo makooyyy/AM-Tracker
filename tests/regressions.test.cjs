@@ -51,7 +51,7 @@ function harness(saved = new Map()) {
     idbAvailable = false;
     window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
       cancelRerating, saveRatingDrafts, loadRatingDrafts, loadChapterDrafts, save, goBack, render,
-      renderLibrary, renderProfile, renderWinterRewardReveal, aggregateCriteria, sortedManhwas, ratedScore,
+      renderLibrary, renderProfile, renderWinterRewardReveal, adventCellSizeClass, aggregateCriteria, sortedManhwas, ratedScore,
       sanitizeImportedManhwa,
       setWinner, getWinner, normalizeWinners, purgeAwardReferences, championsForYear,
       eligibleForMonth, lastCompletedMonthKey, renderAwardsTab, renderComparison, renderYearSummary, yearsWithData,
@@ -864,4 +864,19 @@ test('monthly award confirmation buttons stay horizontal and side-by-side on mob
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'design.css'), 'utf8');
   assert.match(css, /@media\(max-width:600px\)[\s\S]*?\.mt-award-confirm-panel\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);\}/);
   assert.match(css, /\.mt-award-confirm-panel \.mt-primary-btn,\s*\.mt-award-confirm-panel \.mt-ghost-btn\s*\{[^}]*grid-row:auto;grid-column:auto;[^}]*writing-mode:horizontal-tb;/);
+});
+
+
+test('Advent calendar uses a stable mix of regular, wide, tall, and featured cells', () => {
+  const a = harness().api;
+  const classes = Array.from({ length: 31 }, (_, index) => a.adventCellSizeClass(index + 1));
+  assert.equal(classes.filter(x => x === ' size-feature').length, 5);
+  assert.equal(classes.filter(x => x === ' size-wide').length, 4);
+  assert.equal(classes.filter(x => x === ' size-tall').length, 5);
+  assert.equal(classes.filter(x => x === '').length, 17);
+  assert.equal(classes[23], ' size-feature', 'December 24 should be one of the larger feature windows');
+  assert.equal(new Set(classes).size, 4);
+  const css = fs.readFileSync('winter.css', 'utf8');
+  assert.match(css, /\.mt-winter-cell\.size-feature\s*\{[^}]*grid-column:\s*span 2;[^}]*grid-row:\s*span 2;/s);
+  assert.match(css, /grid-template-columns:\s*repeat\(4,minmax\(0,1fr\)\)/);
 });
