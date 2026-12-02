@@ -312,6 +312,14 @@
       if(latest.lastDay){var dayMatch=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(latest.lastDay));mw.lastDay=dayMatch?dayMatch[1]+'-'+String(Number(dayMatch[2])).padStart(2,'0')+'-'+String(Number(dayMatch[3])).padStart(2,'0'):'';}else mw.lastDay='';
       mw.streak=latest.streak||0;
       mw.doubleNext=!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
+      if(mw.converted){
+        var conversion=mw.history.find(function(e){return e.id==='winter-convert';});
+        var source=lw.converted&&!rw.converted?lw:rw;
+        mw.flakes=0;
+        mw.bank=Math.max(Number(lw.bank)||0,Number(rw.bank)||0);
+        mw.convertedAmount=Math.max(Number(lw.convertedAmount)||0,Number(rw.convertedAmount)||0);
+        mw.conversionChoice=conversion?(conversion.xp?'xp':'coins'):source.conversionChoice;
+      }
       mw.stats={xp:Math.max(Number(lw.stats&&lw.stats.xp)||0,Number(rw.stats&&rw.stats.xp)||0),coins:Math.max(Number(lw.stats&&lw.stats.coins)||0,Number(rw.stats&&rw.stats.coins)||0)};
       var merged = { x: Math.max(local.x || 0, remoteP.x || 0), a: unionAch(local.a, remoteP.a), w:mw };
       if(host.goalRewardXp){

@@ -1541,6 +1541,8 @@
     if(randomDayMatch)out.randomDay='2026-12-'+String(Number(randomDayMatch[1])).padStart(2,'0');
     out.randomToday=Math.max(0,Math.min(15,Math.floor(Number(obj.randomToday)||0)));
     if(Number.isFinite(Number(obj.lastSpawn))&&Number(obj.lastSpawn)>0)out.lastSpawn=Math.floor(Number(obj.lastSpawn));
+    if(['xp','coins'].includes(obj.conversionChoice))out.conversionChoice=obj.conversionChoice;
+    if(out.converted)out.flakes=0;
     if(isPlainObject(obj.stats))out.stats={xp:Math.max(0,Math.floor(Number(obj.stats.xp)||0)),coins:Math.max(0,Math.floor(Number(obj.stats.coins)||0))};
     out.history=(Array.isArray(obj.history)?obj.history:[]).filter(function(e){return isPlainObject(e)&&typeof e.id==='string'&&typeof e.title==='string'&&Number.isFinite(Number(e.ts));}).slice(-500).map(function(e){var flakes=Math.max(-100000,Math.min(100000,Math.floor(Number(e.flakes)||0)));return {id:e.id.slice(0,120),ts:Math.max(0,Math.floor(Number(e.ts)||0)),type:['reward','purchase','bonus','xp','convert'].includes(e.type)?e.type:'reward',title:e.title.slice(0,140),flakes:flakes,earned:Math.max(0,Math.floor(Number.isFinite(Number(e.earned))?Number(e.earned):flakes)),spent:Math.max(0,Math.floor(Number.isFinite(Number(e.spent))?Number(e.spent):-flakes)),xp:Math.max(0,Math.floor(Number(e.xp)||0)),coins:Math.max(-100000,Math.min(100000,Math.floor(Number(e.coins)||0))),item:typeof e.item==='string'?e.item.slice(0,100):''};});
     return out;
@@ -4553,7 +4555,7 @@
   },{
     id:'winter',name:'Зимняя сказка',season:'Новый год 2026',icon:'❄',dates:'1 — 31 декабря 2026',
     reward:'До 1600 XP и 1600 монет · 16 эксклюзивов',total:7,
-    windowAt:function(t){return Features.winterWindow(t);},
+    windowAt:function(t){var w=Features.winterWindow(t);return {active:w.active||Features.winterFinalWindow(t).active,upcoming:w.upcoming};},
     earned:function(){return Features.winterQuests.filter(function(q){return state.unlockedAchievements[q.id];});},
     render:function(){return renderWinter();}
   }];
@@ -4692,8 +4694,8 @@
   }
   function buyWinterItem(id,final){
     var list=final?Features.winterFinalShopItems:Features.winterShopItems,it=list.find(function(x){return x.id===id;});
-    var w=Features.winterWindow(Date.now()),finalDay=w.active&&new Date().getDate()===31;
-    if(!it||!w.active||(final&&!finalDay)||(!final&&finalDay)||state.winter.flakes<(it.price||0))return false;
+    var now=Date.now(),w=Features.winterWindow(now),finalWindow=Features.winterFinalWindow(now);
+    if(!it||state.winter.converted||!(final?finalWindow.active:w.active)||state.winter.flakes<(it.price||0))return false;
     var purchaseKey=winterPurchaseKey(id,it.period),used=state.winter.purchases[purchaseKey]||0,purchaseXp=0,purchaseCoins=0,purchaseFlakes=0,purchaseItem='';
     if(it.type==='snowflake'){
       if(id==='free_pouch'){var pouchWait=state.winter.pouchClaimedAt?Date.now()-state.winter.pouchClaimedAt<259200000:state.winter.pouchDay!=null&&new Date().getDate()-state.winter.pouchDay<3;if(pouchWait)return false;}
@@ -4721,14 +4723,15 @@
     if(it.id==='big_chest')return 'Гарантированно один из 3 эксклюзивов: Северное сияние, Морозный трон или Снежный барс. Уже полученные предметы исключаются; за полную коллекцию — +15 ❄.';
     if(it.id==='mega_chest')return 'Гарантированно один из 3 предметов финальной витрины. Дубликаты исключаются; за полную коллекцию — +30 ❄.';
     if(it.id==='free_pouch')return 'Можно забрать бесплатно один раз в 3 дня. Следующая доступность считается по времени получения.';
-    if(it.id==='final_gift')return 'Однократный подарок последнего дня события.';
+    if(it.id==='final_gift')return 'Однократный подарок финальной витрины.';
     if(it.type==='convert')return 'Лимит: '+(it.limit||0)+' обменов за '+(it.period==='week'?'неделю':'событие')+'.';
     if(it.type==='boost')return 'Буст действует ограниченное время. Одновременно применяется самый сильный активный множитель.';
     if(it.type==='bundle')return 'Комплект выгоднее покупки предметов по отдельности. Уже имеющиеся элементы повторно не выдаются.';
     return it.desc||'Награда за снежинки.';
   }
   function renderWinterShop(forceFinal){
-    var w=Features.winterWindow(Date.now()),finalDay=!!forceFinal||(w.active&&new Date().getDate()===31),list=finalDay?Features.winterFinalShopItems:w.ended?Features.winterShopItems.concat(Features.winterFinalShopItems):Features.winterShopItems;
+    var now=Date.now(),w=Features.winterWindow(now),finalWindow=Features.winterFinalWindow(now);
+    var list=forceFinal?Features.winterFinalShopItems:Features.winterShopItems,canBuy=forceFinal?finalWindow.active:w.active;
     var filters=[['all','Все'],['cosmetics','Украшения'],['boosts','Бонусы'],['chests','Сундуки'],['exchange','Обмен']];
     var visible=list.filter(function(it){return winterShopFilter==='all'||winterShopCategory(it)===winterShopFilter;});
     var rows=visible.map(function(it){
@@ -4736,29 +4739,29 @@
       var bundleIds=it.id==='winter-queen-set'?['theme-winter-queen','frame-winter-rose','badge-winter-flower']:it.id==='midnight_set'?['theme-winter-fireworks','frame-winter-sparkler','badge-winter-newyear-night']:[];
       var owned=(it.item&&state.winter.owned.includes(it.item))||(bundleIds.length&&bundleIds.every(function(x){return state.winter.owned.includes(x);}))||(it.type==='bundle'&&(state.winter.purchases[winterPurchaseKey(it.id,it.period)]||0)>0)||(it.id==='final_gift'&&state.winter.finalGift);
       var now=Date.now(),pouchCooldown=it.id==='free_pouch'?(state.winter.pouchClaimedAt?Math.max(0,259200000-(now-state.winter.pouchClaimedAt)):state.winter.pouchDay!=null?Math.max(0,(3-(new Date().getDate()-state.winter.pouchDay))*86400000):0):0;
-      var cooldown=pouchCooldown>0,limitReached=!!(it.limit&&used>=it.limit),poor=state.winter.flakes<(it.price||0),closed=!w.active||(w.active&&isFinal!==finalDay);
+      var cooldown=pouchCooldown>0,limitReached=!!(it.limit&&used>=it.limit),poor=state.winter.flakes<(it.price||0),closed=!canBuy||state.winter.converted;
       var disabled=closed||owned||cooldown||poor||limitReached;
-      var status=owned?'Получено':w.ended?'Покупки закрыты':!w.active?'Скоро открытие':cooldown?'Доступно через '+Math.ceil(pouchCooldown/86400000)+' дн.':limitReached?'Лимит исчерпан':poor?'Не хватает '+((it.price||0)-state.winter.flakes)+' ❄':'Доступно';
+      var status=owned?'Получено':closed?'Покупки закрыты':cooldown?'Доступно через '+Math.ceil(pouchCooldown/86400000)+' дн.':limitReached?'Лимит исчерпан':poor?'Не хватает '+((it.price||0)-state.winter.flakes)+' ❄':'Доступно';
       var limitText=it.limit?' · Использовано '+used+'/'+it.limit:'';
       return '<article class="mt-winter-shop-item'+(owned?' is-owned':'')+'"><div class="mt-winter-shop-item-main"><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p><small>'+escapeHtml(winterShopDetails(it))+'</small>'+(it.limit?'<small class="mt-winter-shop-limit">'+limitText+'</small>':'')+'</div><div class="mt-winter-shop-action"><b>'+it.price+' ❄</b><span class="mt-winter-shop-status">'+status+'</span><button type="button" class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(isFinal?'1':'0')+'" '+(disabled?'disabled':'')+'>'+(owned?'Получено':closed?'Закрыто':cooldown?'Позже':limitReached?'Лимит':poor?'Недостаточно ❄':'Купить')+'</button></div></article>';
     }).join('');
     var earned=Number(state.winter.collected)||0,spent=Number(state.winter.spent)||0;
-    return '<section class="mt-winter-shop"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>Магазин <em>зимы</em></h3><p>Доступно: <strong>'+state.winter.flakes+' ❄</strong></p><div class="mt-winter-wallet-stats"><span><b>'+earned+' ❄</b><small>Всего получено</small></span><span><b>'+spent+' ❄</b><small>Всего потрачено</small></span></div><p class="mt-winter-economy-note">Во время активности можно находить до 15 дополнительных снежинок в день. Цены и награды указаны заранее, без скрытых условий.</p>'+(finalDay?'<p>Финальная витрина закроется через <strong class="mt-winter-countdown" data-winter-countdown>--:--:--</strong></p>':'')+'</div><nav class="mt-winter-shop-filters" aria-label="Категории зимнего магазина">'+filters.map(function(x){return '<button type="button" data-winter-shop-filter="'+x[0]+'" aria-pressed="'+(winterShopFilter===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav>'+(!w.active?(w.ended?'<p>Архив магазина — покупки закрыты.</p>':'<p>Магазин откроется вместе с событием.</p>'):rows||'<p class="mt-winter-shop-empty">В этой категории пока нет товаров.</p>')+'</section>';
+    return '<section class="mt-winter-shop" id="'+(forceFinal?'winter-final-shop':'winter-shop')+'"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>'+(forceFinal?'Новогодняя <em>витрина</em>':'Магазин <em>зимы</em>')+'</h3><p>Доступно: <strong>'+state.winter.flakes+' ❄</strong></p><div class="mt-winter-wallet-stats"><span><b>'+earned+' ❄</b><small>Всего получено</small></span><span><b>'+spent+' ❄</b><small>Всего потрачено</small></span></div><p class="mt-winter-economy-note">Во время активности можно находить до 15 дополнительных снежинок в день. Цены и награды указаны заранее, без скрытых условий.</p>'+(forceFinal&&finalWindow.active?'<p>Витрина открыта до конца 3 января. Осталось <strong class="mt-winter-countdown" data-winter-countdown-mode="final" data-winter-countdown>--:--:--</strong></p>':'')+'</div><nav class="mt-winter-shop-filters" aria-label="Категории зимнего магазина">'+filters.map(function(x){return '<button type="button" data-winter-shop-filter="'+x[0]+'" aria-pressed="'+(winterShopFilter===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav>'+(rows||'<p class="mt-winter-shop-empty">В этой категории пока нет товаров.</p>')+'</section>';
   }
   function renderWinterFinalShop(){return renderWinterShop(true);}
 
   function finalizeWinterEvent(choice){
-    var w=Features.winterWindow(Date.now());if(!w.ended||state.winter.converted||!['xp','coins'].includes(choice))return false;
+    if(!Features.winterFinalWindow(Date.now()).ended||state.winter.converted||!state.winter.flakes||!['xp','coins'].includes(choice))return false;
     var bank=Math.min(500,Math.max(0,Number(state.winter.flakes)||0)),remainder=Math.max(0,(Number(state.winter.flakes)||0)-bank),amount=bank*5;
-    var xp=choice==='xp'?amount:0,coins=choice==='coins'?amount:0;
+    var xp=choice==='xp'?amount:0,coins=choice==='coins'?Math.floor(bank*7.5):0;
     if(bank){grantWinterXp(xp,coins);recordWinterHistory('convert','Конвертация остатка снежинок',{flakes:-bank,spent:bank,xp:xp,coins:coins},'','winter-convert');}
     state.winter.bank=(state.winter.bank||0)+remainder;state.winter.spent=(state.winter.spent||0)+bank;
     state.winter.converted=true;state.winter.convertedAmount=bank;state.winter.conversionChoice=choice;state.winter.flakes=0;state.winter.streak=0;state.winter.freezes=0;saveWinter();return true;
   }
   function renderWinterConversion(){
-    if(!Features.winterWindow(Date.now()).ended||state.winter.converted)return '';
-    var flakes=Math.max(0,Number(state.winter.flakes)||0),bank=Math.min(500,flakes),reward=bank*5,remainder=Math.max(0,flakes-bank);
-    return '<section class="mt-winter-conversion"><span class="mt-section-eyebrow">ПОСЛЕДНИЙ ЗИМНИЙ БОНУС</span><h3>Куда направить снежинки?</h3><p>У тебя осталось <strong>'+flakes+' ❄</strong>. Выбери один вариант: каждая снежинка превратится в 5 XP или 5 зимних монет. Учитывается не более 500 ❄.</p><div class="mt-winter-conversion-options"><button type="button" class="mt-primary-btn" data-winter-convert="xp" >Получить '+reward+' XP</button><button type="button" class="mt-ghost-btn" data-winter-convert="coins" >Получить '+reward+' монет</button></div>'+(remainder?'<small>'+remainder+' ❄ сверх лимита останутся в зимнем банке до следующего события.</small>':'<small>Выбор можно сделать только один раз.</small>')+'</section>';
+    if(!Features.winterFinalWindow(Date.now()).ended||state.winter.converted||!state.winter.flakes)return '';
+    var flakes=Math.max(0,Number(state.winter.flakes)||0),bank=Math.min(500,flakes),reward=bank*5,coinReward=Math.floor(bank*7.5),remainder=Math.max(0,flakes-bank);
+    return '<section class="mt-winter-conversion"><span class="mt-section-eyebrow">ПОСЛЕДНИЙ ЗИМНИЙ БОНУС</span><h3>Куда направить снежинки?</h3><p>У тебя осталось <strong>'+flakes+' ❄</strong>. Обменять можно до 500 ❄. Выбор доступен один раз.</p><div class="mt-winter-conversion-options"><button type="button" class="mt-primary-btn" data-winter-convert="xp" >Получить '+reward+' XP и '+reward+' к балансу магазина</button><button type="button" class="mt-ghost-btn" data-winter-convert="coins" >Получить '+coinReward+' монет без XP</button></div>'+(remainder?'<small>'+remainder+' ❄ сверх лимита останутся в зимнем банке до следующего события.</small>':'<small>Выбор можно сделать только один раз.</small>')+'</section>';
   }
   function renderWinterStats(){
     if(!Features.winterWindow(Date.now()).ended)return '';
@@ -4875,7 +4878,7 @@
       '<section class="mt-winter-advent"><div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">31 ОКНО · 1—31 ДЕКАБРЯ</span><h3>Адвент-календарь</h3></div><b>'+opened.length+' / 31 открыто</b></div><div class="mt-winter-balance">❄ '+state.winter.flakes+' снежинок · 🔥 стрик '+(state.winter.streak||0)+' дн. · 🧊 заморозки '+(state.winter.freezes||0)+'/3</div><div class="mt-winter-grid">'+advent+'</div><p class="mt-winter-hint">Пропущенные дни можно открыть за 5 ❄ и одну заморозку (до 3 за событие). За использование вернётся +3 ❄. Будущие окна пока закрыты.</p></section>'+
       '<div class="mt-winter-intro"><h3>Собери свою зиму</h3><p>Задания выполняются автоматически по твоим действиям с 1 декабря. Награды выдаются один раз и остаются навсегда. Применить их можно в редакторе профиля.</p><div class="mt-winter-preview-tabs"><button class="mt-ghost-btn" data-winter-preview="valley" aria-pressed="'+(winterPreview==='valley')+'">Снежная долина</button><button class="mt-ghost-btn" data-winter-preview="night" aria-pressed="'+(winterPreview==='night')+'">Новогодняя ночь</button></div><div class="mt-winter-preview"><strong>'+preview.name+'</strong><span>Тема · '+Features.shopItem(preview.theme).name+' / '+Features.shopItem(preview.frame).name+' / '+Features.shopItem(preview.badge).name+'</span></div><button class="mt-ghost-btn" id="winter-wardrobe">Мои украшения →</button></div>'+
       '<div class="mt-winter-section-head"><div><span class="mt-section-eyebrow">7 ЗАДАНИЙ · 1600 XP</span><h3>Задания зимы</h3></div></div><div class="mt-winter-quests">'+questHtml+'</div>'+
-      ((w.active&&day===31)?renderWinterFinalShop():renderWinterShop())+renderWinterHistory()+'<details class="mt-winter-rules"><summary>Правила события</summary><p>Событие проходит с 1 по 31 декабря 2026 года по местному времени. Прогресс рассчитывается по записям дневника, оценкам и завершениям. Каждую ячейку можно открыть один раз; пропущенные дни доступны позже.</p><p>Собранные украшения остаются в коллекции после события. Снежинки можно потратить в магазине до завершения ивента.</p></details></section>';
+      (w.active||Features.winterFinalWindow(now).ended?renderWinterShop():'')+((Features.winterFinalWindow(now).active||w.ended)?renderWinterFinalShop(): '<p class="mt-winter-hint">Новогодняя витрина откроется 29 декабря.</p>')+renderWinterHistory()+'<details class="mt-winter-rules"><summary>Правила события</summary><p>Событие проходит с 1 по 31 декабря 2026 года по местному времени. Прогресс рассчитывается по записям дневника, оценкам и завершениям. Каждую ячейку можно открыть один раз; пропущенные дни доступны позже.</p><p>Собранные украшения остаются в коллекции после события. Обычный зимний магазин закрывается в конце декабря. Новогодняя витрина работает с 29 декабря до конца 3 января. Обмен остатка откроется 4 января.</p></details></section>';
   }
 
   function renderJourney() {
@@ -5430,7 +5433,7 @@
     if(winterCountdownTimer!==null){clearInterval(winterCountdownTimer);winterCountdownTimer=null;}
     var el=document.querySelector('[data-winter-countdown]');if(!el)return;
     var upcoming=el.getAttribute('data-winter-countdown-mode')==='start';
-    var target=upcoming?new Date(2026,11,1).getTime():new Date(2027,0,1).getTime();
+    var target=upcoming?Features.winterWindow(Date.now()).start:Features.winterFinalWindow(Date.now()).end;
     if(!upcoming)winterCountdownTransitioned=false;
     function tick(){
       var remaining=Math.max(0,target-Date.now()),days=Math.floor(remaining/86400000),h=Math.floor(remaining%86400000/3600000),m=Math.floor(remaining%3600000/60000),s=Math.floor(remaining%60000/1000);
@@ -5441,11 +5444,11 @@
           node.textContent=unit==='days'?String(days):unit==='hours'?String(h).padStart(2,'0'):unit==='minutes'?String(m).padStart(2,'0'):String(s).padStart(2,'0');
         });
       }else{
-        el.textContent=(upcoming?days+'д ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+        el.textContent=(days?days+'д ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
       }
       if(!remaining){
         if(winterCountdownTimer!==null){clearInterval(winterCountdownTimer);winterCountdownTimer=null;}
-        if(upcoming&&!winterCountdownTransitioned){winterCountdownTransitioned=true;render();}
+        if(!winterCountdownTransitioned){winterCountdownTransitioned=true;render();}
       }
     }
     tick();
@@ -5462,7 +5465,7 @@
       render();
       showToast('Секрет найден! Получен титул «Следопыт Золотой Зимы»');
     });
-    app.querySelectorAll('[data-winter-convert]').forEach(function(el){el.addEventListener('click',function(){var choice=el.getAttribute('data-winter-convert');if(finalizeWinterEvent(choice)){render();showToast(choice==='xp'?'Снежинки обменены на XP!':'Снежинки обменены на зимние монеты!');}});});
+    app.querySelectorAll('[data-winter-convert]').forEach(function(el){el.addEventListener('click',function(){var choice=el.getAttribute('data-winter-convert');if(window.confirm(el.textContent.trim()+'? Обмен доступен один раз.')&&finalizeWinterEvent(choice)){render();showToast(choice==='xp'?'Снежинки обменены на XP!':'Монеты добавлены к балансу магазина!');}});});
     app.querySelectorAll('[data-winter-go]').forEach(function(el){el.addEventListener('click',function(){state.tab='journey';state.journeyUI.section='winter';render();});});
     app.querySelectorAll('[data-winter-open-today]').forEach(function(el){el.addEventListener('click',function(){var day=new Date().getDate();if(openWinterAdvent(day)){checkAchievements();state.tab='journey';state.journeyUI.section='winter';render();showWinterRewardReveal(day);}});});
 
