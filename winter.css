@@ -1,5 +1,13 @@
 /* AM Tracker · Winter Tale 2026 */
 
+.mt-winter-saving {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border:1px solid #96c9ea55;border-radius:12px;}
+.mt-winter-saving div {display:grid;gap:4px;}
+.mt-winter-saving progress {grid-row:2;grid-column:1/-1;width:100%;}
+.mt-winter-cosmetic-actions {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.mt-winter-cosmetic-actions button {min-height:44px;}
+.mt-winter-bundle {padding-inline-start:20px;}
+.mt-winter-shop-preview ul {text-align:start;margin:12px auto;width:fit-content;}
+
 .mt-winter-actions {display:grid;gap:12px;padding:16px;margin:16px 0;border:1px solid #96c9ea55;border-radius:16px;background:#1a3148a6;}
 .mt-winter-actions p {margin:8px 0 0;}
 .mt-winter-actions nav {display:flex;flex-wrap:wrap;gap:8px;}

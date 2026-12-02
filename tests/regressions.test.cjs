@@ -509,6 +509,28 @@ function syncHarness() {
   const remote={pull:async()=>({docs:[...docs.values()],maxSrv:clock}),push:async(items,confirm)=>{items.forEach(d=>docs.set(d.key,JSON.parse(JSON.stringify(d))));confirm(items.map(d=>d.key));}};
   return {docs,engine(api,meta){return ctx.window.syncTest.createEngine({host:api.bridge,remote,meta:meta||ctx.window.syncTest.freshMeta('test',''),saveMeta:async()=>{},clock:()=>++clock});}};
 }
+test('winter sync keeps one exchange and never restores spent freezes or a cleared goal', async()=>{
+  const cloud=syncHarness(),a=harness().api,b=harness().api;
+  const entry=(ts,xp,coins)=>({id:'winter-convert',title:'Exchange',type:'convert',ts,xp,coins,flakes:-100,spent:100,earned:0});
+  Object.assign(a.state.winter,{converted:true,convertedAmount:100,bank:20,coins:40,spent:102,
+    history:[entry(100,500,0)],freezeGrants:[0],freezeUses:[1],shopGoal:{id:'',at:102}});
+  Object.assign(b.state.winter,{converted:true,convertedAmount:100,bank:10,coins:790,spent:100,
+    history:[entry(101,0,750)],freezeGrants:[0],freezeUses:[],freezes:1,shopGoal:{id:'winter-aurora',at:99}});
+  a.state.totalXp=600;
+  b.state.totalXp=100;
+  const ea=cloud.engine(a),eb=cloud.engine(b);
+  await ea.sync();await eb.sync();await ea.sync();
+  for(const api of [a,b]){
+    assert.equal(api.state.totalXp,600);
+    assert.equal(api.state.winter.coins,40);
+    assert.equal(api.state.winter.bank,20);
+    assert.equal(api.state.winter.flakes,0);
+    assert.equal(api.state.winter.freezes,0);
+    assert.equal(api.state.winter.conversionChoice,'xp');
+    assert.equal(api.state.winter.shopGoal.id,'');
+    assert.equal(api.state.winter.history.filter(e=>e.id==='winter-convert').length,1);
+  }
+});
 test('selected goals and earned progress survive cloud sign-in, local reload and removal',async()=>{
   const cloud=syncHarness(),a=harness();
   a.api.state.profile.journey={goals:[{id:'finish3',started:10,baseline:['old'],earned:['new']}],duels:[{a:'one',b:'two',winner:'one'}]};

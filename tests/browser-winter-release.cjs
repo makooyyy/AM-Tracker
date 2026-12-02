@@ -1,0 +1,101 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+async function main() {
+  const root = path.resolve(__dirname, '..');
+  const server = http.createServer((req, res) => {
+    const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+    const file = path.join(root, name);
+    if (!/^[\w./-]+$/.test(name) || name.includes('..') || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      res.writeHead(404).end();
+      return;
+    }
+    const mime = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp' };
+    res.setHeader('Content-Type', (mime[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8');
+    let body = fs.readFileSync(file);
+    if (name === 'app.js') body = body.toString().replace('/* ---------- boot ---------- */',
+      'window.e2e = {state, render, newManhwa, save, saveWinter, finalizeWinterEvent}; /* ---------- boot ---------- */');
+    res.end(name === 'sync.js' ? '' : body);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  let browser;
+  try {
+    browser = await chromium.launch({headless:true, executablePath:process.env.BROWSER_EXECUTABLE || undefined});
+    for (const width of [320, 1280]) {
+      const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('https://**/*', route => route.abort());
+      await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+      await page.goto('http://127.0.0.1:' + server.address().port);
+      await page.locator('[data-winter-entry-close]').click();
+      await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
+      assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 1);
+      await page.locator('[data-winter-jump="winter-calendar"]').click();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'winter-calendar');
+      await page.locator('[data-advent-day="1"]').click();
+      assert.match(await page.locator('.mt-winter-reveal-note').innerText(), /−2 ❄/);
+      await page.locator('[data-winter-reward-close]').click();
+      assert.equal(await page.evaluate(() => e2e.state.winter.freezeUses.includes(1)), true);
+      assert.equal(await page.locator('[data-advent-day="2"]').getAttribute('aria-disabled'), 'true');
+      await page.locator('[data-winter-try="winter-queen-set"]').click();
+      assert.equal(await page.locator('.mt-winter-shop-preview li').count(), 3);
+      await page.getByRole('button', {name:'Закрыть примерку'}).click();
+      assert.equal(await page.evaluate(() => e2e.state.winter.purchases['winter-queen-set:all']), undefined);
+      await page.locator('[data-winter-goal="winter-aurora"]').click();
+      assert.match(await page.locator('.mt-winter-saving').innerText(), /Северное сияние.*Осталось/s);
+      await page.waitForFunction(() => document.querySelector('#data-status')?.textContent === 'Сохранено на устройстве');
+      await page.reload();
+      await page.locator('.mt-winter-saving').waitFor();
+      assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 0);
+      const intro = page.locator('[data-winter-entry-close]');
+      if (await intro.isVisible()) await intro.click();
+
+      await page.clock.setFixedTime(new Date(2026, 11, 29, 12));
+      await page.evaluate(() => { e2e.state.winter.flakes=200; e2e.render(); });
+      assert.equal(await page.locator('#winter-final-shop [data-winter-buy="fireworks"]').isEnabled(), true);
+      assert.equal(await page.locator('#winter-shop [data-winter-buy="winter-aurora"]').isEnabled(), true);
+      await page.clock.setFixedTime(new Date(2027, 0, 3, 23, 59));
+      await page.evaluate(() => e2e.render());
+      assert.equal(await page.locator('#winter-final-shop [data-winter-buy="fireworks"]').isEnabled(), true);
+      await page.locator('[data-winter-buy="fireworks"]').click();
+      assert.equal(await page.evaluate(() => e2e.state.winter.owned.includes('theme-winter-fireworks')), true);
+      assert.equal(await page.evaluate(() => e2e.finalizeWinterEvent('coins')), false);
+      await page.clock.setFixedTime(new Date(2027, 0, 4, 0, 1));
+      await page.locator('[data-journey-section="archive"]').click();
+      await page.locator('[data-archive-open="winter"]').click();
+      await page.evaluate(() => { e2e.state.winter.flakes=600; e2e.render(); });
+      const before = await page.evaluate(() => ({coins:e2e.state.winter.coins,xp:e2e.state.totalXp}));
+      await page.locator('[data-winter-convert="coins"]').waitFor();
+      assert.match(await page.locator('[data-winter-convert="coins"]').innerText(), /3750/);
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('[data-winter-convert="coins"]').click();
+      const after = await page.evaluate(() => ({coins:e2e.state.winter.coins,xp:e2e.state.totalXp,bank:e2e.state.winter.bank}));
+      assert.deepEqual(after, {coins:before.coins+3750, xp:before.xp, bank:100});
+      assert.equal(await page.evaluate(() => e2e.finalizeWinterEvent('xp')), false);
+
+      await page.evaluate(() => {
+        const title=e2e.newManhwa('Дневник из библиотеки');
+        title.status='reading';
+        title.reading={chapter:12.5,url:'',updatedAt:Date.now()};
+        e2e.state.manhwas=[title];
+        e2e.save();
+      });
+      await page.locator('[data-tab="library"]').click();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.locator('[data-library-rate]').click();
+      await page.locator('#chapter-quick-dialog[open]').waitFor();
+      assert.equal(await page.locator('#chapter-number').inputValue(), '12.5');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    console.log('PASS winter release: catch-up, rewards, preview, goal, finale, conversion and library diary at 320/1280px');
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
