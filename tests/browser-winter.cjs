@@ -159,7 +159,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2027,0,1,12));
     await page.locator('[data-tab="journey"]').click();
     await page.locator('[data-archive-open="winter"]').click();
-    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),false,'event balance waits for the user's conversion choice');
+    assert.equal(await page.evaluate(()=>e2e.state.winter.converted),false,"event balance waits for the user's conversion choice");
     await page.locator('[data-tab="profile"]').click();
     assert.equal(await page.locator('.mt-winter-conversion').count(),1,'profile offers the final snowflake exchange');
     const remainingFlakes=await page.evaluate(()=>e2e.state.winter.flakes),xpBefore=await page.evaluate(()=>e2e.state.totalXp);

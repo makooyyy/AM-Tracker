@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
 const errs=[];
-for(const [phase,date] of [['ended','2026-11-08T12:00:00'],['live','2026-10-25T12:00:00']]){
+for(const [phase,date] of [['ended','2027-01-08T12:00:00'],['live','2026-10-25T12:00:00']]){
  for(const w of [320,390,1280]){
   const ctx=await browser.newContext({viewport:{width:w,height:w===1280?900:844},deviceScaleFactor:1,serviceWorkers:'block'});
   const page=await ctx.newPage();page.on('pageerror',e=>errs.push(phase+w+' '+e.message));
@@ -27,7 +27,7 @@ for(const [phase,date] of [['ended','2026-11-08T12:00:00'],['live','2026-10-25T1
   if(phase==='ended'){
     assert.deepEqual(secs.map(x=>x.split(':')[0]),['achievements','goals','archive']);
     await page.click('[data-journey-section="archive"]');await page.waitForSelector('.mt-event-card');
-    const txt=await page.textContent('.mt-event-card');
+    const txt=await page.locator('.mt-event-card').filter({hasText:'Ночь историй'}).textContent();
     assert.match(txt,/Ночь историй/);assert.match(txt,/3 \/ 7/);
     await page.waitForTimeout(500);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no hscroll');
