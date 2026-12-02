@@ -1,4 +1,11 @@
 /* AM Tracker · Winter Tale 2026 */
+
+.mt-winter-actions {display:grid;gap:12px;padding:16px;margin:16px 0;border:1px solid #96c9ea55;border-radius:16px;background:#1a3148a6;}
+.mt-winter-actions p {margin:8px 0 0;}
+.mt-winter-actions nav {display:flex;flex-wrap:wrap;gap:8px;}
+.mt-winter-actions button {min-height:44px;}
+#winter-calendar,#winter-quests,#winter-shop,#winter-final-shop {scroll-margin-top:24px;}
+.mt-winter-cell[aria-disabled='true'] {opacity:.72;}
 :root{--mt-w-frost:#7fb8d8;--mt-w-snow:#e8f4ff;--mt-w-gold:#e8c98a}
 html.mt-winter-site{--pink:#7fb8d8;--amber:#e8c98a;--cyan:#9fd8c0}
 html.mt-winter-site body{background:#131b28;color:#e8eef6}
