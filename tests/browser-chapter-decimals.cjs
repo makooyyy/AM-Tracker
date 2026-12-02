@@ -17,6 +17,7 @@ const errs=[];
 for(const w of [320,390]){
   const ctx=await browser.newContext({viewport:{width:w,height:844},serviceWorkers:'block'});
   const page=await ctx.newPage();page.on('pageerror',e=>errs.push(w+' '+e.message));
+  await page.clock.setFixedTime(new Date(2026, 10, 15, 12));
   await page.route('https://**/*',r=>r.abort());
   await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForSelector('[data-tab="library"]');
   await page.evaluate(()=>{const m=e2e.newManhwa('Дробные оценки');m.id='a';e2e.state.manhwas=[m];e2e.render();e2e.openTitle('a');});
@@ -73,6 +74,11 @@ for(const w of [320,390]){
   await page.waitForSelector('#chapter-quick-dialog[open]');
   await page.locator('#chapter-rating-exact').fill('7,4');await page.keyboard.press('Escape');
   await page.click('#journal-quick');await page.waitForSelector('#chapter-quick-dialog[open]');
+  assert.equal(await page.locator('#chapter-rating').inputValue(),'7.4');
+  assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'7.4');
+  await page.reload();await page.waitForSelector('[data-tab="library"]');
+  await page.evaluate(()=>e2e.openTitle('a'));await page.click('[data-detail-section="journal"]');await page.click('#journal-quick');
+  await page.waitForSelector('#chapter-quick-dialog[open]');
   assert.equal(await page.locator('#chapter-rating').inputValue(),'7.4');
   assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'7.4');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal scroll');

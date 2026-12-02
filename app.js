@@ -4920,7 +4920,8 @@
     chapterDrafts=Object.create(null);
     try{var data=JSON.parse(window.localStorage.getItem(CHAPTER_DRAFTS_KEY)||'{}');if(!data||typeof data!=='object')return;
       Object.keys(data).slice(0,500).forEach(function(id){var m=findManhwa(id),d=data[id];if(!m||!d||typeof d!=='object'||(d.run||1)!==currentRun(m))return;
-        chapterDrafts[id]={run:currentRun(m),'chapter-number':typeof d['chapter-number']==='string'?d['chapter-number'].slice(0,12):'','chapter-text':typeof d['chapter-text']==='string'?d['chapter-text'].slice(0,2000):'','chapter-rating':String(Math.max(0,Math.min(10,Math.round(Number(d['chapter-rating'])||0)))),'chapter-spoiler':!!d['chapter-spoiler']};
+        var rating=Features.chapterRating(Number(d['chapter-rating']));
+        chapterDrafts[id]={run:currentRun(m),'chapter-number':typeof d['chapter-number']==='string'?d['chapter-number'].slice(0,12):'','chapter-text':typeof d['chapter-text']==='string'?d['chapter-text'].slice(0,2000):'','chapter-rating':String(rating===null?0:rating),'chapter-spoiler':!!d['chapter-spoiler']};
       });
     }catch(e){}
   }
