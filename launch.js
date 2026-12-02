@@ -1,0 +1,61 @@
+(function () {
+  const platform = navigator.userAgentData && navigator.userAgentData.platform;
+  const isAndroid = platform === 'Android' || /\bAndroid\b/i.test(navigator.userAgent) || !!window.AndroidBridge;
+  if (!isAndroid) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
+  try {
+    if (localStorage.getItem('mt-reduce-motion-launch') === '1') return;
+  } catch {}
+
+  const root = document.documentElement;
+  let ready = false;
+  let revealed = false;
+  let closing = false;
+  let readyTimeout;
+  const failOpen = setTimeout(finish, 1800);
+  root.classList.add('am-launch-active');
+
+  function finish() {
+    if (!root.classList.contains('am-launch-active')) return;
+    clearTimeout(failOpen);
+    clearTimeout(readyTimeout);
+    document.removeEventListener('animationend', onAnimation);
+    document.removeEventListener('am-tracker:ready', onReady);
+    motion.removeEventListener?.('change', onMotionChange);
+    root.classList.remove('am-launch-active', 'am-launch-leaving');
+    document.dispatchEvent(new Event('am-tracker:launchend'));
+  }
+
+  function leave() {
+    if (closing || !root.classList.contains('am-launch-active')) return;
+    closing = true;
+    if (motion.matches || root.classList.contains('mt-reduce-motion')) {
+      finish();
+      return;
+    }
+    root.classList.add('am-launch-leaving');
+    setTimeout(finish, 240);
+  }
+
+  function onAnimation(event) {
+    if (event.animationName !== 'am-launch-wordmark' || !event.target.matches('#am-launch .am-launch-name')) return;
+    revealed = true;
+    if (ready) leave();
+  }
+
+  function onReady() {
+    ready = true;
+    if (root.classList.contains('mt-reduce-motion') || motion.matches) finish();
+    else if (revealed) leave();
+    else readyTimeout = setTimeout(leave, 680);
+  }
+
+  function onMotionChange(event) {
+    if (event.matches) finish();
+  }
+
+  document.addEventListener('animationend', onAnimation);
+  document.addEventListener('am-tracker:ready', onReady, { once: true });
+  motion.addEventListener?.('change', onMotionChange);
+})();

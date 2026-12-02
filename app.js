@@ -3540,7 +3540,7 @@
     function bind(id,fn){var el=document.getElementById(id);if(el)el.addEventListener('click',fn);}
     bind('account-settings-open',openAccountSettings);
     bind('account-settings-back',closeAccountSettings);
-    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){var key=el.getAttribute('data-ui-setting');uiSettings[key]=el.checked;applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});if(key==='hideWinterWidget')render();});});
+    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){var key=el.getAttribute('data-ui-setting');uiSettings[key]=el.checked;applyUiSettings();if(key==='reduceMotion')cacheLaunchMotionPreference();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});if(key==='hideWinterWidget')render();});});
     app.querySelectorAll('[data-appearance]').forEach(function(el){el.addEventListener('click',function(){uiSettings.appearance=el.getAttribute('data-appearance');applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});render();});});
     bind('season-event-open',function(){var live=liveEvent();state.tab='journey';state.journeyUI.section=live?live.id:'archive';state.journeyUI.archiveEvent=live?null:'halloween';render();window.scrollTo(0,0);});
     bind('season-settings-open',openAccountSettings);
@@ -3595,7 +3595,13 @@
       document.documentElement.classList.toggle('mt-skin-glow',glowAppearance());
     }
   }
-  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};applyUiSettings();});}
+  function cacheLaunchMotionPreference(){
+    try {
+      if(uiSettings.reduceMotion)window.localStorage.setItem('mt-reduce-motion-launch','1');
+      else window.localStorage.removeItem('mt-reduce-motion-launch');
+    } catch (e) {}
+  }
+  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};applyUiSettings();cacheLaunchMotionPreference();});}
   function renderAppearanceSettings(){return '<section class="mt-settings-card"><h2>Облик приложения</h2><p>Выбери атмосферу для всех разделов. Хэллоуинское оформление доступно и после события. Выбор сохраняется на этом устройстве.</p><div class="mt-appearance-options">'+[['auto','◐','По сезону','Зимняя сказка и другие сезонные события включаются автоматически.'],['winter','❄','Зимняя сказка','Снег, гирлянды и золотые акценты.'],['glow','◈','Сияние','Свет от обложек, крупные цифры и фразы оценок.'],['classic','✦','Классический','Прежний вид: привычная лавандовая палитра и спокойные панели.'],['halloween','☾','Ночь историй','Лунный особняк, медные акценты и свет фонарей.']].map(function(x){return '<button type="button" data-appearance="'+x[0]+'" aria-pressed="'+(uiSettings.appearance===x[0])+'"><span class="mt-appearance-art '+x[0]+'" aria-hidden="true">'+x[1]+'</span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span><b aria-hidden="true">'+(uiSettings.appearance===x[0]?'✓':'')+'</b></button>';}).join('')+'</div></section>';}
   function patchDataHealth(st){
     var el=document.getElementById('data-health');if(!el)return;
@@ -4835,6 +4841,7 @@
   }
   var winterEntryPromptShown=false;
   function maybeShowWinterAdventPrompt(){
+    if(document.documentElement.classList.contains('am-launch-active'))return;
     var w=Features.winterWindow(Date.now()),now=new Date(),day=now.getDate();
     if(!w.active||day<1||day>31||winterEntryPromptShown||(state.winter.opened||[]).includes(day))return;
     winterEntryPromptShown=true;
@@ -6868,7 +6875,11 @@
   loadUsability();
   loadNotifState();
   loadCatalogFilters();
+  document.addEventListener('am-tracker:launchend',function(){
+    if(document.getElementById('data-status'))maybeShowWinterAdventPrompt();
+  });
   load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(function(){var w=Features.winterWindow(Date.now()),day=new Date().getDate();if(w.active&&!(state.winter.opened||[]).includes(day)){state.tab='journey';state.journeyUI.section='winter';}render();}).catch(function () { render(); }).then(function () {
+    document.dispatchEvent(new Event('am-tracker:ready'));
     if (!window.AMSync) return;
     // Repaint only the status line when the sync state changes (so a form the
     // user is typing into is never wiped); a full render when signing in/out.

@@ -8,6 +8,8 @@
 
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#131216" />
+<script src="launch.js"></script>
+<link rel="stylesheet" href="launch.css" />
 
 <!-- iOS home screen support -->
 <link rel="apple-touch-icon" href="icons/apple-touch-v81.png" />
@@ -32,6 +34,16 @@
 <link rel="stylesheet" href="cover-art.css" />
 </head>
 <body>
+  <div id="am-launch" aria-hidden="true" hidden>
+    <div class="am-launch-lockup">
+      <div class="am-launch-emblem">
+        <img src="icons/mark.svg" alt="" width="110" height="110" />
+        <span class="am-launch-spark">✦</span>
+        <span class="am-launch-spark">✦</span>
+      </div>
+      <p class="am-launch-name">AM Tracker</p>
+    </div>
+  </div>
   <div id="app" class="mt-bg"></div>
   <script src="firebase-config.js" defer></script>
   <script src="sync.js" defer></script>

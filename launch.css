@@ -1,0 +1,118 @@
+#am-launch {
+  color: #f5ecff;
+}
+
+.am-launch-active #am-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%, #35284d 0%, #21192e 30%, transparent 64%),
+    #131216;
+}
+
+.am-launch-active:not(.am-launch-leaving) #app {
+  visibility: hidden;
+}
+
+.am-launch-lockup {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  margin: 0 16px 5vh;
+}
+
+.am-launch-emblem {
+  position: relative;
+  display: grid;
+  width: 176px;
+  aspect-ratio: 1;
+  place-items: center;
+  isolation: isolate;
+}
+
+.am-launch-emblem::before,
+.am-launch-emblem::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid #cdb3ff51;
+  border-radius: 50%;
+  content: "";
+}
+
+.am-launch-emblem::before {
+  inset: 3px;
+  background: radial-gradient(circle, #c8a9ff24, transparent 70%);
+  animation: am-launch-halo 620ms ease-out both;
+}
+
+.am-launch-emblem::after {
+  inset: 18px;
+  border-color: #e6d5ff32;
+  animation: am-launch-halo 550ms 75ms ease-out both;
+}
+
+.am-launch-emblem img {
+  width: 110px;
+  height: 110px;
+  border-radius: 26px;
+  box-shadow: 0 15px 29px #0f091db0, 0 0 26px #c099fa36;
+  animation: am-launch-book 580ms cubic-bezier(.18,.72,.26,1) both;
+}
+
+.am-launch-spark {
+  position: absolute;
+  color: #f2d398;
+  font: 20px/1 Georgia, serif;
+  animation: am-launch-spark 520ms 100ms ease-out both;
+}
+
+.am-launch-spark:first-of-type { top: 17px; right: 12px; }
+.am-launch-spark:last-of-type { bottom: 20px; left: 10px; font-size: 13px; }
+
+.am-launch-name {
+  margin: 0;
+  color: #f5ecff;
+  font: 600 clamp(28px, 8vw, 36px)/1.1 Georgia, serif;
+  letter-spacing: .035em;
+  animation: am-launch-wordmark 450ms 190ms ease-out both;
+}
+
+.am-launch-leaving #am-launch {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 210ms ease-out;
+}
+
+@keyframes am-launch-book {
+  from { opacity: 0; transform: perspective(360px) translateY(12px) rotateY(-27deg) scale(.8); }
+  72% { opacity: 1; transform: perspective(360px) rotateY(5deg) scale(1.025); }
+  to { opacity: 1; transform: perspective(360px) rotateY(0) scale(1); }
+}
+
+@keyframes am-launch-halo {
+  from { opacity: 0; transform: scale(.64); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes am-launch-spark {
+  from { opacity: 0; transform: translateY(7px) scale(.55); }
+  60% { opacity: 1; }
+  to { opacity: .8; transform: translateY(0) scale(1); }
+}
+
+@keyframes am-launch-wordmark {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mt-reduce-motion #am-launch {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-launch-active #am-launch { display: none; }
+}
