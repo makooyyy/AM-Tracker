@@ -25,10 +25,10 @@ permissions:
 jobs:
   debug:
     if: github.event_name != 'release'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -45,7 +45,7 @@ jobs:
   emulator:
     if: (github.event_name == 'workflow_dispatch' && inputs.emulator) || (github.event_name == 'push' && github.ref == 'refs/heads/codex/android-app')
     needs: debug
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -56,12 +56,12 @@ jobs:
 
   signed-release:
     if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'android-v')) || (github.event_name == 'workflow_dispatch' && inputs.release)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
