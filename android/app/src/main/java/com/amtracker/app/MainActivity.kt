@@ -1,0 +1,346 @@
+package com.amtracker.app
+
+import android.Manifest
+import android.app.*
+import android.content.*
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.*
+import android.webkit.*
+import android.widget.*
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class MainActivity : ComponentActivity() {
+    private val origin = "https://makooyyy.github.io"
+    private val home = "$origin/AM-Tracker/"
+    private val dark = Color.rgb(19, 18, 22)
+    private lateinit var root: FrameLayout
+    private lateinit var web: WebView
+    private lateinit var overlay: LinearLayout
+    private lateinit var label: TextView
+    private lateinit var retry: Button
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var export: ByteArray? = null
+    private var loadFailed = false
+    private var backPending = false
+    private val worker = Executors.newSingleThreadExecutor()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        root = FrameLayout(this).apply { setBackgroundColor(dark) }
+        configureInsets()
+        setContentView(root)
+        overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(32, 24, 32, 24)
+            setBackgroundColor(dark)
+            isClickable = true
+        }
+        label = TextView(this).apply { text = "AM Tracker"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.WHITE) }
+        retry = Button(this).apply { text = "Повторить"; visibility = View.GONE; setOnClickListener { loadHome() } }
+        overlay.addView(label)
+        overlay.addView(retry)
+        root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBack()
+        })
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel("apk_updates", "Обновления AM Tracker", NotificationManager.IMPORTANCE_LOW))
+        createWebView()
+        loadHome()
+    }
+
+    private fun configureInsets() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            enableEdgeToEdge(
+                androidx.activity.SystemBarStyle.dark(Color.TRANSPARENT),
+                androidx.activity.SystemBarStyle.dark(Color.TRANSPARENT)
+            )
+            root.setOnApplyWindowInsetsListener { view, insets ->
+                val system = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                view.setPadding(system.left,system.top,system.right,maxOf(system.bottom,ime.bottom))
+                insets
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+    }
+
+    private fun createWebView() {
+        web = WebView(this).apply {
+            setBackgroundColor(dark)
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = false
+                allowContentAccess = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                setSupportMultipleWindows(true)
+                javaScriptCanOpenWindowsAutomatically = false
+            }
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (!request.isForMainFrame || trusted(request.url)) return false
+                    if (request.hasGesture()) openExternal(request.url)
+                    return true
+                }
+                override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                    if (!trusted(Uri.parse(url))) {
+                        view.stopLoading()
+                        showError("Этот адрес нельзя открыть внутри AM Tracker.")
+                    }
+                }
+                override fun onPageCommitVisible(view: WebView, url: String) {
+                    if (trusted(Uri.parse(url)) && !loadFailed) this@MainActivity.overlay.visibility = View.GONE
+                }
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame) showError("Не удалось открыть приложение. Проверь подключение и повтори загрузку.")
+                }
+                override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                    if (request.isForMainFrame) showError("Сайт временно недоступен. Попробуй ещё раз.")
+                }
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    root.removeView(view)
+                    view.destroy()
+                    createWebView()
+                    showError("Экран приложения был закрыт системой. Нажми «Повторить».")
+                    return true
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
+                    toast("В Android доступен вход по почте. Вход через Google используй в браузере.")
+                    return false
+                }
+                override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = callback
+                    val accepts = params.acceptTypes.flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() }
+                    val images = accepts.isNotEmpty() && accepts.all { it.startsWith("image/") }
+                    val intent = if (images && Build.VERSION.SDK_INT >= 33) Intent("android.provider.action.PICK_IMAGES").setType("image/*") else
+                        Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(if (images) "image/*" else "*/*").apply {
+                                val types = accepts.mapNotNull { type ->
+                                    when(type) {
+                                        ".xml" -> "application/xml"
+                                        ".json" -> "application/json"
+                                        else -> type.takeIf { it.contains('/') }
+                                    }
+                                }.distinct()
+                                if (types.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+                            }
+                    try { startActivityForResult(intent, PICK) } catch (_: ActivityNotFoundException) {
+                        fileCallback?.onReceiveValue(null); fileCallback = null
+                    }
+                    return true
+                }
+            }
+        }
+        val listener = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+        val documentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        if (listener && documentStart) {
+            WebViewCompat.addWebMessageListener(web, "AMNative", setOf(origin)) { view, message, source, mainFrame, _ ->
+                if (mainFrame && source.host == "makooyyy.github.io" && source.scheme == "https" && trusted(Uri.parse(view.url ?: ""))) {
+                    message.data?.let(::receive)
+                }
+            }
+            val script = assets.open("host.js").bufferedReader().use { it.readText() }
+            WebViewCompat.addDocumentStartJavaScript(web, script, setOf(origin))
+        }
+        root.addView(web, 0, FrameLayout.LayoutParams(-1,-1))
+    }
+
+    private fun trusted(uri: Uri): Boolean =
+        uri.scheme == "https" && uri.host == "makooyyy.github.io" && uri.userInfo == null &&
+            (uri.port == -1 || uri.port == 443) &&
+            (uri.path == "/AM-Tracker" || uri.path?.startsWith("/AM-Tracker/") == true) &&
+            uri.path.orEmpty().split('/').none { it == ".." || it == "." }
+
+    private fun openExternal(uri: Uri) {
+        val intent = when (uri.scheme) {
+            "https", "http" -> {
+                if (uri.host.isNullOrBlank() || uri.userInfo != null) return
+                Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+            }
+            "tel" -> Intent(Intent.ACTION_DIAL, uri)
+            "mailto" -> Intent(Intent.ACTION_SENDTO, uri)
+            else -> return
+        }
+        try { startActivity(intent) } catch (_: ActivityNotFoundException) { toast("Нет приложения для этой ссылки.") }
+    }
+
+    private fun loadHome() {
+        label.text = "AM Tracker"
+        retry.visibility = View.GONE
+        overlay.visibility = View.VISIBLE
+        loadFailed = false
+        web.loadUrl(home)
+    }
+
+    private fun showError(message: String) {
+        loadFailed = true
+        label.text = message
+        retry.visibility = View.VISIBLE
+        overlay.visibility = View.VISIBLE
+    }
+
+    private fun handleBack() {
+        if (backPending) return
+        if (overlay.visibility == View.VISIBLE || !trusted(Uri.parse(web.url ?: ""))) { confirmExit(); return }
+        backPending = true
+        web.evaluateJavascript("window.AMAndroidGoBack ? window.AMAndroidGoBack() : (window.AMNativeFallbackBack ? window.AMNativeFallbackBack() : false)") { value ->
+            backPending = false
+            if (value != "true" && !isFinishing) confirmExit()
+        }
+    }
+
+    private fun confirmExit() {
+        AlertDialog.Builder(this).setMessage("Закрыть AM Tracker?")
+            .setNegativeButton("Остаться", null).setPositiveButton("Выйти") { _, _ -> finish() }.show()
+    }
+
+    private fun receive(raw: String) {
+        if (raw.length > 36_000_000) return
+        val data = try { JSONObject(raw) } catch (_: Exception) { return }
+        when (data.optString("action")) {
+            "theme" -> {
+                val color = data.optString("color")
+                if (Regex("#[0-9a-fA-F]{6}").matches(color)) {
+                    val parsed = Color.parseColor(color)
+                    root.setBackgroundColor(parsed)
+                    if (Build.VERSION.SDK_INT < 30) {
+                        window.statusBarColor = parsed
+                        window.navigationBarColor = parsed
+                    }
+                }
+            }
+            "external" -> openExternal(Uri.parse(data.optString("url")))
+            "info" -> showInfo()
+            "save" -> {
+                if (export != null) return
+                val name = data.optString("name")
+                if (!Regex("[\\p{L}\\p{N}_. -]{1,120}\\.(json|png)", RegexOption.IGNORE_CASE).matches(name)) return
+                val mime = if (name.endsWith(".png", true)) "image/png" else "application/json"
+                val payload = data.optString("body")
+                val bytes = try {
+                    if (mime == "image/png") android.util.Base64.decode(payload, android.util.Base64.DEFAULT) else payload.toByteArray(Charsets.UTF_8)
+                } catch (_: IllegalArgumentException) { return }
+                if (bytes.size > 25 * 1024 * 1024) return
+                export = bytes
+                try { startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(mime).putExtra(Intent.EXTRA_TITLE, name), SAVE) }
+                catch (_: ActivityNotFoundException) { export = null; toast("Нет приложения для сохранения файла.") }
+            }
+        }
+    }
+
+    @Deprecated("Used for system pickers across Android 8 and later")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode,resultCode,data)
+        val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
+        when (requestCode) {
+            PICK -> { fileCallback?.onReceiveValue(uri?.let { arrayOf(it) }); fileCallback = null }
+            SAVE -> {
+                val bytes = export
+                export = null
+                if (uri != null && bytes != null) worker.execute {
+                    val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("No stream") }.isSuccess
+                    runOnUiThread { toast(if(ok) "Файл сохранён" else "Не удалось сохранить файл") }
+                }
+            }
+        }
+    }
+
+    private fun showInfo() {
+        AlertDialog.Builder(this)
+            .setTitle("AM Tracker для Android")
+            .setMessage("Версия " + packageManager.getPackageInfo(packageName, 0).versionName)
+            .setPositiveButton("Проверить обновления") { _, _ -> checkUpdate() }
+            .setNegativeButton("Закрыть", null)
+            .setNeutralButton("Разрешить уведомления") { _, _ ->
+                getSharedPreferences("android_settings", MODE_PRIVATE).edit().putBoolean("updates_opt_in", true).apply()
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 31)
+                } else toast("Уведомления об APK доступны при проверке обновлений.")
+            }.show()
+    }
+
+    private fun checkUpdate() {
+        worker.execute {
+            val result = runCatching {
+                val conn = URL("https://api.github.com/repos/makooyyy/AM-Tracker/releases/latest").openConnection() as HttpURLConnection
+                conn.connectTimeout = 5000; conn.readTimeout = 5000; conn.instanceFollowRedirects = false
+                try {
+                    if (conn.responseCode == 404) null
+                    else {
+                        check(conn.responseCode == 200)
+                        val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                        val tag = json.optString("tag_name")
+                        val version = tag.removePrefix("android-v")
+                        val current = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+                        val assets = json.getJSONArray("assets")
+                        if (tag.startsWith("android-v") && isNewer(version,current) &&
+                            (0 until assets.length()).any { assets.getJSONObject(it).optString("name") == "AM-Tracker-v$version.apk" }) tag else null
+                    }
+                } finally { conn.disconnect() }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.fold({ tag ->
+                    if (tag == null) toast("Нет более новой версии APK.")
+                    else {
+                        val release = Uri.parse("https://github.com/makooyyy/AM-Tracker/releases/tag/$tag")
+                        AlertDialog.Builder(this).setMessage("Доступна Android-версия " + tag.removePrefix("android-v"))
+                            .setPositiveButton("Открыть релиз") { _, _ -> openExternal(release) }
+                            .setNegativeButton("Позже", null).show()
+                        notifyUpdate(tag, release)
+                    }
+                }, { toast("Не удалось проверить обновления. Попробуй позже.") })
+            }
+        }
+    }
+
+    private fun isNewer(candidate: String, current: String): Boolean {
+        fun parts(value: String) = value.split('.').mapNotNull { it.toIntOrNull() }
+        if (!Regex("[0-9]{1,6}(\\.[0-9]{1,6}){2}").matches(candidate)) return false
+        val a = parts(candidate); val b = parts(current)
+        return b.size == 3 && a.zip(b).firstOrNull { it.first != it.second }?.let { it.first > it.second } == true
+    }
+
+    private fun notifyUpdate(tag: String, release: Uri) {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val preferences = getSharedPreferences("android_settings", MODE_PRIVATE)
+        if (!preferences.getBoolean("updates_opt_in", false)) return
+        if (preferences.getString("notified_tag", "") == tag) return
+        val tap = PendingIntent.getActivity(this, 0, Intent(Intent.ACTION_VIEW, release), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        getSystemService(NotificationManager::class.java).notify(1, Notification.Builder(this,"apk_updates")
+            .setSmallIcon(android.R.drawable.stat_sys_download_done).setContentTitle("AM Tracker")
+            .setContentText("Доступна Android-версия " + tag.removePrefix("android-v"))
+            .setContentIntent(tap).setAutoCancel(true).build())
+        preferences.edit().putString("notified_tag", tag).apply()
+    }
+
+    private fun toast(value: String) = Toast.makeText(this,value,Toast.LENGTH_SHORT).show()
+
+    override fun onDestroy() {
+        fileCallback?.onReceiveValue(null)
+        root.removeView(web)
+        web.destroy()
+        worker.shutdown()
+        super.onDestroy()
+    }
+
+    companion object { private const val PICK = 41; private const val SAVE = 42 }
+}
