@@ -1,0 +1,124 @@
+name: Android APK
+
+on:
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  push:
+    branches: ['codex/android-app', 'main']
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Build a signed release artifact
+        type: boolean
+        default: false
+      emulator:
+        description: Run hosted WebView smoke tests on an emulator
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - working-directory: android
+        run: ./gradlew :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AM-Tracker-Android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  emulator:
+    if: (github.event_name == 'workflow_dispatch' && inputs.emulator) || (github.event_name == 'push' && github.ref == 'refs/heads/codex/android-app')
+    needs: debug
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: AM-Tracker-Android-debug
+      - name: Start Android and verify application launch and Back
+        run: bash android/ci/emulator-smoke.sh app-debug.apk
+
+  signed-release:
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'android-v')) || (github.event_name == 'workflow_dispatch' && inputs.release)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Verify release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -nE 's/^[[:space:]]*versionName = "([0-9.]+)"[[:space:]]*$/\1/p' android/app/build.gradle.kts)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ -z "$RELEASE_TAG" || "$RELEASE_TAG" == "android-v$version" ]]
+          printf 'APK_NAME=AM-Tracker-v%s.apk\n' "$version" >> "$GITHUB_ENV"
+      - name: Build and verify signed APK
+        working-directory: android
+        env:
+          AM_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          AM_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for var in AM_KEYSTORE_BASE64 AM_STORE_PASSWORD AM_KEY_ALIAS AM_KEY_PASSWORD; do
+            if [[ -z "${!var}" ]]; then echo "::error::Missing Android signing secrets"; exit 1; fi
+          done
+          umask 077
+          AM_KEYSTORE=$(mktemp)
+          export AM_KEYSTORE
+          trap 'rm -f -- "$AM_KEYSTORE"' EXIT
+          printf '%s' "$AM_KEYSTORE_BASE64" | base64 --decode > "$AM_KEYSTORE"
+          ./gradlew :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_NAME }}
+          path: android/${{ env.APK_NAME }}
+          if-no-files-found: error
+      - name: Attach signed APK to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" "android/$APK_NAME"

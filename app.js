@@ -6725,6 +6725,24 @@
     }
   }
 
+  if(window.AndroidBridge){
+    window.AMAndroidGoBack=function(){
+      if(document.querySelector('dialog[open]'))return window.AMNativeFallbackBack();
+      var menu=document.querySelector('.mt-library-menu[open]');
+      if(menu){menu.open=false;return true;}
+      if(state.journeyUI.archiveEvent){state.journeyUI.archiveEvent=null;render();return true;}
+      if(state.selectedId||state.showChangelog||state.shopOpen||state.accountSettings||
+        state.shareCard||state.awardPreview||state.revealManhwaId||state.profileEdit||
+        (state.tab==='catalog'&&catalog.detail)){
+        if(state.profileEdit&&!profileIsDirty()&&!state.accountSettings){state.profileEdit=false;state.profileDraft=null;render();}
+        else goBack();
+        return true;
+      }
+      if(state.tab!=='library'){document.querySelector('[data-tab="library"]').click();return true;}
+      return false;
+    };
+  }
+
   /* ---------- bridge for sync.js ---------- */
 
   function readKey(key) {
