@@ -79,6 +79,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun createWebView() {
+        WebView.setWebContentsDebuggingEnabled(
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        )
         web = WebView(this).apply {
             setBackgroundColor(dark)
             settings.apply {
