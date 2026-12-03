@@ -64,11 +64,16 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     let lastColor;
+    let ready = false;
     function refresh() {
       const html = document.documentElement;
       const color = html.classList.contains('mt-winter-site') ? '#101c2d' :
         html.classList.contains('mt-halloween-site') ? '#211820' : '#131216';
       if (lastColor !== color) { lastColor = color; post('theme',{color}); }
+      if (!ready && document.querySelector('#data-status')) {
+        ready = true;
+        post('ready');
+      }
       const settings = document.querySelector('.mt-settings-page');
       if (settings && !settings.querySelector('#native-app-info')) {
         const button = document.createElement('button');

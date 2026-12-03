@@ -106,7 +106,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 override fun onPageCommitVisible(view: WebView, url: String) {
-                    if (trusted(Uri.parse(url)) && !loadFailed) this@MainActivity.overlay.visibility = View.GONE
+                    if (trusted(Uri.parse(url))) showWebContent()
+                }
+                override fun onPageFinished(view: WebView, url: String) {
+                    if (trusted(Uri.parse(url))) showWebContent()
                 }
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) showError("Не удалось открыть приложение. Проверь подключение и повтори загрузку.")
@@ -199,6 +202,10 @@ class MainActivity : ComponentActivity() {
         overlay.visibility = View.VISIBLE
     }
 
+    private fun showWebContent() {
+        if (!loadFailed) overlay.visibility = View.GONE
+    }
+
     private fun handleBack() {
         if (backPending) return
         if (overlay.visibility == View.VISIBLE || !trusted(Uri.parse(web.url ?: ""))) { confirmExit(); return }
@@ -218,6 +225,7 @@ class MainActivity : ComponentActivity() {
         if (raw.length > 36_000_000) return
         val data = try { JSONObject(raw) } catch (_: Exception) { return }
         when (data.optString("action")) {
+            "ready" -> showWebContent()
             "theme" -> {
                 val color = data.optString("color")
                 if (Regex("#[0-9a-fA-F]{6}").matches(color)) {

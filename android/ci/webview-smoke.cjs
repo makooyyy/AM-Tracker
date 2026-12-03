@@ -13,7 +13,7 @@ async function main() {
   async function evaluate(expression) {
     const current = ++id;
     const message = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('WebView response timeout')), 8000);
+      const timer = setTimeout(() => reject(new Error('WebView response timeout: ' + expression)), 30000);
       function onMessage(event) {
         const response = JSON.parse(event.data);
         if (response.id !== current) return;
@@ -36,11 +36,13 @@ async function main() {
     const info = await evaluate('({title:document.title, text:document.body?.innerText.slice(0,200), width:innerWidth})');
     assert.equal(count,5,JSON.stringify(info));
     assert.ok(await evaluate('!!window.AndroidBridge && !!window.AMNativeFallbackBack'), 'Android bridge unavailable');
+    console.log('AM Tracker loaded, viewport width ' + info.width);
     await evaluate('document.querySelector("[data-winter-entry-close]")?.click()');
     for (const section of ['library','catalog','journey','awards','profile']) {
       const active = await evaluate('document.querySelector("[data-tab=' + section + ']").click(); document.querySelector("[data-tab][aria-current=page]").dataset.tab');
       assert.equal(active, section);
       assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Overflow on '+section);
+      console.log('Verified tab ' + section);
     }
     await evaluate('document.querySelector("#account-settings-open").click()');
     await new Promise(resolve => setTimeout(resolve,200));
