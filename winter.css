@@ -516,13 +516,6 @@ html.mt-winter-site :is(.mt-journey-nav,.mt-detail-nav){
   background:rgba(21,37,55,.82);
   box-shadow:0 8px 26px rgba(3,13,26,.18);
 }
-html.mt-winter-site .mt-journey-nav button[aria-pressed=true],
-html.mt-winter-site .mt-detail-nav button[aria-pressed=true]{
-  color:#12283a;
-  background:linear-gradient(135deg,#d9effa,#a8d7eb);
-  box-shadow:0 0 18px rgba(112,190,226,.18);
-}
-
 /* The signature Glow cover lighting remains intact, with a winter-blue fallback tint. */
 html.mt-winter-site .mt-grid-card .mt-cover{
   border-color:color-mix(in srgb,var(--g,#79c7ef) 58%,transparent);
@@ -868,6 +861,11 @@ html.mt-winter-site body :where(.mt-filter-row,.mt-rating-tabs,.mt-shop-filters,
   border-color:rgba(151,205,235,.30);
   background:linear-gradient(135deg,rgba(133,190,220,.10),rgba(255,255,255,.025));
   color:#bdd5e6;
+}
+html.mt-winter-site :is(.mt-journey-nav,.mt-detail-nav) button[aria-pressed=true]{
+  color:#12283a;
+  background:linear-gradient(135deg,#d9effa,#a8d7eb);
+  box-shadow:0 0 18px rgba(112,190,226,.18);
 }
 html.mt-winter-site body :where(.mt-tabbar-inner,.mt-tabbar,.mt-bottom-nav,.mt-mobile-nav){
   border-color:rgba(151,211,240,.32);

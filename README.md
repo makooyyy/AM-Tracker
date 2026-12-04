@@ -10,7 +10,7 @@
 
 ### [▶ Открыть приложение](https://makooyyy.github.io/AM-Tracker/)
 
-### [↓ Скачать APK для Android](https://github.com/makooyyy/AM-Tracker/releases/download/android-v1.0.0/AM-Tracker-v1.0.0.apk)
+### [↓ Скачать APK для Android](https://github.com/makooyyy/AM-Tracker/releases/download/android-v1.0.1/AM-Tracker-v1.0.1.apk)
 
 [![Сборка и публикация](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment)
 ![PWA](https://img.shields.io/badge/PWA-устанавливается-7b5cff?style=flat-square)

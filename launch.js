@@ -1,4 +1,5 @@
 (function () {
+  if (window.AndroidBridge?.nativeLaunch) return;
   const platform = navigator.userAgentData && navigator.userAgentData.platform;
   const isAndroid = platform === 'Android' || /\bAndroid\b/i.test(navigator.userAgent) || !!window.AndroidBridge;
   if (!isAndroid) return;
