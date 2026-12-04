@@ -33,6 +33,9 @@ async function main() {
       await page.goto('http://127.0.0.1:' + server.address().port);
       await page.locator('[data-winter-entry-close]').click();
       await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
+      assert.ok(await page.locator('[data-winter-open-today]').evaluate(el => el.getBoundingClientRect().bottom < innerHeight - 80));
+      await page.locator('.mt-winter-next-quest').click();
+      assert.match(await page.evaluate(() => document.activeElement.id), /^winter-quest-/);
       assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 1);
       await page.locator('[data-winter-jump="winter-calendar"]').click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'winter-calendar');
@@ -42,6 +45,7 @@ async function main() {
       assert.equal(await page.evaluate(() => e2e.state.winter.freezeUses.includes(1)), true);
       assert.equal(await page.locator('[data-advent-day="2"]').getAttribute('aria-disabled'), 'true');
       await page.locator('[data-winter-try="winter-queen-set"]').click();
+      assert.match(await page.locator('#winter-shop .mt-winter-balances').innerText(), /Снежинки.*Покупки здесь.*Монеты.*Покупки в магазине профиля/s);
       assert.equal(await page.locator('.mt-winter-shop-preview li').count(), 3);
       await page.getByRole('button', {name:'Закрыть примерку'}).click();
       assert.equal(await page.evaluate(() => e2e.state.winter.purchases['winter-queen-set:all']), undefined);
@@ -49,10 +53,12 @@ async function main() {
       assert.match(await page.locator('.mt-winter-saving').innerText(), /Северное сияние.*Осталось/s);
       await page.waitForFunction(() => document.querySelector('#data-status')?.textContent === 'Сохранено на устройстве');
       await page.reload();
+      await page.locator('#data-status').waitFor();
+      assert.equal(await page.locator('#winter-entry-advent[open]').count(), 0);
+      await page.locator('[data-tab="journey"]').click();
+      await page.locator('[data-journey-section="winter"]').click();
       await page.locator('.mt-winter-saving').waitFor();
       assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 0);
-      const intro = page.locator('[data-winter-entry-close]');
-      if (await intro.isVisible()) await intro.click();
 
       await page.clock.setFixedTime(new Date(2026, 11, 29, 12));
       await page.evaluate(() => { e2e.state.winter.flakes=200; e2e.render(); });

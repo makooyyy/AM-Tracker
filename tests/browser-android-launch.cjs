@@ -58,13 +58,16 @@ async function main() {
     await page.reload({waitUntil:'commit'});
     await page.locator('#am-launch').waitFor();
     await page.locator('#am-launch').waitFor({state:'hidden'});
-    await page.locator('[data-winter-entry-close]').click();
+    await page.locator('#data-status').waitFor();
+    assert.equal(await page.locator('#winter-entry-advent[open]').count(), 0, 'later survives offline restart');
     await page.locator('[data-tab="profile"]').click();
     await page.locator('#account-settings-open').click();
     await page.locator('[data-ui-setting="reduceMotion"]').check();
     assert.equal(await page.evaluate(() => localStorage.getItem('mt-reduce-motion-launch')), '1');
+    await page.clock.setFixedTime(new Date(2026, 11, 4, 12));
     await page.reload();
     await page.locator('#winter-entry-advent[open]').waitFor();
+    assert.match(await page.locator('#winter-entry-advent').innerText(), /Окошко №4/);
     assert.equal(await page.locator('html.am-launch-active').count(), 0);
     assert.deepEqual(errors, []);
     await context.close();

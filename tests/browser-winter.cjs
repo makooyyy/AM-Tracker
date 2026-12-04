@@ -34,6 +34,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(restoredWinter.milestones,[25,50],'valid milestone claims survive backup restore');
     assert.equal(restoredWinter.bank,7);
     assert.equal(restoredWinter.convertedAmount,7);
+    await page.locator('[data-tab="journey"]').click();
+    await page.locator('[data-journey-section="winter"]').click();
     assert.equal(await page.locator('.mt-winter-upcoming').count(),1);
     assert.equal(await page.locator('.mt-winter-countdown-card').count(),1);
     assert.equal(await page.locator('.mt-winter-upcoming-grid article').count(),3);
@@ -41,6 +43,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'prelaunch horizontal overflow at '+width);}
     await page.clock.setFixedTime(new Date(2026,11,10,12));
     await page.reload();
+    await page.locator('#winter-entry-advent[open]').waitFor();
     assert.equal(await page.locator('.mt-winter-advent').count(),1);
     assert.equal(await page.locator('.mt-winter-overall').count(),1);
     assert.equal(await page.locator('.mt-winter-milestone').count(),4);
