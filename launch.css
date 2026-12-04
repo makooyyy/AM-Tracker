@@ -1,4 +1,5 @@
 #am-launch {
+  display: none;
   color: #f5ecff;
 }
 
@@ -19,10 +20,33 @@
 }
 
 .am-launch-lockup {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 20px;
   margin: 0 16px 5vh;
+}
+
+.am-launch-recovery {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline: -40px;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.am-launch-slow .am-launch-recovery { display: block; }
+.am-launch-recovery p { margin: 0 0 9px; color: #dacfe6; }
+.am-launch-recovery button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #cdb3ff80;
+  border-radius: 12px;
+  background: #30243f;
+  color: #f5ecff;
+  cursor: pointer;
 }
 
 .am-launch-emblem {

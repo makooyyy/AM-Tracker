@@ -72,8 +72,23 @@ async function main() {
     assert.deepEqual(errors, []);
     await context.close();
 
-    for (const options of [{}, {...android, reducedMotion:'reduce'}]) {
+    for (const options of [{}, devices['iPhone 13']]) {
       const {context, page} = await launchPage(options);
+      await page.goto(url, {waitUntil:'commit'});
+      await page.locator('#am-launch').waitFor();
+      assert.equal(await page.locator('#am-launch:visible').count(), 1);
+      await page.locator('#am-launch').waitFor({state:'hidden'});
+      await page.locator('[data-tab="library"]').waitFor();
+      await context.close();
+    }
+
+    for (const mode of ['standalone', 'reduced-motion']) {
+      const options = mode === 'reduced-motion' ? {...android, reducedMotion:'reduce'} : android;
+      const {context, page} = await launchPage(options);
+      if (mode === 'standalone') await context.addInitScript(() => {
+        const matchMedia = window.matchMedia.bind(window);
+        window.matchMedia = query => query === '(display-mode: standalone)' ? {matches:true} : matchMedia(query);
+      });
       await page.goto(url);
       await page.locator('[data-tab="library"]').waitFor();
       assert.equal(await page.locator('#am-launch').isVisible(), false);
@@ -82,10 +97,15 @@ async function main() {
     }
 
     const fallback = await launchPage({...android, serviceWorkers:'block'});
-    await fallback.page.route('**/app.js', route => route.abort());
+    await fallback.page.route('**/app.js', route => route.abort(), {times:1});
     await fallback.page.goto(url, {waitUntil:'commit'});
     await fallback.page.locator('#am-launch').waitFor();
-    await fallback.page.locator('#am-launch').waitFor({state:'hidden', timeout:2500});
+    const retry = fallback.page.getByRole('button', {name:'Повторить загрузку'});
+    await retry.waitFor({timeout:8000});
+    assert.equal(await fallback.page.locator('#am-launch:visible').count(), 1);
+    await retry.click();
+    await fallback.page.locator('[data-tab="library"]').waitFor();
+    await fallback.page.locator('#am-launch').waitFor({state:'hidden'});
     await fallback.context.close();
 
     const native = await launchPage(android, new Date(2026, 11, 3, 12));
@@ -140,7 +160,7 @@ async function main() {
     await native.page.locator('#bulk-done').waitFor({state:'hidden'});
     assert.equal(await back(), false, 'root screen can show native exit confirmation');
     await native.context.close();
-    console.log('PASS Android startup: full-screen intro, gift after intro, offline, reduced motion, desktop, timeout');
+    console.log('PASS web launch: Android, iPhone, desktop, standalone, offline, reduced motion and retry in the same splash');
     console.log('PASS APK bridge: one splash, cache isolation, winter navigation contrast, Android Back');
   } finally {
     if (browser) await browser.close();
