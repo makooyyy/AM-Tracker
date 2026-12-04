@@ -1,7 +1,11 @@
 /* AM Journal: composition and identity, on top of the base components. */
 
-.mt-library-rate {width:100%;margin-top:7px;min-height:44px;padding:6px;white-space:normal;line-height:1.25;}
+.mt-library-rate {width:100%;margin-top:7px;min-height:44px;padding:6px;white-space:normal;line-height:1.25;font-size:12px;}
 .mt-library-list .mt-library-rate {grid-column:2;grid-row:3;justify-self:start;width:auto;margin-top:3px;}
+.mt-library-sort-label {display:block;flex-basis:100%;color:var(--text-muted);font-size:12px;font-weight:650;margin-bottom:4px;}
+@media(min-width:850px){.mt-library-controls:has(>.mt-library-sort-label){row-gap:6px;}}
+.mt-cover-meta {display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-top:4px;font-size:11px;line-height:1.35;color:var(--text-muted);}
+.mt-library-status {color:var(--status-color);font-weight:750;}
 :root { --bg:#131216; --card-bg:#1d1b22; --input-bg:#18171c; --pink:#c4b2ed; --text-primary:#eee9df; --text-muted:#aaa4b1; --text-faint:#89818f; --card-border:#ffffff12; }
 html { background:var(--bg); color-scheme:dark; }
 body { color:var(--text-primary); }
@@ -68,10 +72,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-grid-card:nth-child(3n) .mt-cover-empty { background:radial-gradient(ellipse at 80% 0%,#876953,transparent 85%),#37291f; }
 .mt-cover-fallback { font:italic 72px Georgia,serif; color:#ffffff55; }
 .mt-cover-top-row { top:10px; left:10px; right:10px; z-index:1; }
-.mt-cover-status { font-size:8px; font-weight:700; padding:4px 7px; border-radius:5px; box-shadow:none; }
 .mt-cover-score { z-index:1; bottom:10px; right:10px; font-family:'Manrope',sans-serif; font-size:19px; padding:5px 9px; border-radius:8px; border:0; background:#141217ec; box-shadow:none; }
 .mt-cover-title { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; white-space:normal; font-size:12px; line-height:1.5; font-weight:600; margin-top:7px; }
-.mt-cover-type-line { font-size:9px; color:var(--text-faint); }
 .mt-cover-trophy { z-index:2; }
 .mt-paper { padding:20px; background:#1d1b22; border:1px solid #ffffff10; border-radius:18px; box-shadow:none; }
 .mt-panel-title { font-size:12px; letter-spacing:.6px; font-weight:700; }
@@ -150,11 +152,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-award-month.active span { color:var(--pink); }
 @media (max-width:599px) {
  .mt-cover-top-row { top:6px; left:5px; right:5px; }
- .mt-cover-status { font-size:7px; padding:3px 4px; }
  .mt-cover-score { right:6px; bottom:6px; font-size:15px; padding:4px 6px; }
  .mt-cover-title { font-size:11px; }
  .mt-cover-fallback { font-size:48px; }
- .mt-cover-score.mt-cover-unrated { font-size:7px; padding:3px 4px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } .mt-cover:hover { transform:none; } }
 
@@ -947,6 +947,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 #reading-form label,.mt-journal-toolbar label {display:grid;gap:7px;font-size:12px;min-width:0;}
 .mt-journal-toolbar {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 16px;}
 .mt-journal-toolbar .mt-input {width:100%;box-sizing:border-box;min-width:0;}
+.mt-journal-tag-filter {grid-column:1/-1;}
 .mt-chapter-chart {margin:22px 0;padding:16px;border:1px solid #ffffff15;border-radius:18px;background:#ffffff03;}
 .mt-chapter-chart h3 {font-size:15px;margin:0;}
 .mt-chart-scroll svg {display:block;width:100%;height:auto;}
@@ -1204,10 +1205,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-library-list {display:grid!important;grid-template-columns:1fr!important;gap:10px!important;}
 .mt-library-list .mt-grid-card {display:grid;grid-template-columns:58px minmax(0,1fr) 36px;grid-template-rows:1fr 1fr;gap:4px 14px;align-items:center;padding:12px;background:#ffffff04;border:1px solid #c4b2ed22;border-radius:17px;}
 .mt-library-list .mt-cover {grid-row:1/3;height:82px;aspect-ratio:auto;border-radius:8px;}
-.mt-library-list .mt-cover-status,.mt-library-list .mt-cover-top-row,.mt-library-list .mt-cover-trophy {display:none;}
+.mt-library-list .mt-cover-top-row,.mt-library-list .mt-cover-trophy {display:none;}
 .mt-library-list .mt-cover-score {font-size:10px;right:4px;bottom:4px;}
 .mt-library-list .mt-cover-title {grid-column:2;align-self:end;font-size:13px;margin:0;line-height:1.45;-webkit-line-clamp:2;}
-.mt-library-list .mt-cover-type-line {grid-column:2;align-self:start;font-size:10px;margin:0;}
+.mt-library-list .mt-cover-meta {grid-column:2;align-self:start;margin:0;}
 .mt-library-list .mt-title-more {grid-column:3;grid-row:1/3;width:36px;height:40px;margin:0;}
 .mt-library-list .mt-select-title {position:absolute;right:10px;top:8px;}
 .mt-detail-overview {display:flex;align-items:center;gap:20px;padding:18px;border:1px solid #c4b2ed28;border-radius:24px;background:linear-gradient(120deg,#c4b2ed12,transparent);margin-bottom:16px;}

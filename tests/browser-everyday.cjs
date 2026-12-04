@@ -10,7 +10,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
     res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.json':'application/json'})[path.extname(file)]||'application/octet-stream');
     if(name==='sync.js')body='';
     if(name==='app.js')body=body.toString().replace('/* ---------- boot ---------- */',`window.e2e={state,render,newManhwa,save,saveXp,libraryUI,uiSettings,setAppearance:function(a){uiSettings.appearance=a;},openTitle,catalog,loadCatalog,buyShopItem,Features,applyAppUpdate,patchDataStatus}; /* ---------- boot ---------- */`);
-    if(name==='service-worker.js')body=body.toString().replace(/manhwa-tracker-v\d+/,'test-everyday-'+revision);
+    if(name==='service-worker.js')body=body.toString().replace(/(CACHE_NAME = CACHE_PREFIX \+ ")\d+(")/,(_,start,end)=>start+(revision==='first'?'9001':'9002')+end);
     res.end(body);
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
