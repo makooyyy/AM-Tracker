@@ -85,16 +85,44 @@ async function main() {
 
       await page.evaluate(() => {
         const title=e2e.newManhwa('Дневник из библиотеки');
+        title.id='qa-diary';
         title.status='reading';
         title.reading={chapter:12.5,url:'',updatedAt:Date.now()};
-        e2e.state.manhwas=[title];
+        title.journal=[{id:'legacy-note',chapter:3,text:'Моя заметка\nРаскрытие прошлого ГГ',spoiler:true,ts:Date.now()}];
+        e2e.state.manhwas=[...Array.from({length:18},(_,i)=>e2e.newManhwa('Альбом '+(i+1))),title];
         e2e.save();
       });
       await page.locator('[data-tab="library"]').click();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-      await page.locator('[data-library-rate]').click();
+      await page.locator('[data-sort="title"]').click();
+      const rate=page.locator('[data-library-rate="qa-diary"]');
+      assert.equal(await rate.innerText(),'Оценить главу 12,5');
+      assert.match(await rate.locator('..').locator('.mt-cover-meta').innerText(),/Читаю.*Не оценено/s);
+      assert.equal(await page.getByText('Сортировка',{exact:true}).isVisible(),true);
+      await rate.scrollIntoViewIfNeeded();
+      const beforeSave=await page.evaluate(()=>scrollY);
+      assert.ok(beforeSave>0,'the source card is below the first screen');
+      await rate.click();
       await page.locator('#chapter-quick-dialog[open]').waitFor();
       assert.equal(await page.locator('#chapter-number').inputValue(), '12.5');
+      await page.locator('.mt-quick-notes summary').click();
+      await page.locator('[data-quick-note="1"]').click();
+      await page.locator('#chapter-form button[type="submit"]:not([name])').click();
+      await rate.waitFor();
+      assert.equal(await rate.innerText(),'Оценить главу 13,5');
+      await page.waitForFunction(scroll=>Math.abs(window.scrollY-scroll)<16,beforeSave);
+      assert.ok(await rate.evaluate(el=>el===document.activeElement));
+      await page.locator('[data-open-id="qa-diary"]').first().click();
+      await page.locator('[data-detail-section="journal"]').click();
+      await page.locator('#journal-records-toggle').click();
+      await page.locator('#journal-tag').selectOption({label:'Раскрытие прошлого ГГ'});
+      assert.equal(await page.locator('#journal-list article').count(),1);
+      assert.equal(await page.locator('#journal-list details[open]').count(),0);
+      await page.locator('#journal-search').fill('12.5');
+      assert.match(await page.locator('#journal-list').innerText(),/Нет записей с этой быстрой заметкой/);
+      await page.locator('#journal-tag').selectOption({label:'Ничего не произошло'});
+      assert.equal(await page.locator('#journal-list article').count(),1);
+      assert.match(await page.locator('#journal-list').innerText(),/Глава 12.5/);
       assert.deepEqual(errors, []);
       await page.close();
     }
