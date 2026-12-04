@@ -8,7 +8,13 @@ async function main() {
   const root = path.resolve(__dirname, '..');
   const mime = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.json':'application/json' };
   const server = http.createServer((request, response) => {
-    const name = new URL(request.url, 'http://localhost').pathname.slice(1) || 'index.html';
+    const requestPath = new URL(request.url, 'http://localhost').pathname;
+    if (requestPath === '/cache-fixture') {
+      response.setHeader('Content-Type', 'text/html');
+      response.end('<!doctype html><title>Cache fixture</title>');
+      return;
+    }
+    const name = requestPath.replace(/^\/(?:AM-Tracker\/)?/, '') || 'index.html';
     const file = path.join(root, name);
     if (!/^[\w./-]+$/.test(name) || name.includes('..') || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       response.writeHead(404).end();
@@ -78,7 +84,61 @@ async function main() {
     await fallback.page.locator('#am-launch').waitFor();
     await fallback.page.locator('#am-launch').waitFor({state:'hidden', timeout:2500});
     await fallback.context.close();
+
+    const native = await launchPage(android, new Date(2026, 11, 3, 12));
+    await native.context.addInitScript(() => {
+      window.AMNative = { postMessage: message => {
+        if (JSON.parse(message).action === 'ready') window.nativeReady = true;
+      } };
+    });
+    await native.context.addInitScript({path:path.join(root, 'android/app/src/main/assets/host.js')});
+    await native.page.goto(url + '/cache-fixture');
+    await native.page.evaluate(async () => {
+      for (const name of ['another-app', 'manhwa-tracker-v203', 'manhwa-tracker-firebase-sdk']) {
+        await (await caches.open(name)).put('/cache-fixture', new Response(name));
+      }
+    });
+    await native.page.goto(url + '/AM-Tracker/');
+    await native.page.waitForFunction(() => window.nativeReady && navigator.serviceWorker.controller);
+    assert.equal(await native.page.locator('html.am-launch-active').count(), 0, 'APK uses its own splash');
+    const cacheNames = await native.page.evaluate(() => caches.keys());
+    assert.ok(cacheNames.includes('another-app'));
+    assert.ok(cacheNames.includes('manhwa-tracker-firebase-sdk'));
+    assert.ok(!cacheNames.includes('manhwa-tracker-v203'));
+
+    const back = () => native.page.evaluate(() => window.AMAndroidGoBack());
+    await native.page.locator('#winter-entry-advent[open]').waitFor();
+    assert.equal(await back(), true, 'dialog closes before leaving the event');
+    await native.page.locator('#winter-entry-advent').waitFor({state:'hidden'});
+    const eventTab = native.page.locator('.mt-journey-nav [aria-pressed="true"]');
+    assert.deepEqual(await eventTab.evaluate(button => {
+      const {color, backgroundImage} = getComputedStyle(button);
+      return [color, backgroundImage];
+    }), ['rgb(18, 40, 58)', 'linear-gradient(135deg, rgb(217, 239, 250), rgb(168, 215, 235))']);
+    assert.equal(await back(), true, 'event returns to library');
+    await native.page.locator('#start-add-manhwa').click();
+    await native.page.locator('#new-title-input').fill('Незаконченный тайтл');
+    native.page.once('dialog', dialog => dialog.dismiss());
+    assert.equal(await back(), true);
+    assert.equal(await native.page.locator('#new-title-input').inputValue(), 'Незаконченный тайтл');
+    native.page.once('dialog', dialog => dialog.accept());
+    assert.equal(await back(), true);
+    await native.page.locator('#cancel-add-manhwa').waitFor({state:'hidden'});
+    await native.page.locator('.mt-library-menu summary').first().click();
+    await native.page.locator('#compare-open').click();
+    assert.equal(await back(), true);
+    await native.page.locator('#compare-close').waitFor({state:'hidden'});
+    await native.page.locator('.mt-library-menu summary').first().click();
+    await native.page.locator('#bulk-toggle').click();
+    await native.page.locator('.mt-bulk-dock summary').click();
+    assert.equal(await back(), true, 'bulk panel closes before ending selection');
+    await native.page.locator('#bulk-done').waitFor();
+    assert.equal(await back(), true);
+    await native.page.locator('#bulk-done').waitFor({state:'hidden'});
+    assert.equal(await back(), false, 'root screen can show native exit confirmation');
+    await native.context.close();
     console.log('PASS Android startup: full-screen intro, gift after intro, offline, reduced motion, desktop, timeout');
+    console.log('PASS APK bridge: one splash, cache isolation, winter navigation contrast, Android Back');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

@@ -1,7 +1,7 @@
 (() => {
   if (window !== window.top || !/^\/AM-Tracker(?:\/|$)/.test(location.pathname)) return;
   const post = (action, data = {}) => AMNative.postMessage(JSON.stringify({action,...data}));
-  window.AndroidBridge = { saveFile: (name, body) => post('save', {name,body}) };
+  window.AndroidBridge = { nativeLaunch: true, saveFile: (name, body) => post('save', {name,body}) };
 
   window.AMNativeFallbackBack = () => {
     const dialogs = [...document.querySelectorAll('dialog[open]')];
@@ -67,6 +67,11 @@
     let ready = false;
     function refresh() {
       const html = document.documentElement;
+      // Older offline copies can still start their own intro.
+      if (html.classList.contains('am-launch-active')) {
+        html.classList.remove('am-launch-active', 'am-launch-leaving');
+        document.dispatchEvent(new Event('am-tracker:launchend'));
+      }
       const color = html.classList.contains('mt-winter-site') ? '#101c2d' :
         html.classList.contains('mt-halloween-site') ? '#211820' : '#131216';
       if (lastColor !== color) { lastColor = color; post('theme',{color}); }

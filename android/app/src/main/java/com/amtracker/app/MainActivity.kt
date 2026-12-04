@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.*
 import android.webkit.*
 import android.widget.*
+import android.window.SplashScreenView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -28,16 +29,31 @@ class MainActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
     private lateinit var overlay: LinearLayout
+    private lateinit var loadingIcon: ImageView
     private lateinit var label: TextView
     private lateinit var retry: Button
+    private var platformSplash: SplashScreenView? = null
+    private var bridgeAvailable = false
+    private var loadAttempt = 0
+    private var revealing = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var export: ByteArray? = null
     private var loadFailed = false
     private var backPending = false
     private val worker = Executors.newSingleThreadExecutor()
+    private val loadTimeout = Runnable {
+        showError("Приложение загружается слишком долго. Проверь подключение и повтори загрузку.")
+        web.stopLoading()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 31) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                if (loadFailed || overlay.visibility != View.VISIBLE) splash.remove()
+                else platformSplash = splash
+            }
+        }
         root = FrameLayout(this).apply { setBackgroundColor(dark) }
         configureInsets()
         setContentView(root)
@@ -48,8 +64,14 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(dark)
             isClickable = true
         }
-        label = TextView(this).apply { text = "AM Tracker"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.WHITE) }
+        val iconSize = (224 * resources.displayMetrics.density).toInt()
+        loadingIcon = ImageView(this).apply {
+            setImageResource(R.drawable.am_book)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        label = TextView(this).apply { textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); visibility = View.GONE }
         retry = Button(this).apply { text = "Повторить"; visibility = View.GONE; setOnClickListener { loadHome() } }
+        overlay.addView(loadingIcon, LinearLayout.LayoutParams(iconSize, iconSize))
         overlay.addView(label)
         overlay.addView(retry)
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
@@ -105,11 +127,8 @@ class MainActivity : ComponentActivity() {
                         showError("Этот адрес нельзя открыть внутри AM Tracker.")
                     }
                 }
-                override fun onPageCommitVisible(view: WebView, url: String) {
-                    if (trusted(Uri.parse(url))) showWebContent()
-                }
                 override fun onPageFinished(view: WebView, url: String) {
-                    if (trusted(Uri.parse(url))) showWebContent()
+                    if (!bridgeAvailable && trusted(Uri.parse(url))) showWebContent()
                 }
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                     if (request.isForMainFrame) showError("Не удалось открыть приложение. Проверь подключение и повтори загрузку.")
@@ -156,7 +175,8 @@ class MainActivity : ComponentActivity() {
         }
         val listener = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         val documentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-        if (listener && documentStart) {
+        bridgeAvailable = listener && documentStart
+        if (bridgeAvailable) {
             WebViewCompat.addWebMessageListener(web, "AMNative", setOf(origin)) { view, message, source, mainFrame, _ ->
                 if (mainFrame && source.host == "makooyyy.github.io" && source.scheme == "https" && trusted(Uri.parse(view.url ?: ""))) {
                     message.data?.let(::receive)
@@ -188,22 +208,56 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun loadHome() {
-        label.text = "AM Tracker"
+        loadAttempt++
+        revealing = false
+        loadingIcon.visibility = View.VISIBLE
+        label.visibility = View.GONE
         retry.visibility = View.GONE
+        overlay.alpha = 1f
         overlay.visibility = View.VISIBLE
         loadFailed = false
+        root.removeCallbacks(loadTimeout)
+        root.postDelayed(loadTimeout, 15_000)
         web.loadUrl(home)
     }
 
     private fun showError(message: String) {
+        if (loadFailed) return
         loadFailed = true
+        root.removeCallbacks(loadTimeout)
+        overlay.animate().cancel()
+        overlay.alpha = 1f
+        loadingIcon.visibility = View.GONE
         label.text = message
+        label.visibility = View.VISIBLE
         retry.visibility = View.VISIBLE
         overlay.visibility = View.VISIBLE
+        removePlatformSplash()
     }
 
     private fun showWebContent() {
-        if (!loadFailed) overlay.visibility = View.GONE
+        if (loadFailed || revealing || overlay.visibility != View.VISIBLE) return
+        revealing = true
+        val view = web
+        val attempt = loadAttempt
+        view.postVisualStateCallback(attempt.toLong(), object : WebView.VisualStateCallback() {
+            override fun onComplete(requestId: Long) {
+                if (loadFailed || web !== view || attempt != loadAttempt || isDestroyed) return
+                root.removeCallbacks(loadTimeout)
+                val splash = platformSplash
+                val curtain = splash ?: overlay
+                if (splash != null) overlay.visibility = View.GONE
+                curtain.animate().alpha(0f).setDuration(160).withEndAction {
+                    if (splash != null) removePlatformSplash()
+                    else overlay.visibility = View.GONE
+                }.start()
+            }
+        })
+    }
+
+    private fun removePlatformSplash() {
+        if (Build.VERSION.SDK_INT >= 31) platformSplash?.remove()
+        platformSplash = null
     }
 
     private fun handleBack() {
@@ -346,6 +400,9 @@ class MainActivity : ComponentActivity() {
     private fun toast(value: String) = Toast.makeText(this,value,Toast.LENGTH_SHORT).show()
 
     override fun onDestroy() {
+        root.removeCallbacks(loadTimeout)
+        overlay.animate().cancel()
+        removePlatformSplash()
         fileCallback?.onReceiveValue(null)
         root.removeView(web)
         web.destroy()

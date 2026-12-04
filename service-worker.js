@@ -1,4 +1,5 @@
-var CACHE_NAME = "manhwa-tracker-v203";
+var CACHE_PREFIX = "manhwa-tracker-v";
+var CACHE_NAME = CACHE_PREFIX + "204";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -117,12 +118,11 @@ self.addEventListener("activate", function (event) {
     caches.keys().then(function (keys) {
       return Promise.all(
         keys
-          .filter(function (key) { return key !== CACHE_NAME && key !== FIREBASE_CACHE; })
+          .filter(function (key) { return key !== CACHE_NAME && key.indexOf(CACHE_PREFIX) === 0 && /^\d+$/.test(key.slice(CACHE_PREFIX.length)); })
           .map(function (key) { return caches.delete(key); })
       );
-    })
+    }).then(function () { return self.clients.claim(); })
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", function (event) {
@@ -132,8 +132,6 @@ self.addEventListener("fetch", function (event) {
   // Only manage our own files. Fonts, AniList covers and
   // API calls go straight to the network as if there were no service worker,
   // so offline they fail normally instead of via a broken respondWith().
-  var url = new URL(request.url);
-
   if (request.url.indexOf(FIREBASE_PREFIX) === 0) {
     event.respondWith(
       caches.open(FIREBASE_CACHE).then(function (cache) {
@@ -149,7 +147,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
+  if (!request.url.startsWith(self.registration.scope)) return;
 
   // Network first: online, every launch gets the latest files (no more
   // "the update only appears on the second open"). Offline or on a slow
@@ -174,7 +172,7 @@ self.addEventListener("fetch", function (event) {
     Promise.race([network.catch(function () { return null; }), timeout]).then(function (response) {
       if (response && response.ok) return response;
 
-      return caches.match(request.url, { ignoreSearch: true }).then(function (cached) {
+      return caches.match(request.url, { cacheName: CACHE_NAME, ignoreSearch: true }).then(function (cached) {
         if (cached) return cached;
 
         // Nothing cached for this URL: wait for the real network answer
@@ -183,7 +181,7 @@ self.addEventListener("fetch", function (event) {
           if (late) return late;
           // Offline navigation to an uncached page (e.g. a deep link) still gets the app shell.
           if (request.mode === "navigate") {
-            return caches.match("./index.html").then(function (shell) {
+            return caches.match("./index.html", { cacheName: CACHE_NAME }).then(function (shell) {
               return shell || offlineResponse();
             });
           }

@@ -6728,7 +6728,8 @@
   if(window.AndroidBridge){
     window.AMAndroidGoBack=function(){
       if(document.querySelector('dialog[open]'))return window.AMNativeFallbackBack();
-      var menu=document.querySelector('.mt-library-menu[open]');
+      var menu=document.querySelector('.mt-library-menu[open] .mt-collection-tools[open], .mt-menu-reading[open]') ||
+        document.querySelector('.mt-library-menu[open], .mt-bulk-dock>details[open]');
       if(menu){menu.open=false;return true;}
       if(state.journeyUI.archiveEvent){state.journeyUI.archiveEvent=null;render();return true;}
       if(state.selectedId||state.showChangelog||state.shopOpen||state.accountSettings||
@@ -6737,6 +6738,16 @@
         if(state.profileEdit&&!profileIsDirty()&&!state.accountSettings){state.profileEdit=false;state.profileDraft=null;render();}
         else goBack();
         return true;
+      }
+      if(state.tab==='library'){
+        var close=document.querySelector('#compare-close, #cancel-add-manhwa, #bulk-done');
+        if(close){
+          if(close.id==='cancel-add-manhwa' &&
+            (state.pendingTitleDraft.trim() || state.pendingCoverDraft.trim() || state.pendingGenresDraft.length || state.pendingAltTitlesDraft) &&
+            !window.confirm('Закрыть форму добавления? Введённые данные будут удалены.'))return true;
+          close.click();
+          return true;
+        }
       }
       if(state.tab!=='library'){document.querySelector('[data-tab="library"]').click();return true;}
       return false;
