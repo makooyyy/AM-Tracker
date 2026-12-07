@@ -1,25 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
-<title id="title">Полярное сияние</title><desc id="desc">Иллюстрированный пейзаж оформления профиля AM Tracker</desc>
-<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101d3c"/><stop offset=".58" stop-color="#214d5c"/><stop offset="1" stop-color="#111b35"/></linearGradient>
- <linearGradient id="veil"><stop stop-color="#111b35" stop-opacity=".94"/><stop offset=".52" stop-color="#111b35" stop-opacity=".58"/><stop offset="1" stop-color="#111b35" stop-opacity=".08"/></linearGradient>
- <linearGradient id="water" x2="0" y2="1"><stop stop-color="#58d7c3" stop-opacity=".6"/><stop offset="1" stop-color="#111b35"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#c2f5e9" stop-opacity=".75"/><stop offset="1" stop-color="#c2f5e9" stop-opacity="0"/></radialGradient>
- <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
-</defs>
-<path fill="url(#sky)" d="M0 0h900v410H0z"/>
-<ellipse cx="705" cy="145" rx="190" ry="130" fill="url(#glow)" filter="url(#soft)"/>
-
-<circle cx="716" cy="112" r="46" fill="#d9e8ff" opacity=".88"/><circle cx="716" cy="112" r="67" fill="none" stroke="#c5e5ff" opacity=".18" stroke-width="2"/>
-<path d="M340 0Q470 80 560 10T760 10Q650 105 585 160T420 220Q510 120 340 0Z" fill="#3ad6b0" opacity=".45"/>
-<path d="M430 0Q580 72 650 0T900 15Q760 90 710 185T535 270Q650 130 430 0Z" fill="#73e8d2" opacity=".36"/>
-<path d="M590 0Q720 85 770 35T900 60Q810 120 795 205T660 280Q740 140 590 0Z" fill="#b9a2f2" opacity=".42"/>
-<path d="M0 294l130-95 110 75 110-120 130 140 110-95 115 90 95-110 100 95v136H0z" fill="#15263e"/>
-<path d="M0 330l150-70 120 68 135-100 120 95 120-65 130 80 125-72v144H0z" fill="#101a30"/>
-<path d="M0 365Q190 345 350 367T650 360T900 368v42H0z" fill="#0b1428"/>
-<g fill="#dff9f3"><circle cx="90" cy="80" r="2"/><circle cx="180" cy="145" r="1.5"/><circle cx="290" cy="60" r="2"/><circle cx="430" cy="90" r="1.5"/><circle cx="820" cy="235" r="2"/><circle cx="860" cy="165" r="1.5"/></g>
-<path d="M100 380q180-22 360 0t350 0" fill="none" stroke="#69cfc0" stroke-opacity=".45" stroke-width="3"/>
-
-<path fill="url(#veil)" d="M0 0h900v410H0z"/>
-<path fill="#111b35" opacity=".28" d="M0 360Q190 328 360 366T680 350T900 364v46H0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="t d"><title id="t">Полярное сияние</title><desc id="d">Фиолетовое полярное небо над открытым морем с длинным отражением света в воде.</desc><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17142f"/><stop offset=".48" stop-color="#39234e"/><stop offset="1" stop-color="#75466f"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#332d54"/><stop offset=".45" stop-color="#172c48"/><stop offset="1" stop-color="#0b1c31"/></linearGradient>
+<linearGradient id="aurora" x2="0" y2="1"><stop stop-color="#e4a8f3" stop-opacity="0"/><stop offset=".42" stop-color="#bd8ce9" stop-opacity=".72"/><stop offset="1" stop-color="#77d6df" stop-opacity="0"/></linearGradient>
+<linearGradient id="reflection" x2="0" y2="1"><stop stop-color="#e7b5ee" stop-opacity=".65"/><stop offset="1" stop-color="#9d87d7" stop-opacity="0"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="17"/></filter></defs>
+<rect width="900" height="260" fill="url(#sky)"/>
+<path d="M40 0Q180 80 310 15T580 22T880 0L850 190Q700 130 580 178T300 152T50 202Z" fill="url(#aurora)" filter="url(#soft)"/>
+<path d="M-20 142Q120 28 270 112T530 86T930 78" fill="none" stroke="#d8a6ef" stroke-opacity=".65" stroke-width="26" filter="url(#soft)"/>
+<path d="M-20 152Q130 56 270 128T540 102T930 95" fill="none" stroke="#9be0e6" stroke-opacity=".42" stroke-width="4"/>
+<path d="M0 216Q210 204 450 218T900 209V410H0Z" fill="url(#sea)"/>
+<path d="M0 220Q190 213 360 224T700 221T900 216" fill="none" stroke="#d7a8e7" stroke-opacity=".35" stroke-width="2"/>
+<path d="M430 221 490 410h-120Z" fill="url(#reflection)" opacity=".72"/>
+<g stroke-linecap="round" fill="none"><path d="M385 246h130M399 260h104M410 277h82M420 294h65M430 312h47M437 331h34M443 352h23M449 374h13" stroke="#d6b1ed" stroke-opacity=".38" stroke-width="3"/><path d="M0 254q70-5 132 2m64 18q88-8 145 0m300-30q95 8 162 0m-95 46q90-6 164 0M75 354q90-7 160 1m450-10q90-8 150 0" stroke="#a2c6e0" stroke-opacity=".24" stroke-width="2"/></g>
+<g fill="#f3d9fa"><circle cx="110" cy="48" r="1.5"/><circle cx="223" cy="81" r="1"/><circle cx="355" cy="43" r="1.4"/><circle cx="635" cy="53" r="1.2"/><circle cx="798" cy="116" r="1.5"/><circle cx="735" cy="33" r="1"/></g>
+<path d="M0 393q160-8 300 2t300-1 300 0v16H0Z" fill="#091827" opacity=".65"/>
 </svg>
