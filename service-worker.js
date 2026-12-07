@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "226";
+var CACHE_NAME = CACHE_PREFIX + "227";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -32,6 +32,27 @@ var CORE_ASSETS = [
 
 // Nice to have offline, but a missing icon must never block an update.
 var OPTIONAL_ASSETS = [
+  "./assets/shop/profile/theme-rose.svg",
+  "./assets/shop/profile/theme-gold.svg",
+  "./assets/shop/profile/theme-aurora.svg",
+  "./assets/shop/profile/theme-ink.svg",
+  "./assets/shop/profile/theme-lavender.svg",
+  "./assets/shop/profile/theme-seafoam.svg",
+  "./assets/shop/profile/frame-frost.svg",
+  "./assets/shop/profile/frame-petals.svg",
+  "./assets/shop/profile/frame-eclipse.svg",
+  "./assets/shop/profile/frame-silver.svg",
+  "./assets/shop/profile/frame-chalk.svg",
+  "./assets/shop/profile/frame-copper.svg",
+  "./assets/shop/profile/frame-denim.svg",
+  "./assets/shop/profile/frame-lilac.svg",
+  "./assets/shop/profile/badge-legend.svg",
+  "./assets/shop/profile/badge-quill.svg",
+  "./assets/shop/profile/badge-sakura.svg",
+  "./assets/shop/profile/badge-moon.svg",
+  "./assets/shop/profile/badge-tea.svg",
+  "./assets/shop/profile/badge-compass.svg",
+  "./assets/shop/profile/badge-spark.svg",
   "./assets/shop/profile/badge-bookmark.svg",
   "./assets/shop/profile/badge-dreamer.svg",
   "./assets/shop/profile/badge-explorer.svg",
