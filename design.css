@@ -807,7 +807,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .mt-badge-h26-pumpkin .mt-shop-badge>img,.mt-badge-h26-keeper .mt-shop-badge>img {filter:drop-shadow(0 0 5px #e4a35a55);}
 .mt-badge-h26-bat .mt-shop-badge>img {filter:drop-shadow(0 0 5px #bda5ef66);}
-.mt-badge-owner .mt-shop-badge {color:#e4faff;border:1px solid #b4eaff99;background:linear-gradient(125deg,#123c5de8,#235574d9);box-shadow:0 0 16px #91ddff22;font-weight:800;letter-spacing:1.4px;}
 .mt-badge-owner .mt-shop-badge>img {width:34px;height:34px;filter:drop-shadow(0 0 6px #9be8ff77);}
 @media(max-width:599px){.mt-halloween-quests{grid-template-columns:1fr;}.mt-halloween-hero{padding:26px 20px;}}
 
