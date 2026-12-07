@@ -3749,7 +3749,7 @@
     return style;
   }
   function styleClasses(style){return Object.keys(style).map(function(k){return style[k]?' mt-'+style[k]:'';}).join('');}
-  function styleBadge(style){var item=Features.shopItem(style.badge);return item?'<span class="mt-shop-badge">'+(item.image?'<img src="'+escapeHtml(item.image)+'" alt="" width="30" height="30" />':item.icon)+' <span>'+escapeHtml(item.name)+'</span></span>':'';}
+  function styleBadge(style){var item=Features.shopItem(style.badge);if(!item)return '';var badgeImage=item.id==='badge-dragon'?'assets/shop/profile/badge-dragon-mark.svg':item.image;return '<span class="mt-shop-badge">'+(badgeImage?'<img src="'+escapeHtml(badgeImage)+'" alt="" width="30" height="30" />':item.icon)+' <span>'+escapeHtml(item.name)+'</span></span>';}
   function buyShopItems(ids){
     var items=Array.from(new Set(ids)).map(Features.shopItem);
     if(!items.length||items.some(function(item){return !isShopProduct(item)||ownsStyle(item.id);}))return false;
