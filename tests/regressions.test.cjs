@@ -661,6 +661,19 @@ test('shop catalog references existing assets and unique valid items',()=>{
  assert.equal(new Set(J.shopItems.map(x=>x.id)).size,J.shopItems.length);
  for(const item of J.shopItems){assert.ok(((item.exclusive||item.eventOnly)?item.price===0:item.price>0)&&Number.isInteger(item.price));assert.ok(J.shopRarities[item.rarity]);if(item.image)assert.ok(fs.existsSync(item.image),item.image);}
 });
+test('all 21 refreshed classic profile ornaments have dedicated SVG artwork',()=>{
+ const ids=['theme-rose','theme-gold','frame-frost','badge-legend','theme-aurora','theme-ink','badge-quill','badge-sakura','badge-moon','frame-silver','frame-eclipse','frame-petals','theme-lavender','theme-seafoam','frame-chalk','frame-copper','frame-denim','frame-lilac','badge-tea','badge-compass','badge-spark'];
+ assert.equal(ids.length,21);
+ for(const id of ids){
+  const item=J.shopItem(id),expected='assets/shop/profile/'+id+'.svg';
+  assert.ok(item,item.id||id);assert.equal(item.image,expected,id);
+  const svg=fs.readFileSync(expected,'utf8');
+  assert.match(svg,/<svg[\\s>]/,id);assert.match(svg,/<title[\\s>]/,id);
+ }
+ assert.equal(ids.filter(id=>J.shopItem(id).kind==='theme').length,6);
+ assert.equal(ids.filter(id=>J.shopItem(id).kind==='frame').length,8);
+ assert.equal(ids.filter(id=>J.shopItem(id).kind==='badge').length,7);
+});
 test('exclusive cosmetics cannot be bought or granted by importing purchases',()=>{
  const {api}=harness();api.state.totalXp=100000;
  for(const id of ['theme-freefall','frame-freefall','badge-owner']){
