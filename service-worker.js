@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "229";
+var CACHE_NAME = CACHE_PREFIX + "230";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -40,6 +40,8 @@ var OPTIONAL_ASSETS = [
   "./assets/shop/halloween-profile/frame-h26-spectral.svg",
   "./assets/shop/halloween-profile/theme-h26-harvest.svg",
   "./assets/shop/halloween-profile/theme-h26-manor.svg",
+  "./assets/shop/profile/theme-slate.svg",
+  "./assets/shop/profile/badge-dragon-mark.svg",
   "./assets/shop/profile/theme-rose.svg",
   "./assets/shop/profile/theme-gold.svg",
   "./assets/shop/profile/theme-aurora.svg",

@@ -976,3 +976,40 @@ test('Halloween event ornaments and owner badge use detailed profile artwork', (
   assert.match(css, /halloween-profile\/theme-h26-manor\.svg/);
   for (const item of items) assert.ok(sw.includes('./' + item.image), 'Missing offline cache entry: ' + item.image);
 });
+
+
+test('profile ornament redesigns preserve shop mappings and offline artwork', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const f = require('../features.js');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'design.css'), 'utf8');
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  const ids = [
+    'theme-slate','theme-aurora','theme-gold','theme-lavender',
+    'frame-silver','frame-lilac','frame-h26-spectral','frame-eclipse',
+    'badge-compass','badge-dragon','badge-moon'
+  ];
+  for (const id of ids) {
+    const item = f.shopItem(id);
+    assert.ok(item, 'Missing shop item: ' + id);
+    assert.ok(item.image, 'Missing image mapping: ' + id);
+    assert.ok(fs.existsSync(path.join(root, item.image)), 'Missing image file: ' + item.image);
+    assert.ok(sw.includes('./' + item.image), 'Missing offline cache: ' + item.image);
+  }
+  assert.equal(f.shopItem('badge-dragon').image, 'assets/shop/badge-dragon.webp');
+  assert.ok(fs.existsSync(path.join(root, 'assets/shop/profile/badge-dragon-mark.svg')));
+  assert.match(app, /badge-dragon-mark\.svg/);
+  assert.match(css, /theme-slate\.svg/);
+  assert.match(css, /frame-h26-spectral\.svg/);
+  assert.match(css, /badge-dragon \.mt-shop-badge>img/);
+  assert.ok(sw.includes('CACHE_PREFIX + "230"'));
+  for (const id of ids) {
+    const item = f.shopItem(id);
+    if (!item.image.endsWith('.svg')) continue;
+    const svg = fs.readFileSync(path.join(root, item.image), 'utf8');
+    assert.ok(svg.includes('<title') && svg.includes('</title>'), 'SVG title missing: ' + id);
+    assert.ok(svg.includes('viewBox='), 'SVG viewBox missing: ' + id);
+  }
+});

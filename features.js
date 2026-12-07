@@ -502,7 +502,7 @@
 {"id":"frame-vine","kind":"frame","name":"Изумрудный плющ","price":550,"rarity":"epic","icon":"❧","image":"assets/shop/frame-vine.webp","desc":"Бронзовые ветви, листья и янтарный кристалл"},
 {"id":"badge-fox","kind":"badge","name":"Книжный лис","price":300,"rarity":"rare","icon":"✧","image":"assets/shop/badge-fox.webp","desc":"Маленький спутник уютных историй"},
 {"id":"badge-dragon","kind":"badge","name":"Дракон библиотеки","price":500,"rarity":"epic","icon":"✦","image":"assets/shop/badge-dragon.webp","desc":"Хранитель книг и больших приключений"},
-{"id":"theme-slate","kind":"theme","name":"Тихий графит","price":60,"rarity":"common","icon":"◈","desc":"Спокойные серые тона и тонкая фактура"},
+{"id":"theme-slate","kind":"theme","name":"Тихий графит","price":60,"rarity":"common","icon":"◈","image":"assets/shop/profile/theme-slate.svg","desc":"Графитовая бумага и силуэты книжных полок"},
 {"id":"theme-coffee","kind":"theme","name":"Кофейная пауза","price":80,"rarity":"common","icon":"☕","image":"assets/shop/profile/theme-coffee.svg","desc":"Тёплые оттенки какао и сливок"},
 {"id":"theme-lavender","kind":"theme","name":"Лавандовый вечер","price":100,"rarity":"common","icon":"❋","image":"assets/shop/profile/theme-lavender.svg","desc":"Мягкая дымка на фиолетовом фоне"},
 {"id":"theme-seafoam","kind":"theme","name":"Морской туман","price":120,"rarity":"common","icon":"≋","image":"assets/shop/profile/theme-seafoam.svg","desc":"Приглушённая бирюза и прохладный свет"},

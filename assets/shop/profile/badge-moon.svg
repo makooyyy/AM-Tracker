@@ -1,14 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
-<title id="t">Под луной</title><desc id="d">Коллекционный эмалевый значок AM Tracker</desc>
-<defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8c2f5"/><stop offset=".48" stop-color="#403d70"/><stop offset="1" stop-color="#211f49"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1d2"/><stop offset=".5" stop-color="#b58a54"/><stop offset="1" stop-color="#f8d99e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<g filter="url(#shadow)">
-<circle cx="64" cy="64" r="58" fill="url(#enamel)" stroke="#c9c4f5" stroke-width="3"/><circle cx="64" cy="64" r="52" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"/>
-<circle cx="64" cy="64" r="48" fill="none" stroke="#c8c2f5" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
-
-<path d="M79 25Q47 37 52 68q5 30 36 31-13 12-32 6-34-10-28-45 6-32 39-35 7-1 12 0Z" fill="#f2dca6" stroke="#fff0c7" stroke-width="2"/>
-<path d="M35 83q14-10 29 0 15-10 29 0v19q-14-7-29 2-15-9-29-2Z" fill="#d9d4f1" stroke="#a8a4d5" stroke-width="2"/>
-<path d="M64 83v21m-22-14 15 5m29-5-15 5" stroke="#6c6597" stroke-width="2"/>
-<path d="M89 39l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff0bd"/>
-<circle cx="36" cy="42" r="2" fill="#e9e4ff"/><circle cx="96" cy="73" r="2" fill="#e9e4ff"/>
-
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d"><title id="t">Под луной</title><desc id="d">Светящийся месяц над спокойной водой с его отражением в виде лунной дорожки.</desc><defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39496b"/><stop offset=".55" stop-color="#202b4b"/><stop offset="1" stop-color="#10192e"/></linearGradient><linearGradient id="silver" x2="1" y2="1"><stop stop-color="#fff5df"/><stop offset=".45" stop-color="#c4cce9"/><stop offset="1" stop-color="#8b9bc8"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="#f1e4c7" stop-opacity=".9"/><stop offset="1" stop-color="#a6bde3" stop-opacity="0"/></linearGradient></defs>
+<path d="M64 4 104 19 124 64 106 106 64 124 21 106 4 64 21 20Z" fill="#0b1422" stroke="url(#silver)" stroke-width="3.5"/>
+<path d="M64 11 99 25 117 64 101 100 64 117 27 101 11 64 27 26Z" fill="url(#enamel)" stroke="#d9e1f4" stroke-opacity=".58" stroke-width="1.5"/>
+<path d="M78 22Q45 26 48 54q4 28 33 25-16 13-34 1-27-18-14-45 13-25 45-13Z" fill="url(#silver)" stroke="#fff4dd" stroke-width="2"/>
+<path d="M30 85q17-7 34 0t34 0" fill="none" stroke="#8eabd1" stroke-width="2" opacity=".7"/>
+<path d="M62 79 74 105H53Z" fill="url(#water)" opacity=".8"/>
+<g stroke="#e8e4d7" stroke-linecap="round" opacity=".9"><path d="M59 85h10M56 91h16M59 97h10M62 103h5" stroke-width="2.5"/><path d="M34 98q9-4 17 0m33 0q8-4 16 0" stroke="#9eb4d8" stroke-width="2"/></g>
+<path d="M28 37 32 28 36 37 45 41 36 45 32 54 28 45 19 41Z" fill="#f4e8d3" opacity=".8"/>
+<g fill="#e8efff"><circle cx="93" cy="40" r="1.5"/><circle cx="98" cy="59" r="1"/><circle cx="40" cy="65" r="1.2"/></g>
+</svg>

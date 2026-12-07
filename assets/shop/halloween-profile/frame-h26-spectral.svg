@@ -1,18 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-<defs>
- <linearGradient id="spectral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f2ff"/><stop offset=".28" stop-color="#a9c5e0"/><stop offset=".58" stop-color="#8d83ba"/><stop offset=".82" stop-color="#d4d7f0"/><stop offset="1" stop-color="#91d3d8"/></linearGradient>
- <radialGradient id="wisp"><stop stop-color="#e7f7ff" stop-opacity=".85"/><stop offset="1" stop-color="#a4cce6" stop-opacity="0"/></radialGradient>
- <filter id="mist"><feGaussianBlur stdDeviation="4"/></filter>
-</defs>
-<circle cx="120" cy="120" r="91" fill="none" stroke="#172039" stroke-width="18"/>
-<circle cx="120" cy="120" r="94" fill="none" stroke="url(#spectral)" stroke-width="7"/>
-<circle cx="120" cy="120" r="103" fill="none" stroke="#dceeff" stroke-opacity=".72" stroke-width="1.4" stroke-dasharray="2 5"/>
-<circle cx="120" cy="17" r="20" fill="url(#wisp)" filter="url(#mist)"/><circle cx="219" cy="120" r="17" fill="url(#wisp)" filter="url(#mist)"/>
-<path d="M45 51Q25 72 43 95t-2 48q19 24 42 8t36 13q25-14 20-40t34-43q-8-28-39-30t-47-24Q60 30 45 51Z" fill="none" stroke="#c5d8ed" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
-<path d="M44 67q-20-15-25 4 11 15 25-4Zm151 0q20-15 25 4-11 15-25-4ZM45 168q-20 15-10 30 17-5 10-30Zm150 0q20 15 10 30-17-5-10-30Z" fill="#a8c9dd" stroke="#eef4ff" stroke-width="1.2"/>
-<g fill="none" stroke="#f0f3ff" stroke-width="2.4" stroke-linecap="round">
- <path d="M28 105q-12 14 1 25m181-25q12 14-1 25M83 25q-13 8-4 20m78 150q13 8 4 20"/>
- <path d="M63 37q-9 13 4 18m106 130q9 13-4 18"/>
-</g>
-<g fill="#effaff"><circle cx="33" cy="82" r="3"/><circle cx="206" cy="81" r="2.5"/><circle cx="60" cy="204" r="2.5"/><circle cx="182" cy="204" r="3"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="t d"><title id="t">Призрачный ореол</title><desc id="d">Холодное серебристое кольцо с маленьким призраком, вынесенным на внешний край рамки.</desc><defs><linearGradient id="spectral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6fbff"/><stop offset=".25" stop-color="#b8d7ee"/><stop offset=".55" stop-color="#8e8bc5"/><stop offset=".8" stop-color="#d9e8f6"/><stop offset="1" stop-color="#8bd6dd"/></linearGradient><radialGradient id="glow"><stop stop-color="#d9f7ff" stop-opacity=".8"/><stop offset="1" stop-color="#9bc9ec" stop-opacity="0"/></radialGradient><filter id="blur"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<circle cx="120" cy="120" r="91" fill="none" stroke="#111a2b" stroke-width="17"/>
+<circle cx="120" cy="120" r="93" fill="none" stroke="url(#spectral)" stroke-width="5"/>
+<circle cx="120" cy="120" r="101" fill="none" stroke="#e5f6ff" stroke-opacity=".72" stroke-width="1.6" stroke-dasharray="2 6"/>
+<path d="M36 72Q10 116 38 160M202 64Q227 112 202 160" fill="none" stroke="#b8d9ef" stroke-width="2.5" opacity=".7"/>
+<g transform="translate(196 30) rotate(18)"><ellipse cx="0" cy="5" rx="28" ry="29" fill="url(#glow)" filter="url(#blur)"/><path d="M-17 18V-1q0-20 17-22Q17-20 17-1v22l-8-6-9 8-9-8Z" fill="#eaf7ff" stroke="#9cc5e0" stroke-width="2"/><ellipse cx="-6" cy="-2" rx="2.2" ry="3" fill="#667a9d"/><ellipse cx="6" cy="-2" rx="2.2" ry="3" fill="#667a9d"/><path d="M-4 7q4 4 8 0" fill="none" stroke="#8798b7" stroke-width="1.8" stroke-linecap="round"/></g>
+<g fill="#e8f7ff"><path d="M0-8Q1-2 8 0 1 2 0 8-1 2-8 0-1-2 0-8Z" transform="translate(36 42) scale(.7)"/><path d="M0-8Q1-2 8 0 1 2 0 8-1 2-8 0-1-2 0-8Z" transform="translate(205 199) scale(.55)"/></g>
 </svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="t d"><title id="t">Тихий графит</title><desc id="d">Фактура графитовой бумаги и тонкие силуэты книжных полок в мягком боковом свете.</desc><defs>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#42464d"/><stop offset=".5" stop-color="#292d34"/><stop offset="1" stop-color="#171b22"/></linearGradient>
+<linearGradient id="light" x2="1" y2="0"><stop stop-color="#d8c9a5" stop-opacity=".18"/><stop offset=".55" stop-color="#a8b2c2" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<pattern id="grain" width="38" height="31" patternUnits="userSpaceOnUse"><path d="M2 5l8-1m11 10 13-2M6 27l9-1m13-9 5-1" stroke="#e0e3e7" stroke-opacity=".07" stroke-width="1"/><circle cx="18" cy="5" r=".7" fill="#fff" opacity=".12"/><circle cx="31" cy="27" r=".6" fill="#fff" opacity=".1"/></pattern>
+<linearGradient id="shelf" x2="0" y2="1"><stop stop-color="#777b80"/><stop offset="1" stop-color="#252a31"/></linearGradient>
+</defs><rect width="900" height="410" fill="url(#paper)"/><rect width="900" height="410" fill="url(#grain)"/><rect width="900" height="410" fill="url(#light)"/>
+<path d="M0 64H900M0 65H900M0 202H900M0 203H900M0 342H900M0 343H900" stroke="#c1c5cb" stroke-opacity=".13" stroke-width="2"/>
+<g opacity=".54" fill="#11161d" stroke="#858a91" stroke-opacity=".25">
+<path d="M64 0h210v410H64z" opacity=".25"/><path d="M74 18h190v8H74zM74 156h190v8H74zM74 296h190v8H74z" fill="url(#shelf)"/>
+<path d="M91 27h18v124H91zM114 42h24v109h-24zM145 18h15v133h-15zM166 52h31v99h-31zM204 32h19v119h-19zM232 22h17v129h-17z"/>
+<path d="M91 165h25v126H91zM122 177h17v114h-17zM147 171h29v120h-29zM184 189h18v102h-18zM210 169h36v122h-36z"/>
+<path d="M91 304h18v106H91zM116 320h30v90h-30zM154 309h17v101h-17zM180 326h23v84h-23zM212 312h34v98h-34z"/>
+<path d="M620 0h216v410H620z" opacity=".2"/><path d="M632 18h194v8H632zM632 156h194v8H632zM632 296h194v8H632z" fill="url(#shelf)"/>
+<path d="M650 27h17v124h-17zM674 43h28v108h-28zM710 20h18v131h-18zM738 53h21v98h-21zM768 30h30v121h-30zM805 44h14v107h-14z"/>
+<path d="M650 165h30v126h-30zM688 179h18v112h-18zM714 170h24v121h-24zM746 187h17v104h-17zM771 170h44v121h-44z"/>
+<path d="M650 304h18v106h-18zM677 318h26v92h-26zM712 309h18v101h-18zM738 327h28v83h-28zM774 311h40v99h-40z"/>
+</g>
+<path d="M0 0h900v410H0z" fill="none" stroke="#c2c7ce" stroke-opacity=".12" stroke-width="2"/>
+<path d="M300 0v410M600 0v410" stroke="#c7cbd0" stroke-opacity=".07"/>
+<g fill="#e1d5bc" opacity=".45"><circle cx="445" cy="91" r="1.4"/><circle cx="528" cy="285" r="1.1"/><circle cx="380" cy="336" r=".9"/></g>
+</svg>
