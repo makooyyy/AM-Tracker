@@ -467,17 +467,17 @@
   }
 
   var shopItems = [
-    {id:'theme-dusk',kind:'theme',name:'Сумерки',price:150,icon:'☾',desc:'Лиловый закат и мягкое свечение'},
-    {id:'theme-ocean',kind:'theme',name:'Глубина',price:250,icon:'≈',desc:'Холодные синие переливы'},
+    {id:'theme-dusk',kind:'theme',name:'Сумерки',price:150,icon:'☾',image:'assets/shop/profile/theme-dusk.svg',desc:'Лиловый закат и мягкое свечение'},
+    {id:'theme-ocean',kind:'theme',name:'Глубина',price:250,icon:'≈',image:'assets/shop/profile/theme-ocean.svg',desc:'Холодные синие переливы'},
     {id:'theme-rose',kind:'theme',name:'Сакура',price:350,icon:'✿',desc:'Тёплый розовый свет'},
     {id:'theme-gold',kind:'theme',name:'Золотой час',price:600,icon:'☀',desc:'Янтарь и тёмное золото'},
-    {id:'frame-orbit',kind:'frame',name:'Орбита',price:120,icon:'◎',desc:'Двойное кольцо вокруг аватара'},
+    {id:'frame-orbit',kind:'frame',name:'Орбита',price:120,icon:'◎',image:'assets/shop/profile/frame-orbit.svg',desc:'Двойное кольцо вокруг аватара'},
     {id:'frame-frost',kind:'frame',name:'Иней',price:220,icon:'❄',desc:'Серебристая рамка с голубым светом'},
-    {id:'frame-prism',kind:'frame',name:'Призма',price:400,icon:'◇',desc:'Переливы сиреневого и розового'},
-    {id:'frame-crown',kind:'frame',name:'Корона',price:700,icon:'♛',desc:'Золотая рамка для любимого профиля'},
-    {id:'badge-dreamer',kind:'badge',name:'Мечтатель',price:80,icon:'☁',desc:'Значок рядом с твоим именем'},
-    {id:'badge-explorer',kind:'badge',name:'Искатель историй',price:180,icon:'✧',desc:'Для тех, кто всегда ищет новую историю'},
-    {id:'badge-night',kind:'badge',name:'Ночной читатель',price:300,icon:'☾',desc:'Ещё одна глава перед сном'},
+    {id:'frame-prism',kind:'frame',name:'Призма',price:400,icon:'◇',image:'assets/shop/profile/frame-prism.svg',desc:'Переливы сиреневого и розового'},
+    {id:'frame-crown',kind:'frame',name:'Корона',price:700,icon:'♛',image:'assets/shop/profile/frame-crown.svg',desc:'Золотая рамка для любимого профиля'},
+    {id:'badge-dreamer',kind:'badge',name:'Мечтатель',price:80,icon:'☁',image:'assets/shop/profile/badge-dreamer.svg',desc:'Значок рядом с твоим именем'},
+    {id:'badge-explorer',kind:'badge',name:'Искатель историй',price:180,icon:'✧',image:'assets/shop/profile/badge-explorer.svg',desc:'Для тех, кто всегда ищет новую историю'},
+    {id:'badge-night',kind:'badge',name:'Ночной читатель',price:300,icon:'☾',image:'assets/shop/profile/badge-night.svg',desc:'Ещё одна глава перед сном'},
     {id:'badge-legend',kind:'badge',name:'Хранитель историй',price:500,icon:'✦',desc:'Твоя личная коллекция впечатлений'}
   ];
   shopItems.forEach(function(item){item.rarity=item.price>=500?'legendary':item.price>=300?'epic':item.price>=180?'rare':'common';});
@@ -492,7 +492,7 @@
     {id:'frame-silver',kind:'frame',name:'Серебряная нить',price:160,rarity:'common',icon:'◇',desc:'Тонкая геометрическая рамка'},
     {id:'badge-sakura',kind:'badge',name:'Ловец мгновений',price:200,rarity:'rare',icon:'✿',desc:'Красота истории в маленьких деталях'},
     {id:'badge-moon',kind:'badge',name:'Под луной',price:380,rarity:'epic',icon:'☽',desc:'Для тихих вечеров с любимым тайтлом'},
-    {id:'badge-phoenix',kind:'badge',name:'Феникс',price:800,rarity:'legendary',icon:'♜',desc:'Каждая новая история — новое начало'},
+    {id:'badge-phoenix',kind:'badge',name:'Феникс',price:800,rarity:'legendary',icon:'♜',image:'assets/shop/profile/badge-phoenix.svg',desc:'Каждая новая история — новое начало'},
     {id:'badge-quill',kind:'badge',name:'Перо критика',price:140,rarity:'common',icon:'✒',desc:'Для тех, кто бережёт свои впечатления'}
   );
   shopItems.push(
@@ -503,14 +503,14 @@
 {"id":"badge-fox","kind":"badge","name":"Книжный лис","price":300,"rarity":"rare","icon":"✧","image":"assets/shop/badge-fox.webp","desc":"Маленький спутник уютных историй"},
 {"id":"badge-dragon","kind":"badge","name":"Дракон библиотеки","price":500,"rarity":"epic","icon":"✦","image":"assets/shop/badge-dragon.webp","desc":"Хранитель книг и больших приключений"},
 {"id":"theme-slate","kind":"theme","name":"Тихий графит","price":60,"rarity":"common","icon":"◈","desc":"Спокойные серые тона и тонкая фактура"},
-{"id":"theme-coffee","kind":"theme","name":"Кофейная пауза","price":80,"rarity":"common","icon":"☕","desc":"Тёплые оттенки какао и сливок"},
+{"id":"theme-coffee","kind":"theme","name":"Кофейная пауза","price":80,"rarity":"common","icon":"☕","image":"assets/shop/profile/theme-coffee.svg","desc":"Тёплые оттенки какао и сливок"},
 {"id":"theme-lavender","kind":"theme","name":"Лавандовый вечер","price":100,"rarity":"common","icon":"❋","desc":"Мягкая дымка на фиолетовом фоне"},
 {"id":"theme-seafoam","kind":"theme","name":"Морской туман","price":120,"rarity":"common","icon":"≋","desc":"Приглушённая бирюза и прохладный свет"},
 {"id":"frame-chalk","kind":"frame","name":"Белый контур","price":40,"rarity":"common","icon":"○","desc":"Чистая светлая линия вокруг аватара"},
 {"id":"frame-copper","kind":"frame","name":"Медный обод","price":60,"rarity":"common","icon":"◎","desc":"Тёплая медь без лишних деталей"},
 {"id":"frame-denim","kind":"frame","name":"Синий штрих","price":80,"rarity":"common","icon":"◉","desc":"Глубокий синий с тонким светлым краем"},
 {"id":"frame-lilac","kind":"frame","name":"Лиловая нить","price":100,"rarity":"common","icon":"◌","desc":"Нежная двойная линия"},
-{"id":"badge-bookmark","kind":"badge","name":"Закладка","price":40,"rarity":"common","icon":"▱","desc":"Место для следующей главы"},
+{"id":"badge-bookmark","kind":"badge","name":"Закладка","price":40,"rarity":"common","icon":"▱","image":"assets/shop/profile/badge-bookmark.svg","desc":"Место для следующей главы"},
 {"id":"badge-tea","kind":"badge","name":"Чай и главы","price":60,"rarity":"common","icon":"☕","desc":"Самый уютный читательский ритуал"},
 {"id":"badge-spark","kind":"badge","name":"Искра интереса","price":80,"rarity":"common","icon":"✧","desc":"Каждая история начинается с любопытства"},
 {"id":"badge-compass","kind":"badge","name":"Свой маршрут","price":100,"rarity":"common","icon":"⌖","desc":"Выбирай истории в своём темпе"}

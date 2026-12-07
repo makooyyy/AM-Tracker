@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="enamel" x2=".28" y2="1"><stop offset="0" stop-color="#4c568e"/><stop offset="0.5" stop-color="#1a2447"/><stop offset="1" stop-color="#4c568e"/></linearGradient></defs>
+  <circle cx="64" cy="64" r="57" fill="url(#enamel)" stroke="#bcc8ff" stroke-width="3"/>
+  <circle cx="64" cy="64" r="49" fill="none" stroke="#bcc8ff" stroke-opacity=".62" stroke-width="1.3" stroke-dasharray="3 4"/>
+  <path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#bcc8ff" transform="translate(24 38) scale(0.44)"/><path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#bcc8ff" transform="translate(104 92) scale(0.49)"/><circle cx="101" cy="35" r="2" fill="#bcc8ff" opacity="1"/><circle cx="25" cy="92" r="2" fill="#bcc8ff" opacity="1"/>
+  <g transform="translate(64 65)" color="#bcc8ff"><path d="M-31-12q17-8 31 3 14-11 31-3v33q-17-7-31 4-14-11-31-4Z" fill="#3c507f" stroke="currentColor" stroke-width="3"/><path d="M0-8v32" stroke="currentColor" stroke-width="2"/><path d="M9-38a16 16 0 1 0 16 24Q10-13 9-38Z" fill="#ffe2a8"/><path d="M-24-16q11-2 17 3m-17 13q10-2 17 3m14 0q8-5 17-3" stroke="#e8e4ff" stroke-width="2" fill="none"/></g>
+</svg>
