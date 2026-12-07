@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="t d">
-<title id="t">Серебряная нить</title><desc id="d">Прозрачная декоративная рамка для аватара</desc>
-<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f7fc"/><stop offset=".48" stop-color="#8e9aad"/><stop offset="1" stop-color="#dbe2ef"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-
-<circle cx="120" cy="120" r="94" fill="none" stroke="#273044" stroke-width="10"/>
-<circle cx="120" cy="120" r="94" fill="none" stroke="url(#metal)" stroke-width="3"/>
-<circle cx="120" cy="120" r="86" fill="none" stroke="#e8eef8" stroke-width="1.5"/>
-<ellipse cx="120" cy="120" rx="103" ry="79" transform="rotate(45 120 120)" fill="none" stroke="#bfc9d9" stroke-width="2.5"/>
-<ellipse cx="120" cy="120" rx="103" ry="79" transform="rotate(-45 120 120)" fill="none" stroke="#f5f8ff" stroke-width="2"/>
-<g transform="rotate(0 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(45 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(90 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(135 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(180 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(225 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(270 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g><g transform="rotate(315 120 120)"><path d="M120 19l7 7-7 7-7-7z" fill="#e8eef8" stroke="#8c9bb1" stroke-width="1.4"/></g>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="t d"><title id="t">Серебряная нить</title><desc id="d">Серебряное плетение с контрастными геометрическими узлами вокруг прозрачного центра аватара.</desc><defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#8f9bae"/><stop offset=".48" stop-color="#eef3fa"/><stop offset=".72" stop-color="#78849a"/><stop offset="1" stop-color="#f8fbff"/></linearGradient><linearGradient id="dark" x2="1" y2="1"><stop stop-color="#495568"/><stop offset="1" stop-color="#151e2e"/></linearGradient></defs>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#101827" stroke-width="18"/>
+<circle cx="120" cy="120" r="93" fill="none" stroke="url(#silver)" stroke-width="4"/>
+<circle cx="120" cy="120" r="101" fill="none" stroke="#e9f1fb" stroke-opacity=".72" stroke-width="1.8" stroke-dasharray="3 5"/>
+<circle cx="120" cy="120" r="86" fill="none" stroke="url(#silver)" stroke-width="2.4" stroke-dasharray="13 5 3 5"/>
+<g fill="url(#dark)" stroke="url(#silver)" stroke-width="2.5"><path d="m120 9 10 10-10 10-10-10Z"/><path d="m120 211 10 10-10 10-10-10Z"/><path d="m9 120 10-10 10 10-10 10Z"/><path d="m211 120 10-10 10 10-10 10Z"/><path d="m42 42 10-3 3 10-10 3Z"/><path d="m188 42 10-3 3 10-10 3Z"/><path d="m42 188 10-3 3 10-10 3Z"/><path d="m188 188 10-3 3 10-10 3Z"/></g>
+<g fill="none" stroke="url(#silver)" stroke-width="3.2" stroke-linecap="round"><path d="M32 65 65 32 91 45 120 25 149 45 175 32 208 65 195 91 215 120 195 149 208 175 175 208 149 195 120 215 91 195 65 208 32 175 45 149 25 120 45 91Z"/><path d="M45 45 72 72 120 48 168 72 195 45M45 195 72 168 120 192 168 168 195 195"/></g>
+<g fill="#f7fbff"><circle cx="120" cy="19" r="3"/><circle cx="221" cy="120" r="3"/><circle cx="120" cy="221" r="3"/><circle cx="19" cy="120" r="3"/></g>
 </svg>
