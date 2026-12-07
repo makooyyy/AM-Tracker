@@ -2122,3 +2122,35 @@ html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
 .mt-badge-dragon .mt-shop-badge>img{
   width:29px;height:29px;filter:drop-shadow(0 0 4px #c7ffe0a6);
 }
+
+
+/* Achievement-earned profile ornaments: bespoke artwork shared by preview and equipped profile. */
+:is(.mt-hero,.mt-shop-preview,.mt-collection-art).mt-theme-last-station{
+  background:linear-gradient(90deg,#111a2cef 0%,#15243abf 48%,#18243b1c 100%),url("assets/shop/achievement-profile/theme-last-station.svg") 65% center/cover no-repeat!important;
+}
+:is(.mt-hero,.mt-shop-preview,.mt-collection-art).mt-theme-ceremony-hall{
+  background:linear-gradient(90deg,#281322ef 0%,#351628c4 48%,#35162820 100%),url("assets/shop/achievement-profile/theme-ceremony-hall.svg") 65% center/cover no-repeat!important;
+}
+:is(.mt-hero,.mt-shop-preview,.mt-collection-art).mt-theme-endless-archive{
+  background:linear-gradient(90deg,#101827f0 0%,#182235bd 48%,#18223520 100%),url("assets/shop/achievement-profile/theme-endless-archive.svg") 65% center/cover no-repeat!important;
+}
+.mt-shop-swatch:is(.mt-theme-last-station,.mt-theme-ceremony-hall,.mt-theme-endless-archive) img{object-fit:cover;object-position:center;}
+.mt-frame-two-views{--profile-frame-art:url("assets/shop/achievement-profile/frame-two-views.svg");}
+.mt-frame-everlight{--profile-frame-art:url("assets/shop/achievement-profile/frame-everlight.svg");}
+:is(.mt-frame-two-views,.mt-frame-everlight) :is(.mt-shop-avatar,.mt-hero-avatar-ring){position:relative;overflow:visible;background:#202638!important;}
+:is(.mt-frame-two-views,.mt-frame-everlight) :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after{
+  content:"";position:absolute;inset:-12%;pointer-events:none;
+  background:var(--profile-frame-art) center/contain no-repeat;filter:drop-shadow(0 2px 5px #090f1aab);
+}
+.mt-badge-editorial-column .mt-shop-badge{color:#ffe1d8;border-color:#dc827c99;background:linear-gradient(130deg,#3b293b,#1b2032);}
+.mt-badge-master-index .mt-shop-badge{color:#f4dfaa;border-color:#d5b36c99;background:linear-gradient(130deg,#254354,#17283a);}
+:is(.mt-badge-editorial-column,.mt-badge-master-index) .mt-shop-badge{gap:6px;min-height:32px;padding:2px 10px 2px 3px;font-weight:720;}
+:is(.mt-badge-editorial-column,.mt-badge-master-index) .mt-shop-badge>img{width:27px;height:27px;object-fit:contain;}
+.mt-achievement-style-reward{
+  display:flex;align-items:center;gap:10px;margin:14px 0 2px;padding:9px 11px;
+  border:1px solid #c8b58c28;border-radius:12px;background:linear-gradient(110deg,#b99a5c12,#8d79b112);
+}
+.mt-achievement-style-reward>img{width:48px;height:34px;object-fit:cover;border-radius:7px;flex:none;}
+.mt-achievement-style-reward>span{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.mt-achievement-style-reward small{font-size:8px;letter-spacing:.11em;color:#c7b58d;}
+.mt-achievement-style-reward strong{font-size:11px;color:#eee1c9;font-weight:750;}
