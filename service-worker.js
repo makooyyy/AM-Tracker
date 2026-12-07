@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "225";
+var CACHE_NAME = CACHE_PREFIX + "226";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -32,6 +32,17 @@ var CORE_ASSETS = [
 
 // Nice to have offline, but a missing icon must never block an update.
 var OPTIONAL_ASSETS = [
+  "./assets/shop/profile/badge-bookmark.svg",
+  "./assets/shop/profile/badge-dreamer.svg",
+  "./assets/shop/profile/badge-explorer.svg",
+  "./assets/shop/profile/badge-night.svg",
+  "./assets/shop/profile/badge-phoenix.svg",
+  "./assets/shop/profile/frame-crown.svg",
+  "./assets/shop/profile/frame-orbit.svg",
+  "./assets/shop/profile/frame-prism.svg",
+  "./assets/shop/profile/theme-coffee.svg",
+  "./assets/shop/profile/theme-dusk.svg",
+  "./assets/shop/profile/theme-ocean.svg",
   "./assets/shop/winter-profile/badge-w26-advent-crown.svg",
   "./assets/shop/winter-profile/badge-w26-advent-gift.svg",
   "./assets/shop/winter-profile/badge-w26-advent-snow.svg",

@@ -572,17 +572,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-shop-item {border:1px solid #ffffff16;background:#211b28;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s;}.mt-shop-item.previewing{border-color:#c1a0e3;}.mt-shop-item:hover{transform:translateY(-3px);}
 .mt-shop-swatch {height:115px;display:grid;place-items:center;background:radial-gradient(circle,#66457f88,transparent),#282032;color:#e5d3f4;}.mt-shop-swatch>span{font:46px Georgia,serif;}
 .mt-shop-item-body {padding:16px;display:flex;flex-direction:column;gap:10px;flex:1;}.mt-shop-item-body small{font-size:8px;letter-spacing:1px;color:#ad96bd;}.mt-shop-item-body h2{font:700 16px/1.3 Manrope,sans-serif;margin:0;overflow-wrap:anywhere;}.mt-shop-item-body p{font-size:12px;line-height:1.6;color:#ad9bbd;margin:0;flex:1;}.mt-shop-item-body>b{font-size:12px;color:#e3cc9e;}.mt-shop-item-body button{width:100%;font-size:12px;margin-top:4px;}
-.mt-theme-dusk {background:radial-gradient(ellipse at 90% 0,#b782d366,transparent 65%),linear-gradient(135deg,#392546,#1c1829)!important;}
-.mt-theme-ocean {background:radial-gradient(ellipse at 0 0,#478ca777,transparent 65%),linear-gradient(135deg,#183545,#161d31)!important;}
 .mt-theme-rose {background:radial-gradient(ellipse at 100% 0,#bc6d8c77,transparent 65%),linear-gradient(135deg,#402638,#251924)!important;}
 .mt-theme-gold {background:radial-gradient(ellipse at 0 0,#c3974e66,transparent 65%),linear-gradient(135deg,#3e3020,#231d24)!important;}
 .mt-hero[class*="mt-theme-"]>.mt-hero-glow{display:none;}
-.mt-frame-orbit .mt-shop-avatar,.mt-frame-orbit .mt-hero-avatar-ring {outline:2px solid #cdb4ea;outline-offset:5px;background:#9a79b8!important;box-shadow:0 0 0 9px #c9aff015;}
 .mt-frame-frost .mt-shop-avatar,.mt-frame-frost .mt-hero-avatar-ring {background:linear-gradient(120deg,#e0f7ff,#73abc6,#fff)!important;box-shadow:0 0 24px #96d4f044;}
-.mt-frame-prism .mt-shop-avatar,.mt-frame-prism .mt-hero-avatar-ring {background:conic-gradient(#b98ee2,#efb8d2,#90bdd7,#b98ee2)!important;box-shadow:0 0 18px #bc9aeb55;}
-.mt-frame-crown .mt-shop-avatar,.mt-frame-crown .mt-hero-avatar-ring {background:linear-gradient(135deg,#fff0b9,#b78431,#f2d689)!important;outline:1px solid #d7b76b;outline-offset:4px;box-shadow:0 0 22px #e0bf6744;}
 .mt-shop-swatch[class*="mt-frame-"]>span {display:grid;place-items:center;width:65px;height:65px;border-radius:50%;border:3px double #b6a0d6;}
-.mt-shop-swatch.mt-frame-frost>span{border-color:#a4e4ff;color:#bceaff;}.mt-shop-swatch.mt-frame-prism>span{border-color:#e6a1dc;color:#e6b7ef;}.mt-shop-swatch.mt-frame-crown>span{border-color:#ddba71;color:#e9cc91;}
+.mt-shop-swatch.mt-frame-frost>span{border-color:#a4e4ff;color:#bceaff;}
 @media(max-width:700px){.mt-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.mt-shop-heading{align-items:flex-start;}.mt-shop-wallet{padding:12px;}.mt-shop-wallet b{font-size:20px;}.mt-shop-heading h1{font-size:26px;}.mt-shop-preview{padding:20px;}.mt-shop-preview-person{gap:18px;}.mt-shop-item-body{padding:13px;}.mt-shop-filters button{padding:10px 13px;}}
 @media(prefers-reduced-motion:reduce){.mt-shop-item{transition:none;}}
 /* Clean profile and account settings */
@@ -619,7 +614,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-frame-eclipse .mt-shop-avatar,.mt-frame-eclipse .mt-hero-avatar-ring{background:#29202c!important;outline:2px solid #ebb97c;outline-offset:3px;box-shadow:4px 0 18px #ffb37b99,-5px 0 15px #8d75d255;}
 .mt-frame-silver .mt-shop-avatar,.mt-frame-silver .mt-hero-avatar-ring{background:linear-gradient(135deg,#e1e4ec,#798094,#e1e4ec)!important;outline:1px solid #c5cad7;outline-offset:3px;}
 .mt-shop-swatch.mt-frame-petals>span:first-child{border-color:#df9ebd;color:#f6cce1;}.mt-shop-swatch.mt-frame-eclipse>span:first-child{border-color:#e5a26e;box-shadow:0 0 22px #e59e6944;color:#e5b07a;}.mt-shop-swatch.mt-frame-silver>span:first-child{border-color:#bac4d5;color:#d5dce9;}
-.mt-badge-sakura .mt-shop-badge{color:#f4c5dc;border-color:#dd9cbd55;}.mt-badge-moon .mt-shop-badge{color:#d7c7fb;}.mt-badge-phoenix .mt-shop-badge{color:#efc48f;border-color:#e8b87c55;}.mt-badge-quill .mt-shop-badge{color:#c4d8df;}
+.mt-badge-sakura .mt-shop-badge{color:#f4c5dc;border-color:#dd9cbd55;}.mt-badge-moon .mt-shop-badge{color:#d7c7fb;}.mt-badge-quill .mt-shop-badge{color:#c4d8df;}
 .mt-shop-preview-person{padding:7px 0;gap:28px;}
 @media(max-width:359px){.mt-profile-page .mt-hero-main{padding:26px 18px;gap:18px;}.mt-profile-page .mt-hero-nick{font-size:23px;}.mt-shop-swatch{height:130px;}}
 .mt-account-settings{margin:0 auto;width:100%;box-sizing:border-box;}
@@ -630,7 +625,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-theme-rain{background:linear-gradient(90deg,#0c1723d9,#101a23a0 65%,#101a2355),url('assets/shop/theme-rain.webp') center/cover!important;}
 .mt-theme-forest{background:linear-gradient(90deg,#0b1820d9,#0b1820a0 65%,#0b182055),url('assets/shop/theme-forest.webp') center/cover!important;}
 .mt-theme-slate{background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 12px),linear-gradient(125deg,#343842,#1b1d25)!important;}
-.mt-theme-coffee{background:radial-gradient(at top right,#b48b6155,transparent 70%),linear-gradient(130deg,#413029,#211b20)!important;}
 .mt-theme-lavender{background:radial-gradient(ellipse at top right,#bca5df44,transparent 70%),linear-gradient(140deg,#42334f,#221e32)!important;}
 .mt-theme-seafoam{background:radial-gradient(at top right,#8ab8b944,transparent 70%),linear-gradient(135deg,#233e44,#17272f)!important;}
 .mt-frame-tide .mt-shop-avatar,.mt-frame-tide .mt-hero-avatar-ring,.mt-frame-vine .mt-shop-avatar,.mt-frame-vine .mt-hero-avatar-ring{position:relative;overflow:visible!important;background:#738e92!important;outline:0!important;box-shadow:none;}
@@ -1552,6 +1546,46 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
 .mt-rating-tile:focus-visible{outline:3px solid var(--text);outline-offset:3px;}
 .mt-rating-map-footnote{margin:20px 0 0;font-size:12px;}
 @media(max-width:480px){.mt-rating-map{padding:14px;border-radius:16px;}.mt-rating-grid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;}.mt-rating-grid .mt-rating-tile{min-height:61px;border-radius:8px;}.mt-rating-legend{gap:9px 12px;}.mt-rating-legend li{font-size:11px;}}
+
+
+/* Refreshed profile ornaments. The shop and the applied look share artwork. */
+.mt-theme-dusk {--profile-theme-art:url("assets/shop/profile/theme-dusk.svg");}
+.mt-theme-ocean {--profile-theme-art:url("assets/shop/profile/theme-ocean.svg");}
+.mt-theme-coffee {--profile-theme-art:url("assets/shop/profile/theme-coffee.svg");}
+:is(.mt-hero,.mt-shop-preview,.mt-collection-art):is(.mt-theme-dusk,.mt-theme-ocean,.mt-theme-coffee) {
+  background:linear-gradient(90deg,#121424ed,#16192aa6 51%,#19203c1a),
+    var(--profile-theme-art) 68% center/cover no-repeat,#252842 !important;
+}
+.mt-shop-swatch:is(.mt-theme-dusk,.mt-theme-ocean,.mt-theme-coffee) img {
+  object-fit:cover;object-position:70% center;
+}
+.mt-frame-orbit {--profile-frame-art:url("assets/shop/profile/frame-orbit.svg");}
+.mt-frame-prism {--profile-frame-art:url("assets/shop/profile/frame-prism.svg");}
+.mt-frame-crown {--profile-frame-art:url("assets/shop/profile/frame-crown.svg");}
+:is(.mt-frame-orbit,.mt-frame-prism,.mt-frame-crown) :is(.mt-shop-avatar,.mt-hero-avatar-ring) {
+  position:relative;overflow:visible;background:#222743 !important;
+}
+:is(.mt-frame-orbit,.mt-frame-prism,.mt-frame-crown) :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after {
+  content:"";position:absolute;inset:-12%;pointer-events:none;
+  background:var(--profile-frame-art) center/contain no-repeat;filter:drop-shadow(0 2px 4px #0e162a9a);
+}
+.mt-badge-bookmark {--profile-badge-color:#9ee4d9;}
+.mt-badge-dreamer {--profile-badge-color:#dbd1ff;}
+.mt-badge-explorer {--profile-badge-color:#ffdb9d;}
+.mt-badge-night {--profile-badge-color:#cdd5ff;}
+.mt-badge-phoenix {--profile-badge-color:#ffd0a5;}
+:is(.mt-badge-bookmark,.mt-badge-dreamer,.mt-badge-explorer,.mt-badge-night,.mt-badge-phoenix) .mt-shop-badge {
+  gap:6px;min-height:32px;padding:2px 10px 2px 3px;color:var(--profile-badge-color);
+  border-color:color-mix(in srgb,var(--profile-badge-color) 47%,transparent);
+  background:linear-gradient(125deg,#2c2d4d,#151e33);font-weight:720;
+}
+:is(.mt-badge-bookmark,.mt-badge-dreamer,.mt-badge-explorer,.mt-badge-night,.mt-badge-phoenix) .mt-shop-badge>img {width:27px;height:27px;}
+.mt-shop-swatch:is(.mt-frame-orbit,.mt-frame-prism,.mt-frame-crown,.mt-badge-bookmark,.mt-badge-dreamer,.mt-badge-explorer,.mt-badge-night,.mt-badge-phoenix) {
+  background:radial-gradient(ellipse at 50% 25%,#555376,#212841 78%);
+}
+.mt-shop-swatch:is(.mt-frame-orbit,.mt-frame-prism,.mt-frame-crown,.mt-badge-bookmark,.mt-badge-dreamer,.mt-badge-explorer,.mt-badge-night,.mt-badge-phoenix) .mt-shop-art {
+  padding:6px 6px 13px;
+}
 
 /* Winter profile cosmetics. Shop and avatar previews use the same illustrations. */
 .mt-frame-w26-advent-candle {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-advent-candle.svg");}

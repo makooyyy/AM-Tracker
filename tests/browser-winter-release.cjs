@@ -410,6 +410,26 @@ async function main() {
       assert.match(await outfit.locator('.mt-hero-avatar-ring').evaluate(ring=>getComputedStyle(ring,'::after').backgroundImage),/winter-profile\/frame-winter-throne\.svg/);
       assert.match(await outfit.locator('.mt-shop-badge img').getAttribute('src'),/winter-profile\/badge-winter-bars\.svg/);
       await page.evaluate(previous=>{e2e.state.winter.owned=previous.items;e2e.state.profile.style=previous.style;e2e.render();},profileStyle);
+      await page.evaluate(async ids=>{
+        await Promise.all(ids.map(id=>{
+          const item=AMFeatures.shopItem(id);
+          const expected='assets/shop/profile/'+id+'.svg';
+          if(item?.image!==expected)throw new Error('Missing legacy illustration: '+id);
+          const image=new Image();image.src=item.image;return image.decode();
+        }));
+      },["theme-dusk","theme-ocean","theme-coffee","frame-orbit","frame-prism","frame-crown","badge-bookmark","badge-dreamer","badge-explorer","badge-night","badge-phoenix"]);
+      const oldLook=await page.evaluate(()=>{
+        const previous={shop:{...e2e.state.shop},style:e2e.state.profile.style};
+        const style={theme:'theme-dusk',frame:'frame-prism',badge:'badge-night'};
+        for(const id of Object.values(style))e2e.state.shop[id]=Date.now();
+        e2e.state.profile.style=style;e2e.render();
+        return previous;
+      });
+      assert.match(await outfit.evaluate(hero=>getComputedStyle(hero).backgroundImage),/profile\/theme-dusk\.svg/);
+      assert.match(await outfit.locator('.mt-hero-avatar-ring').evaluate(ring=>getComputedStyle(ring,'::after').backgroundImage),/profile\/frame-prism\.svg/);
+      await outfit.locator('.mt-shop-badge img').evaluate(image=>image.decode());
+      assert.match(await outfit.locator('.mt-shop-badge img').getAttribute('src'),/profile\/badge-night\.svg/);
+      await page.evaluate(previous=>{e2e.state.shop=previous.shop;e2e.state.profile.style=previous.style;e2e.render();},oldLook);
       const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct button');
       assert.equal(await profileLinks.count(),6);
       assert.equal(await profileLinks.locator('.mt-profile-link-icon svg').count(),6);
@@ -433,6 +453,13 @@ async function main() {
       await page.locator('.mt-shop-grid').waitFor();
 
       const search=page.getByRole('searchbox',{name:'Название украшения'});
+      await search.fill('Кофейная пауза');
+      await search.press('Enter');
+      const coffee=page.locator('.mt-shop-grid .mt-shop-item');
+      assert.equal(await coffee.count(),1);
+      await coffee.getByRole('button',{name:'Примерить'}).click();
+      assert.match(await page.locator('.mt-shop-fitting').evaluate(el=>getComputedStyle(el).backgroundImage),/profile\/theme-coffee\.svg/);
+      await page.locator('#shop-preview-clear').click();
       await search.fill('Ледяной ореол');
       await search.press('Enter');
       assert.equal(await page.locator('.mt-shop-grid .mt-shop-item').count(),1);
