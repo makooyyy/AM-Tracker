@@ -522,21 +522,22 @@
   );
   var shopRarities={common:'Обычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',exclusive:'Эксклюзивная'};
   halloweenQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-h26-pumpkin':'Искра Хэллоуина','frame-h26-thorns':'Терновый фонарь','theme-h26-harvest':'Тыквенная долина','badge-h26-bat':'Друг теней','theme-h26-manor':'Особняк лунных историй','frame-h26-spectral':'Призрачный ореол','badge-h26-keeper':'Хранитель Ночи'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/halloween-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Ночь историй · 2026». Остаётся навсегда.'});});
-  winterQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-w26-snowflake':'Снежинка','frame-w26-frost':'Ледяной ореол','theme-w26-winter':'Зимний вечер','badge-w26-star':'Рождественская звезда','theme-w26-newyear':'Новогодняя ночь','frame-w26-garland':'Сияние ёлки','badge-w26-keeper':'Хранитель Зимы'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/winter-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Зимняя сказка · 2026». Остаётся навсегда.'});});
-  adventRewards.filter(function(r){return r.reward;}).forEach(function(r){var kind=r.reward.split('-')[0],names={'badge-w26-advent-snow':'Снежинка адвента','frame-w26-advent-frost':'Морозный узор','theme-w26-advent-garland':'Зимняя сказка','badge-w26-advent-star':'Звезда желаний','frame-w26-advent-candle':'Свеча надежды','badge-w26-advent-gift':'Подарок','theme-w26-advent-night':'Праздничная ночь','theme-w26-advent-frost':'Морозное утро','badge-w26-advent-crown':'Корона года'};shopItems.push({id:r.reward,kind:kind,name:names[r.reward]||r.reward,price:0,rarity:'exclusive',eventOnly:'advent_'+r.day,icon:'🎁',image:kind==='badge'?'assets/shop/'+r.reward+'.svg':undefined,desc:'Награда адвент-календаря «Зимняя сказка · 2026». Остаётся навсегда.'});});
+  function winterProfileArt(id){return 'assets/shop/winter-profile/'+id+'.svg';}
+  winterQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-w26-snowflake':'Снежинка','frame-w26-frost':'Ледяной ореол','theme-w26-winter':'Зимний вечер','badge-w26-star':'Рождественская звезда','theme-w26-newyear':'Новогодняя ночь','frame-w26-garland':'Сияние ёлки','badge-w26-keeper':'Хранитель Зимы'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:winterProfileArt(q.reward),desc:'Награда события «Зимняя сказка · 2026». Остаётся навсегда.'});});
+  adventRewards.filter(function(r){return r.reward;}).forEach(function(r){var kind=r.reward.split('-')[0],names={'badge-w26-advent-snow':'Снежинка адвента','frame-w26-advent-frost':'Морозный узор','theme-w26-advent-garland':'Зимняя сказка','badge-w26-advent-star':'Звезда желаний','frame-w26-advent-candle':'Свеча надежды','badge-w26-advent-gift':'Подарок','theme-w26-advent-night':'Праздничная ночь','theme-w26-advent-frost':'Морозное утро','badge-w26-advent-crown':'Корона года'};shopItems.push({id:r.reward,kind:kind,name:names[r.reward]||r.reward,price:0,rarity:'exclusive',eventOnly:'advent_'+r.day,icon:'🎁',image:winterProfileArt(r.reward),desc:'Награда адвент-календаря «Зимняя сказка · 2026». Остаётся навсегда.'});});
   [
-    {id:'badge-winter-flower',kind:'badge',name:'Ледяной цветок',icon:'❄',image:'assets/shop/winter-flower.svg'},
-    {id:'frame-winter-rose',kind:'frame',name:'Зимняя роза',icon:'✿',image:'assets/shop/winter-rose.svg'},
-    {id:'theme-winter-aurora',kind:'theme',name:'Северное сияние',icon:'✧',image:'assets/shop/winter-aurora.svg'},
-    {id:'badge-winter-bars',kind:'badge',name:'Снежный барс',icon:'❄',image:'assets/shop/winter-bars.svg'},
-    {id:'frame-winter-throne',kind:'frame',name:'Морозный трон',icon:'♛',image:'assets/shop/winter-throne.svg'},
-    {id:'theme-winter-fireworks',kind:'theme',name:'Фейерверк',icon:'✦',image:'assets/shop/winter-fireworks.svg'},
-    {id:'frame-winter-sparkler',kind:'frame',name:'Бенгальский огонь',icon:'✧',image:'assets/shop/winter-sparkler.svg'},
-    {id:'badge-winter-newyear-night',kind:'badge',name:'Новогодняя ночь',icon:'🎄',image:'assets/shop/winter-newyear-night.svg'},
-    {id:'theme-winter-queen',kind:'theme',name:'Снежная королева',icon:'♛',image:'assets/shop/winter-queen.svg'},
-    {id:'theme-w26-midnight',kind:'theme',name:'Полночь',icon:'✦',image:'assets/shop/winter-midnight-set.svg'},
-    {id:'frame-w26-fireworks',kind:'frame',name:'Фейерверк',icon:'✧',image:'assets/shop/winter-sparkler.svg'}
-  ].forEach(function(it){it.price=0;it.rarity='exclusive';it.eventOnly='winter-shop';it.desc='Эксклюзив события «Зимняя сказка · 2026». Остаётся навсегда.';shopItems.push(it);});
+    {id:'badge-winter-flower',kind:'badge',name:'Ледяной цветок',icon:'❄'},
+    {id:'frame-winter-rose',kind:'frame',name:'Зимняя роза',icon:'✿'},
+    {id:'theme-winter-aurora',kind:'theme',name:'Северное сияние',icon:'✧'},
+    {id:'badge-winter-bars',kind:'badge',name:'Снежный барс',icon:'❄'},
+    {id:'frame-winter-throne',kind:'frame',name:'Морозный трон',icon:'♛'},
+    {id:'theme-winter-fireworks',kind:'theme',name:'Фейерверк',icon:'✦'},
+    {id:'frame-winter-sparkler',kind:'frame',name:'Бенгальский огонь',icon:'✧'},
+    {id:'badge-winter-newyear-night',kind:'badge',name:'Новогодняя ночь',icon:'🎄'},
+    {id:'theme-winter-queen',kind:'theme',name:'Снежная королева',icon:'♛'},
+    {id:'theme-w26-midnight',kind:'theme',name:'Полночь',icon:'✦'},
+    {id:'frame-w26-fireworks',kind:'frame',name:'Фейерверк',icon:'✧'}
+  ].forEach(function(it){it.price=0;it.rarity='exclusive';it.eventOnly='winter-shop';it.image=winterProfileArt(it.id);it.desc='Эксклюзив события «Зимняя сказка · 2026». Остаётся навсегда.';shopItems.push(it);});
   function shopItem(id){return shopItems.find(function(i){return i.id===id;});}
   function cleanShop(raw,xp){
     raw=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};

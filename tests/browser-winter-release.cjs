@@ -393,6 +393,23 @@ async function main() {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       await page.locator('.mt-winter-masthead [data-winter-tab="profile"]').click();
       assert.equal(await page.locator('.mt-winter-profile-stats > div').count(),4);
+      const winterArt=await page.evaluate(async()=>{
+        const items=AMFeatures.shopItems.filter(item=>/^(w26_|advent_|winter-shop)/.test(item.eventOnly||''));
+        await Promise.all(items.map(item=>{const image=new Image();image.src=item.image;return image.decode();}));
+        return items.reduce((counts,item)=>{counts[item.kind]=(counts[item.kind]||0)+1;return counts;},{});
+      });
+      assert.deepEqual(winterArt,{theme:9,frame:8,badge:10});
+      const profileStyle=await page.evaluate(()=>{
+        const previous={items:[...e2e.state.winter.owned],style:e2e.state.profile.style};
+        const style={theme:'theme-winter-aurora',frame:'frame-winter-throne',badge:'badge-winter-bars'};
+        e2e.state.winter.owned.push(...Object.values(style));e2e.state.profile.style=style;e2e.render();
+        return previous;
+      });
+      const outfit=page.locator('.mt-profile-page .mt-hero');
+      assert.match(await outfit.evaluate(hero=>getComputedStyle(hero).backgroundImage),/winter-profile\/theme-winter-aurora\.svg/);
+      assert.match(await outfit.locator('.mt-hero-avatar-ring').evaluate(ring=>getComputedStyle(ring,'::after').backgroundImage),/winter-profile\/frame-winter-throne\.svg/);
+      assert.match(await outfit.locator('.mt-shop-badge img').getAttribute('src'),/winter-profile\/badge-winter-bars\.svg/);
+      await page.evaluate(previous=>{e2e.state.winter.owned=previous.items;e2e.state.profile.style=previous.style;e2e.render();},profileStyle);
       const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct button');
       assert.equal(await profileLinks.count(),6);
       assert.equal(await profileLinks.locator('.mt-profile-link-icon svg').count(),6);
@@ -404,8 +421,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v137.*Зимний профиль и оценка тайтлов/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v137');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v138.*Зимние украшения, магазины и подарки/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v138');
       await page.locator('#changelog-back-btn').click();
       await page.getByRole('button',{name:'Достижения',exact:true}).click();
       assert.ok(await page.locator('.mt-achievement-page').isVisible());
@@ -471,7 +488,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v137.*Зимний профиль и оценка тайтлов/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v138.*Зимние украшения, магазины и подарки/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();

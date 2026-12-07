@@ -1553,106 +1553,62 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
 .mt-rating-map-footnote{margin:20px 0 0;font-size:12px;}
 @media(max-width:480px){.mt-rating-map{padding:14px;border-radius:16px;}.mt-rating-grid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;}.mt-rating-grid .mt-rating-tile{min-height:61px;border-radius:8px;}.mt-rating-legend{gap:9px 12px;}.mt-rating-legend li{font-size:11px;}}
 
-/* Winter profile cosmetics: complete theme and frame styling for event rewards. */
-.mt-theme-w26-winter,
-.mt-shop-preview.mt-theme-w26-winter{
-  background:linear-gradient(90deg,rgba(13,25,43,.9),rgba(17,35,55,.52)),url('assets/shop/winter-valley.svg') center/cover!important;
+/* Winter profile cosmetics. Shop and avatar previews use the same illustrations. */
+.mt-frame-w26-advent-candle {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-advent-candle.svg");}
+.mt-frame-w26-advent-frost {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-advent-frost.svg");}
+.mt-frame-w26-fireworks {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-fireworks.svg");}
+.mt-frame-w26-frost {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-frost.svg");}
+.mt-frame-w26-garland {--winter-frame-art:url("assets/shop/winter-profile/frame-w26-garland.svg");}
+.mt-frame-winter-rose {--winter-frame-art:url("assets/shop/winter-profile/frame-winter-rose.svg");}
+.mt-frame-winter-sparkler {--winter-frame-art:url("assets/shop/winter-profile/frame-winter-sparkler.svg");}
+.mt-frame-winter-throne {--winter-frame-art:url("assets/shop/winter-profile/frame-winter-throne.svg");}
+.mt-theme-w26-advent-frost {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-advent-frost.svg");}
+.mt-theme-w26-advent-garland {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-advent-garland.svg");}
+.mt-theme-w26-advent-night {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-advent-night.svg");}
+.mt-theme-w26-midnight {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-midnight.svg");}
+.mt-theme-w26-newyear {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-newyear.svg");}
+.mt-theme-w26-winter {--winter-profile-art:url("assets/shop/winter-profile/theme-w26-winter.svg");}
+.mt-theme-winter-aurora {--winter-profile-art:url("assets/shop/winter-profile/theme-winter-aurora.svg");}
+.mt-theme-winter-fireworks {--winter-profile-art:url("assets/shop/winter-profile/theme-winter-fireworks.svg");}
+.mt-theme-winter-queen {--winter-profile-art:url("assets/shop/winter-profile/theme-winter-queen.svg");}
+
+:where(.mt-hero,.mt-shop-preview):is([class*="mt-theme-w26-"],[class*="mt-theme-winter-"]) {
+  background:
+    linear-gradient(90deg,#0d1934f0 0%,#111d36c2 35%,#12243c38 80%),
+    var(--winter-profile-art) 65% center/cover no-repeat,#16293f !important;
 }
-.mt-theme-w26-newyear,
-.mt-shop-preview.mt-theme-w26-newyear,
-.mt-theme-w26-advent-night,
-.mt-shop-preview.mt-theme-w26-advent-night{
-  background:linear-gradient(90deg,rgba(13,22,40,.9),rgba(20,35,57,.48)),url('assets/shop/winter-night.svg') center/cover!important;
+.mt-shop-preview.mt-shop-fitting:is([class*="mt-theme-w26-"],[class*="mt-theme-winter-"]) {
+  background:
+    linear-gradient(90deg,#0d1934ed,#101f39b5 58%,#12243c4d),
+    var(--winter-profile-art) 65% center/cover no-repeat,#16293f !important;
 }
-.mt-theme-w26-advent-garland,
-.mt-shop-preview.mt-theme-w26-advent-garland{
-  background:linear-gradient(90deg,rgba(13,29,39,.9),rgba(25,52,61,.48)),url('assets/shop/winter-valley.svg') center/cover!important;
+.mt-hero:is([class*="mt-theme-w26-"],[class*="mt-theme-winter-"]) :is(.mt-hero-nick,.mt-hero-bio,.mt-hero-since) {
+  color:#f0f7ff;text-shadow:0 2px 6px #071323;
 }
-.mt-theme-w26-advent-frost,
-.mt-shop-preview.mt-theme-w26-advent-frost,
-.mt-theme-winter-aurora,
-.mt-shop-preview.mt-theme-winter-aurora{
-  background:radial-gradient(ellipse at 82% 0%,#8ec4d455,transparent 58%),radial-gradient(ellipse at 22% 100%,#5ab5bd44,transparent 62%),linear-gradient(125deg,#102b3c,#1c2943 58%,#342b4b)!important;
+:is([class*="mt-frame-w26-"],[class*="mt-frame-winter-"]) :is(.mt-shop-avatar,.mt-hero-avatar-ring) {
+  position:relative;overflow:visible;background:#132746 !important;box-shadow:none;
 }
-.mt-theme-w26-midnight,
-.mt-shop-preview.mt-theme-w26-midnight{
-  background:radial-gradient(circle at 82% 18%,#e8c98a55 0 3%,transparent 3.5%),radial-gradient(ellipse at 82% 0%,#6b8eb455,transparent 55%),linear-gradient(135deg,#0d1729,#1b2b42 62%,#111b30)!important;
+:is([class*="mt-frame-w26-"],[class*="mt-frame-winter-"]) :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after {
+  content:"";position:absolute;inset:-12%;pointer-events:none;
+  background:var(--winter-frame-art) center/contain no-repeat;
+  filter:drop-shadow(0 2px 4px #071525a8);
 }
-.mt-theme-winter-fireworks,
-.mt-shop-preview.mt-theme-winter-fireworks{
-  background:radial-gradient(circle at 78% 22%,#e8c98a88 0 2px,transparent 3px),radial-gradient(circle at 84% 31%,#9fd8f088 0 2px,transparent 3px),radial-gradient(circle at 68% 12%,#e8c98a66 0 1px,transparent 2px),linear-gradient(130deg,#17253a,#30263f 68%,#172b3b)!important;
+:is([class*="mt-badge-w26-"],[class*="mt-badge-winter-"]) .mt-shop-badge {
+  gap:6px;min-height:32px;padding:2px 10px 2px 3px;border-color:#94bed164;
+  background:linear-gradient(120deg,#1d415a,#192a47);color:#eaf7ff;font-weight:720;
 }
-.mt-theme-winter-queen,
-.mt-shop-preview.mt-theme-winter-queen{
-  background:radial-gradient(ellipse at 80% 0%,#d9eff844,transparent 58%),linear-gradient(130deg,#15283f,#263e59 58%,#182a42)!important;
+:is([class*="mt-badge-w26-"],[class*="mt-badge-winter-"]) .mt-shop-badge>img {width:27px;height:27px;}
+:is(.mt-badge-w26-star,.mt-badge-w26-advent-star,.mt-badge-w26-advent-crown,.mt-badge-winter-newyear-night) .mt-shop-badge {
+  border-color:#efcf887a;background:linear-gradient(120deg,#49334c,#202d4d);color:#ffebbe;
 }
-.mt-frame-w26-frost .mt-shop-avatar,
-.mt-frame-w26-frost .mt-hero-avatar-ring,
-.mt-frame-w26-advent-frost .mt-shop-avatar,
-.mt-frame-w26-advent-frost .mt-hero-avatar-ring{
-  background:linear-gradient(135deg,#e8f8ff,#75b6d5,#f7fcff)!important;
-  outline:2px solid #b9e8f8;outline-offset:4px;
-  box-shadow:0 0 0 8px #9dd8f022,0 0 24px #8bd5f066;
+.mt-shop-swatch:is([class*="mt-theme-w26-"],[class*="mt-theme-winter-"]) img {object-fit:cover;object-position:68% center;}
+.mt-shop-swatch:is([class*="mt-frame-w26-"],[class*="mt-frame-winter-"],[class*="mt-badge-w26-"],[class*="mt-badge-winter-"]) {
+  background:radial-gradient(ellipse at 50% 27%,#526d8b,#172940 76%);
 }
-.mt-frame-w26-garland .mt-shop-avatar,
-.mt-frame-w26-garland .mt-hero-avatar-ring,
-.mt-frame-w26-advent-candle .mt-shop-avatar,
-.mt-frame-w26-advent-candle .mt-hero-avatar-ring{
-  background:linear-gradient(135deg,#f7e4ad,#b98b49,#e8f4d0)!important;
-  outline:2px solid #e8c98a;outline-offset:4px;
-  box-shadow:0 0 0 8px #e8c98a20,0 0 22px #e8c98a55;
+.mt-shop-swatch:is([class*="mt-frame-w26-"],[class*="mt-frame-winter-"],[class*="mt-badge-w26-"],[class*="mt-badge-winter-"]) .mt-shop-art {
+  object-fit:contain;padding:7px 8px 18px;
 }
-.mt-frame-w26-fireworks .mt-shop-avatar,
-.mt-frame-w26-fireworks .mt-hero-avatar-ring,
-.mt-frame-winter-sparkler .mt-shop-avatar,
-.mt-frame-winter-sparkler .mt-hero-avatar-ring{
-  background:conic-gradient(#f4d38b,#8dc8e3,#d6b7ed,#f4d38b)!important;
-  outline:2px solid #f4d38b;outline-offset:4px;
-  box-shadow:0 0 0 8px #e8c98a18,0 0 24px #e8c98a66;
-}
-.mt-frame-winter-rose .mt-shop-avatar,
-.mt-frame-winter-rose .mt-hero-avatar-ring{
-  background:conic-gradient(#f3d9e7,#9dc8dc,#fff0cf,#9dc8dc,#f3d9e7)!important;
-  outline:2px dotted #c6e8f3;outline-offset:4px;
-  box-shadow:0 0 20px #a9d8e855;
-}
-.mt-frame-winter-throne .mt-shop-avatar,
-.mt-frame-winter-throne .mt-hero-avatar-ring{
-  background:linear-gradient(135deg,#e7f4fb,#7fb8d8,#e8c98a)!important;
-  outline:2px solid #e8c98a;outline-offset:5px;
-  box-shadow:0 0 22px #8fc5e866;
-}
-.mt-badge-w26-snowflake .mt-shop-badge,
-.mt-badge-w26-advent-snow .mt-shop-badge,
-.mt-badge-winter-flower .mt-shop-badge,
-.mt-badge-winter-bars .mt-shop-badge{
-  color:#dff5ff;border-color:#9fd8f088;background:linear-gradient(120deg,#19374b,#243d55);
-}
-.mt-badge-w26-star .mt-shop-badge,
-.mt-badge-w26-advent-star .mt-shop-badge,
-.mt-badge-w26-advent-crown .mt-shop-badge{
-  color:#f5dfa8;border-color:#e8c98a88;background:linear-gradient(120deg,#3b3040,#27384d);
-}
-.mt-badge-w26-keeper .mt-shop-badge,
-.mt-badge-w26-advent-gift .mt-shop-badge,
-.mt-badge-winter-newyear-night .mt-shop-badge{
-  color:#d9ecf7;border-color:#9fc6dd88;background:linear-gradient(120deg,#1c3b48,#2b344d);
-}
-.mt-badge-winter-flower .mt-shop-badge,
-.mt-badge-winter-rose .mt-shop-badge{box-shadow:0 0 14px #9fd8f022;}
-.mt-theme-w26-winter .mt-hero-nick,
-.mt-theme-w26-newyear .mt-hero-nick,
-.mt-theme-w26-advent-garland .mt-hero-nick,
-.mt-theme-w26-advent-night .mt-hero-nick,
-.mt-theme-w26-advent-frost .mt-hero-nick,
-.mt-theme-w26-midnight .mt-hero-nick,
-.mt-theme-winter-aurora .mt-hero-nick,
-.mt-theme-winter-fireworks .mt-hero-nick,
-.mt-theme-winter-queen .mt-hero-nick{
-  color:#f0f7ff;text-shadow:0 2px 10px #081421cc;
-}
-.mt-shop-preview[class*="mt-theme-w26-"],
-.mt-shop-preview[class*="mt-theme-winter-"]{background-size:cover;background-position:center;}
+.mt-style-thumb:is([class*="mt-frame-w26-"],[class*="mt-frame-winter-"],[class*="mt-badge-w26-"],[class*="mt-badge-winter-"]) img {padding:3px;box-sizing:border-box;}
 @media(max-width:600px){
   .mt-profile-page .mt-hero-id{min-width:0;}
   .mt-profile-page .mt-hero-nick{overflow-wrap:anywhere;}
