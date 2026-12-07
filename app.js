@@ -510,6 +510,17 @@
     ACHIEVEMENTS.push({id:q.id,name:q.name,desc:q.text,category:'Новый год 2026',icon:q.icon,xp:q.xp,check:function(){return Features.winterWindow(Date.now()).active&&Features.winterProgress(state.manhwas,state.activityLog,state.unlockedAchievements,Date.now())[q.metric]>=q.target;}});
   });
 
+  var achievementStyleRewards = {
+    journey_review_50:'badge-editorial-column',
+    journey_rerated_30:'frame-two-views',
+    completed_150:'theme-last-station',
+    streak_100:'frame-everlight',
+    journey_ceremonies_12:'theme-ceremony-hall',
+    rated_250:'badge-master-index',
+    collect_1000:'theme-endless-archive'
+  };
+  ACHIEVEMENTS.forEach(function(a){if(achievementStyleRewards[a.id])a.reward=achievementStyleRewards[a.id];});
+
   // Secret seasonal collectible. It is intentionally omitted from the list until found.
   ACHIEVEMENTS.push({id:'golden_winter_tracker',name:'Следопыт Золотой Зимы',desc:'Обнаружь спрятанную золотую снежинку',category:'Секретные находки',icon:'❄️',xp:0,secret:true,check:function(){return !!state.unlockedAchievements.golden_winter_tracker;}});
 
@@ -3695,9 +3706,11 @@
     var stamp = state.unlockedAchievements[a.id];
     var date = typeof stamp === 'number' && stamp > 1 ? new Date(stamp).toLocaleDateString('ru-RU') : '';
     var status = p.unlocked ? 'Получено' + (date ? ' · ' + date : '') : (p.fraction === 1 ? 'Условие выполнено' : (p.measured ? p.current + ' / ' + p.target : 'Ещё впереди'));
+    var reward= a.reward ? Features.shopItem(a.reward) : null;
+    var rewardHtml=reward?'<div class="mt-achievement-style-reward"><img src="'+escapeHtml(reward.image)+'" alt="" loading="lazy"><span><small>НАГРАДА ЗА ДОСТИЖЕНИЕ</small><strong>'+escapeHtml(reward.name)+'</strong></span></div>':'';
     return '<article class="mt-achievement-card' + (p.unlocked ? ' earned' : '') + (compact ? ' compact' : '') + '" data-achievement-id="' + a.id + '">' +
       '<div class="mt-achievement-top"><span class="mt-achievement-medal" aria-hidden="true">' + a.icon + '</span><span class="mt-achievement-xp">' + (a.xp ? '+' + a.xp + ' XP' : 'Знак ранга') + '</span></div>' +
-      '<span class="mt-achievement-category">' + escapeHtml(a.category) + '</span><h3>' + escapeHtml(a.name) + '</h3><p>' + escapeHtml(a.desc) + '</p>' +
+      '<span class="mt-achievement-category">' + escapeHtml(a.category) + '</span><h3>' + escapeHtml(a.name) + '</h3><p>' + escapeHtml(a.desc) + '</p>' + rewardHtml +
       '<div class="mt-achievement-bottom"><div class="mt-achievement-state"><span>' + (p.unlocked ? '✓ ' : '') + status + '</span>' + (!p.unlocked && p.measured ? '<strong>' + Math.round(p.fraction*100) + '%</strong>' : '') + '</div>' +
       (p.measured || p.unlocked ? '<div class="mt-achievement-track" role="progressbar" aria-label="' + escapeHtml(a.name) + '" aria-valuemin="0" aria-valuemax="' + p.target + '" aria-valuenow="' + p.current + '"><span style="width:' + p.fraction*100 + '%"></span></div>' : '') + '</div></article>';
   }
