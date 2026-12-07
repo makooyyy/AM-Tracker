@@ -2046,3 +2046,34 @@ html.mt-large-text .mt-catalog-compact .mt-catalog-card>strong {font-size:14px;}
 .mt-frame-lilac .mt-shop-avatar:after,.mt-frame-lilac .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-lilac.svg");}
 .mt-shop-swatch[class*="mt-frame-"] .mt-shop-art,.mt-style-thumb[class*="mt-frame-"] img{padding:8px;object-fit:contain;}
 .mt-shop-swatch[class*="mt-badge-"] .mt-shop-art,.mt-style-thumb[class*="mt-badge-"] img{padding:10px;object-fit:contain;}
+
+
+/* Richer Halloween collection previews: keep the artwork legible in both the shop and profile. */
+.mt-shop-swatch:is(.mt-theme-h26-harvest,.mt-theme-h26-manor) {
+  background:radial-gradient(ellipse at 76% 18%,#a66a4d66,transparent 58%),linear-gradient(145deg,#25243a,#111827);
+}
+.mt-shop-swatch:is(.mt-theme-h26-harvest,.mt-theme-h26-manor) .mt-shop-art {
+  width:100%;height:100%;object-fit:cover;object-position:68% center;padding:0;
+}
+.mt-shop-swatch:is(.mt-frame-h26-thorns,.mt-frame-h26-spectral,.mt-badge-h26-pumpkin,.mt-badge-h26-bat,.mt-badge-h26-keeper,.mt-badge-owner) {
+  background:radial-gradient(ellipse at 50% 24%,#65516a,#201e32 76%);
+}
+.mt-shop-swatch:is(.mt-frame-h26-thorns,.mt-frame-h26-spectral,.mt-badge-h26-pumpkin,.mt-badge-h26-bat,.mt-badge-h26-keeper,.mt-badge-owner) .mt-shop-art {
+  object-fit:contain;padding:7px 9px 16px;box-sizing:border-box;
+}
+.mt-style-thumb:is(.mt-frame-h26-thorns,.mt-frame-h26-spectral,.mt-badge-h26-pumpkin,.mt-badge-h26-bat,.mt-badge-h26-keeper,.mt-badge-owner) img {
+  object-fit:contain;padding:3px;box-sizing:border-box;
+}
+.mt-badge-h26-pumpkin .mt-shop-badge {
+  color:#ffd49a;border-color:#e89a5c99;background:linear-gradient(125deg,#4b2c37,#211b2e);
+}
+.mt-badge-h26-bat .mt-shop-badge {
+  color:#ddd1ff;border-color:#aa9bd899;background:linear-gradient(125deg,#38334f,#191d32);
+}
+.mt-badge-h26-keeper .mt-shop-badge {
+  color:#ffe3ae;border-color:#d6aa6d99;background:linear-gradient(125deg,#493044,#1e2033);
+}
+.mt-badge-owner .mt-shop-badge {
+  color:#ffe8ae;border-color:#e8c16f;background:linear-gradient(125deg,#173b50,#101b30);
+  box-shadow:0 0 18px #76d9e533, inset 0 1px 0 #fff2c633;
+}
