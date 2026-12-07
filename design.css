@@ -780,11 +780,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-halloween-quest.earned .mt-halloween-quest-top b{color:#a9d4bd;}
 .mt-halloween-quest.finale{grid-column:1/-1;background:radial-gradient(ellipse at top right,#a2784730,transparent),#282030;border-color:#d9ad6d66;}
 .mt-halloween-rules{margin:24px 0;padding:18px;border:1px solid #ffffff16;border-radius:16px;}.mt-halloween-rules summary{font-size:13px;cursor:pointer;color:#d8c6df;}
-.mt-theme-h26-harvest{background:linear-gradient(90deg,#211722e8,#21172260),url('assets/shop/halloween-harvest.svg') center/cover!important;}
-.mt-theme-h26-manor{background:linear-gradient(90deg,#131925e8,#13192560),url('assets/shop/halloween-manor.svg') center/cover!important;}
-.mt-frame-h26-thorns .mt-shop-avatar,.mt-frame-h26-thorns .mt-hero-avatar-ring{background:conic-gradient(#edc184,#9e562f,#f8d59c,#98552e,#edc184)!important;outline:2px dashed #d5a069;outline-offset:5px;box-shadow:0 0 25px #e2944b44;}
-.mt-frame-h26-spectral .mt-shop-avatar,.mt-frame-h26-spectral .mt-hero-avatar-ring{background:conic-gradient(#c6e5ec,#8990b8,#e9edff,#9cc9d9,#c6e5ec)!important;outline:2px solid #b4d9e5;outline-offset:5px;box-shadow:0 0 24px #b5dcec66,0 0 5px #e9e6ff;}
+.mt-theme-h26-harvest{background:linear-gradient(90deg,#171421d9,#17142155 72%,#17142120),url('assets/shop/halloween-profile/theme-h26-harvest.svg') center/cover!important;}
+.mt-theme-h26-manor{background:linear-gradient(90deg,#111827df,#11182758 72%,#11182720),url('assets/shop/halloween-profile/theme-h26-manor.svg') center/cover!important;}
+.mt-frame-h26-thorns .mt-shop-avatar,.mt-frame-h26-thorns .mt-hero-avatar-ring,
+.mt-frame-h26-spectral .mt-shop-avatar,.mt-frame-h26-spectral .mt-hero-avatar-ring{position:relative;overflow:visible!important;outline:0!important;box-shadow:none!important;}
+.mt-frame-h26-thorns .mt-shop-avatar:after,.mt-frame-h26-thorns .mt-hero-avatar-ring:after,
+.mt-frame-h26-spectral .mt-shop-avatar:after,.mt-frame-h26-spectral .mt-hero-avatar-ring:after{content:"";position:absolute;inset:-21%;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;z-index:3;}
+.mt-frame-h26-thorns .mt-shop-avatar:after,.mt-frame-h26-thorns .mt-hero-avatar-ring:after{background-image:url("assets/shop/halloween-profile/frame-h26-thorns.svg");}
+.mt-frame-h26-spectral .mt-shop-avatar:after,.mt-frame-h26-spectral .mt-hero-avatar-ring:after{background-image:url("assets/shop/halloween-profile/frame-h26-spectral.svg");}
 .mt-badge-h26-pumpkin .mt-shop-badge,.mt-badge-h26-keeper .mt-shop-badge{color:#f1c38e;border-color:#d5a16466;}.mt-badge-h26-bat .mt-shop-badge{color:#cbb6eb;border-color:#ac88dd66;}
+.mt-badge-owner .mt-shop-badge{color:#e8d08c;border-color:#d9bd6c88;background:linear-gradient(135deg,#102b40,#17233b);box-shadow:0 0 16px #75d6e522;}
 @media(max-width:599px){.mt-halloween-quests{grid-template-columns:1fr;}.mt-halloween-hero{padding:26px 20px;}}
 
 /* A shelf for discovering stories outside the personal library. */
