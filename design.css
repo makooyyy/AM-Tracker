@@ -2104,3 +2104,21 @@ html.mt-winter-site .mt-shop-page .mt-shop-cart-open>strong {color:#f3d9a1;}
 html.mt-winter-site body dialog.mt-shop-cart-dialog[open] {--shop-cart-line:#91b8d24d;background:#172b40;}
 html.mt-winter-site .mt-shop-cart-dialog header {background:var(--winter-button-snow),linear-gradient(140deg,#2c4a63,#172b40);}
 html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
+
+
+/* Refined classic profile ornament artwork — scene previews and legible small emblems. */
+.mt-hero.mt-theme-slate,.mt-shop-preview.mt-theme-slate,.mt-collection-art.mt-theme-slate{
+  background:linear-gradient(90deg,#171b22f2 0%,#20242bd1 45%,#20242b22 100%),url("assets/shop/profile/theme-slate.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-slate>.mt-hero-glow{display:none;}
+.mt-shop-swatch.mt-theme-slate .mt-shop-art,.mt-style-thumb.mt-theme-slate img{
+  object-fit:cover;object-position:center;width:100%;height:100%;padding:0;
+}
+.mt-badge-compass .mt-shop-badge{color:#f0d7a4;border-color:#d6ad6b77;background:linear-gradient(130deg,#24404a,#172632);}
+.mt-badge-moon .mt-shop-badge{color:#dce7ff;border-color:#b9c9ee77;background:linear-gradient(130deg,#263552,#151d32);}
+.mt-badge-dragon .mt-shop-badge{
+  color:#e4ffeb;border-color:#8ed6ad88;background:linear-gradient(130deg,#174638,#132b2c);
+}
+.mt-badge-dragon .mt-shop-badge>img{
+  width:29px;height:29px;filter:drop-shadow(0 0 4px #c7ffe0a6);
+}
