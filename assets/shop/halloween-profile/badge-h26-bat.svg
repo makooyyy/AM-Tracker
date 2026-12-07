@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><linearGradient id="night" x2=".2" y2="1"><stop stop-color="#55456f"/><stop offset=".55" stop-color="#25213d"/><stop offset="1" stop-color="#151a2d"/></linearGradient></defs>
-<circle cx="64" cy="64" r="58" fill="url(#night)" stroke="#cbb8ec" stroke-width="3"/><circle cx="64" cy="64" r="49" fill="none" stroke="#cbb8ec" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="3 4"/>
-<path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#e5d7ff" transform="translate(25 37) scale(.48)"/><path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#e5d7ff" transform="translate(103 91) scale(.48)"/>
-<path d="M64 27c-8 12-13 18-21 17-11-2-17-12-27-15l8 28-8 24 24-10 24 28 24-28 24 10-8-24 8-28c-10 3-16 13-27 15-8 1-13-5-21-17Z" fill="#b9a2df" stroke="#f0e5ff" stroke-width="3" stroke-linejoin="round"/>
-<path d="M45 58q7-7 14 0m10 0q7-7 14 0" fill="none" stroke="#2b2340" stroke-width="4" stroke-linecap="round"/><path d="M57 71q7 8 14 0" fill="none" stroke="#f6eaff" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M64 19a16 16 0 1 0 16 21A18 18 0 0 1 64 19Z" fill="#f3d9a8"/>
-</svg>
