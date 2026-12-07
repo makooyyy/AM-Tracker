@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><linearGradient id="obsidian" x2=".2" y2="1"><stop stop-color="#1b536d"/><stop offset=".5" stop-color="#10283f"/><stop offset="1" stop-color="#101b32"/></linearGradient><linearGradient id="crown" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".45" stop-color="#e0b65e"/><stop offset="1" stop-color="#9b663d"/></linearGradient></defs>
-<path d="M64 4 109 21 124 64 107 108 64 124 21 107 4 64 21 21Z" fill="url(#obsidian)" stroke="url(#crown)" stroke-width="3.5"/>
-<path d="M64 12 101 27 116 64 101 101 64 116 27 101 12 64 27 27Z" fill="none" stroke="#bce9f4" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="2 4"/>
-<path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#fff0b5" transform="translate(25 39) scale(.5)"/><path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#fff0b5" transform="translate(103 89) scale(.5)"/>
-<path d="m36 51 8-23 20 14 20-14 8 23-8 25H44Z" fill="url(#crown)" stroke="#fff1bd" stroke-width="2.5" stroke-linejoin="round"/><circle cx="44" cy="28" r="5" fill="#e8faff" stroke="#fff0b5" stroke-width="2"/><circle cx="84" cy="28" r="5" fill="#e8faff" stroke="#fff0b5" stroke-width="2"/><circle cx="64" cy="42" r="6" fill="#91d8eb" stroke="#fff0b5" stroke-width="2"/><path d="M44 76h40l-5 8H49Z" fill="#a96e43" stroke="#ffe5a7" stroke-width="2"/>
-<path d="M42 96h44" stroke="#a9e3ef" stroke-width="2" stroke-linecap="round"/><text x="64" y="108" text-anchor="middle" fill="#eafaff" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2">OWNER</text>
-</svg>
