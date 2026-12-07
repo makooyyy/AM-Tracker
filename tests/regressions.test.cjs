@@ -1046,3 +1046,20 @@ test('seven achievement profile rewards are mapped, earned by their original ach
   assert.match(app,/Features\.shopItem\(a\.reward\)/);
   assert.match(app,/if\(item\.eventOnly\)return !!state\.unlockedAchievements\[item\.eventOnly\]/);
 });
+
+
+test('winter library widget keeps its compact slot while exposing a clear seasonal status', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'winter.css'), 'utf8');
+  assert.match(app,/function renderWinterLibraryEvent\(\)/);
+  assert.match(app,/data-winter-go aria-label=/);
+  assert.match(app,/Подарок ждёт/);
+  assert.match(app,/winterFlakes\(state\.winter\.flakes\)/);
+  assert.match(app,/mt-winter-snowglobe/);
+  assert.match(css,/Refined winter library widget skin/);
+  assert.match(css,/has-daily-gift/);
+  assert.match(css,/grid-row:span 2/);
+});

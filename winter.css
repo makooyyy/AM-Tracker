@@ -2608,3 +2608,48 @@ html.mt-winter-site .mt-shop-redesign .mt-shop-card-actions button:disabled {bac
 .mt-winter-shop-redesign .mt-winter-cosmetic-actions {display:flex;gap:5px;margin:0;}
 .mt-winter-shop-redesign .mt-winter-cosmetic-actions button {flex:1 1 98px;width:auto;margin:0;padding-inline:5px;font-size:12px;}
 .mt-winter-shop-redesign .mt-winter-cosmetic-actions button[aria-pressed=true] {border-color:#e5cc98;color:#ffe1a3;}
+
+
+/* Refined winter library widget skin. Geometry and grid placement intentionally unchanged. */
+.mt-winter-library-header .mt-winter-library-event{
+  border:1px solid #9bcce45c;
+  background:
+    radial-gradient(ellipse at 86% 12%,#b5e5ff45,transparent 58%),
+    radial-gradient(ellipse at 12% 100%,#7ba8d12b,transparent 62%),
+    linear-gradient(145deg,#294b67 0%,#1b354f 54%,#14283d 100%);
+  box-shadow:inset 0 1px #effaff35,inset 0 -1px #07172570,0 3px 12px #06132138;
+  text-align:left;color:#f2f8fc;
+}
+.mt-winter-library-header .mt-winter-library-event.has-daily-gift{
+  border-color:#e4c78b9c;
+  background:
+    radial-gradient(ellipse at 88% 12%,#f3d79a4a,transparent 58%),
+    radial-gradient(ellipse at 12% 100%,#a7d9f02b,transparent 62%),
+    linear-gradient(145deg,#36536c 0%,#203b54 54%,#172b40 100%);
+}
+.mt-winter-library-header .mt-library-widget-icon{
+  border-color:#c3e8f38a;
+  background:linear-gradient(145deg,#527b98,#31536e);
+  color:#e8f8ff;
+  box-shadow:inset 0 1px #ffffff38,0 2px 8px #07172555;
+}
+.mt-winter-library-header .mt-library-widget-copy strong{
+  color:#f5fbff;text-shadow:0 1px 8px #0613219c;letter-spacing:-.025em;
+}
+.mt-winter-library-header .mt-library-widget-copy small{
+  color:#c8e8f6;text-shadow:0 1px 5px #061321a8;
+}
+.mt-winter-library-header .mt-winter-library-event.has-daily-gift .mt-library-widget-copy small{color:#ffe0a4;}
+.mt-winter-library-header .mt-winter-snowglobe{
+  opacity:.86;
+  filter:drop-shadow(0 2px 8px #07152299) saturate(1.12);
+}
+.mt-winter-library-header .mt-winter-library-event::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 1.8px),
+    radial-gradient(circle at 39% 72%,#c9edff 0 1px,transparent 2px),
+    radial-gradient(circle at 74% 28%,#fff 0 1px,transparent 1.8px),
+    linear-gradient(110deg,transparent 0 58%,#d8f2ff0a 58% 59%,transparent 59%);
+}
+.mt-winter-library-header .mt-library-widget-arrow{color:#e8f7ff;opacity:.9;}
+.mt-winter-library-header .mt-winter-library-event.has-daily-gift .mt-library-widget-arrow{color:#ffe2a8;}
