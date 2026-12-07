@@ -934,3 +934,28 @@ test('Advent calendar uses uniform cells and labels its visual states', () => {
   assert.match(html, /Бонусный день/);
   assert.match(html, /aria-current="date"/);
 });
+
+
+test('Halloween event ornaments and owner badge use detailed profile artwork', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const f = require('../features.js');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'design.css'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
+  const ids = [
+    'badge-h26-pumpkin', 'badge-h26-bat', 'badge-h26-keeper',
+    'frame-h26-thorns', 'frame-h26-spectral',
+    'theme-h26-harvest', 'theme-h26-manor', 'badge-owner'
+  ];
+  const items = ids.map(id => f.shopItem(id));
+  assert.equal(items.length, 8);
+  for (const item of items) {
+    assert.ok(item && item.image, 'Missing artwork mapping: ' + item?.id);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', item.image)), 'Missing artwork file: ' + item.image);
+  }
+  assert.match(css, /halloween-profile\/frame-h26-thorns\.svg/);
+  assert.match(css, /halloween-profile\/frame-h26-spectral\.svg/);
+  assert.match(css, /halloween-profile\/theme-h26-harvest\.svg/);
+  assert.match(css, /halloween-profile\/theme-h26-manor\.svg/);
+  for (const item of items) assert.ok(sw.includes('./' + item.image), 'Missing offline cache entry: ' + item.image);
+});

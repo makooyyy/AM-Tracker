@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="enamel" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#56304b"/><stop offset=".48" stop-color="#211c35"/><stop offset="1" stop-color="#111827"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".32" stop-color="#e5a65b"/><stop offset=".68" stop-color="#9d593c"/><stop offset="1" stop-color="#f8d48e"/></linearGradient>
+ <linearGradient id="pumpkin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc16d"/><stop offset=".5" stop-color="#e87532"/><stop offset="1" stop-color="#9c3d2e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M64 3 106 18 125 60 109 105 64 125 19 107 3 64 20 20Z" fill="#100f1b" stroke="url(#gold)" stroke-width="3.5"/>
+<path d="M64 10 101 24 118 63 103 101 64 118 25 102 10 64 26 25Z" fill="url(#enamel)" stroke="#f4c985" stroke-opacity=".52" stroke-width="1.2"/>
+<path d="M64 17 96 30 110 64 96 96 64 111 32 97 18 64 32 31Z" fill="none" stroke="#f7d8a0" stroke-opacity=".34" stroke-dasharray="2 4"/>
+<g fill="#ffe5ae"><path d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" transform="translate(29 36)"/><path d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" transform="translate(99 91) scale(.8)"/></g>
+<g filter="url(#glow)" transform="translate(64 65)">
+ <path d="M-5-25q-2-12 9-16 8 10 0 19" fill="none" stroke="#9eaa67" stroke-width="5" stroke-linecap="round"/>
+ <path d="M-31-5q-4-22 13-25 12-4 18 7 9-13 22-7 17 5 13 25 7 25-15 32-19 8-39-1-20-10-12-31Z" fill="url(#pumpkin)" stroke="#ffd28c" stroke-width="2.2"/>
+ <path d="M-16-26q-8 21 0 47M0-30q-5 25 0 57M16-26q8 21 0 47" fill="none" stroke="#8d3e31" stroke-width="2.6" opacity=".8"/>
+ <path d="m-17-5 11 8-12 8Zm34 0L6 3l12 8Z" fill="#261b2b"/>
+ <path d="M-11 20q11-12 22 0" fill="none" stroke="#4b202d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-25-10q-8 4-10 14m70-14q8 4 10 14" fill="none" stroke="#ffe0a0" stroke-width="2" opacity=".7"/>
+</g>
+<circle cx="64" cy="64" r="57" fill="none" stroke="#fff0c8" stroke-opacity=".18"/>
+</svg>
