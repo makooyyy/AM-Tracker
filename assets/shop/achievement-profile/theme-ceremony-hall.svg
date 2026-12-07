@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="t d"><title id="t">Зал церемоний</title><desc id="d">Парадный зал с глубокими бордовыми занавесями, золотой сценой и двенадцатью подсвеченными медальонами.</desc><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#261522"/><stop offset=".55" stop-color="#492238"/><stop offset="1" stop-color="#1b1424"/></linearGradient><linearGradient id="curtain" x2="1" y2="0"><stop stop-color="#3b142c"/><stop offset=".25" stop-color="#8d2947"/><stop offset=".5" stop-color="#52182f"/><stop offset=".75" stop-color="#9c3450"/><stop offset="1" stop-color="#321327"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0b5"/><stop offset=".5" stop-color="#d9a64e"/><stop offset="1" stop-color="#7e4c2c"/></linearGradient><radialGradient id="lamp"><stop stop-color="#fff1b9" stop-opacity=".85"/><stop offset="1" stop-color="#f2bc67" stop-opacity="0"/></radialGradient><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect width="900" height="420" fill="url(#wall)"/><path d="M0 0h900v40H0z" fill="#140f1b"/><path d="M0 0Q140 100 90 420H0Zm900 0Q760 100 810 420h90Z" fill="url(#curtain)"/><path d="M0 0Q120 80 75 420M900 0Q780 80 825 420" fill="none" stroke="#d68b73" stroke-opacity=".35" stroke-width="8"/>
+<path d="M85 0h730v310H85Z" fill="#291a2b" stroke="url(#gold)" stroke-width="5"/><path d="M105 20h690v275H105Z" fill="#3c2036" stroke="#c58d55" stroke-opacity=".55" stroke-width="2"/>
+<path d="M120 32q90 48 180 0t180 0 180 0 120 0v45q-90 55-180 0t-180 0-180 0-120 0Z" fill="url(#curtain)"/>
+<path d="M105 300h690v22H105Z" fill="url(#gold)"/><path d="M0 355 900 355v65H0Z" fill="#130f1b"/><path d="M105 323 450 370 795 323" fill="none" stroke="#dcae6c" stroke-opacity=".45" stroke-width="3"/>
+<g fill="url(#lamp)" filter="url(#blur)"><circle cx="180" cy="125" r="50"/><circle cx="360" cy="125" r="50"/><circle cx="540" cy="125" r="50"/><circle cx="720" cy="125" r="50"/></g>
+<g stroke="url(#gold)" stroke-width="3" fill="#402039">
+<g transform="translate(180 125)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(360 125)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(540 125)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(720 125)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(180 225)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(360 225)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(540 225)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(720 225)"><circle r="28" fill="url(#gold)" opacity=".2"/><circle r="21"/><path d="M0-12 4-4 13 0 4 4 0 13-4 4-13 0-4-4Z" fill="#f4d28d"/></g>
+<g transform="translate(270 300)"><circle r="23"/><path d="M0-11 4-3 12 0 4 3 0 11-4 3-12 0-4-3Z" fill="#f4d28d"/></g>
+<g transform="translate(390 300)"><circle r="23"/><path d="M0-11 4-3 12 0 4 3 0 11-4 3-12 0-4-3Z" fill="#f4d28d"/></g>
+<g transform="translate(510 300)"><circle r="23"/><path d="M0-11 4-3 12 0 4 3 0 11-4 3-12 0-4-3Z" fill="#f4d28d"/></g>
+<g transform="translate(630 300)"><circle r="23"/><path d="M0-11 4-3 12 0 4 3 0 11-4 3-12 0-4-3Z" fill="#f4d28d"/></g></g>
+<path d="M0 410h900" stroke="#d6a85c" stroke-opacity=".55" stroke-width="4"/><g fill="#ffe5a7"><circle cx="100" cy="345" r="3"/><circle cx="800" cy="345" r="3"/></g></svg>
