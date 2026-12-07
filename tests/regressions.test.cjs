@@ -934,3 +934,33 @@ test('Advent calendar uses uniform cells and labels its visual states', () => {
   assert.match(html, /Бонусный день/);
   assert.match(html, /aria-current="date"/);
 });
+
+
+test('Halloween event cosmetics and exclusive owner badge have matching artwork', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const f = require('../features.js');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'design.css'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'service-worker.js'), 'utf8');
+  const halloweenIds = f.halloweenQuests.map(quest => quest.reward);
+  assert.equal(halloweenIds.length, 7);
+  for (const id of halloweenIds) {
+    const item = f.shopItem(id);
+    assert.ok(item, 'missing shop item: ' + id);
+    const expected = item.kind === 'theme'
+      ? 'assets/shop/halloween-' + id.split('-').pop() + '.svg'
+      : 'assets/shop/halloween-profile/' + id + '.svg';
+    assert.equal(item.image, expected, 'wrong artwork mapping: ' + id);
+    const asset = path.join(__dirname, '..', expected);
+    assert.ok(fs.existsSync(asset), 'missing artwork file: ' + expected);
+    assert.match(fs.readFileSync(asset, 'utf8'), /<svg[\s>]/);
+    assert.ok(sw.includes('./' + expected), 'asset is not included in the offline cache: ' + expected);
+  }
+  const owner = f.shopItem('badge-owner');
+  assert.equal(owner.image, 'assets/shop/profile/badge-owner.svg');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', owner.image)));
+  assert.ok(sw.includes('./' + owner.image));
+  assert.match(css, /mt-frame-h26-thorns[\s\S]*?frame-h26-thorns\.svg/);
+  assert.match(css, /mt-frame-h26-spectral[\s\S]*?frame-h26-spectral\.svg/);
+  assert.match(css, /mt-badge-owner \.mt-shop-badge>img/);
+});
