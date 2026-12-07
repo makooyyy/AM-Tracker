@@ -1,22 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-<defs>
- <linearGradient id="thornMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a2"/><stop offset=".25" stop-color="#c98149"/><stop offset=".55" stop-color="#74434b"/><stop offset=".8" stop-color="#d7a56a"/><stop offset="1" stop-color="#fff0c2"/></linearGradient>
- <linearGradient id="vine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5bd83"/><stop offset=".5" stop-color="#52634e"/><stop offset="1" stop-color="#283d3a"/></linearGradient>
- <radialGradient id="ember"><stop stop-color="#fff0b8"/><stop offset=".35" stop-color="#f2a04f"/><stop offset="1" stop-color="#9e453b" stop-opacity="0"/></radialGradient>
- <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
-</defs>
-<circle cx="120" cy="120" r="91" fill="none" stroke="#1b1726" stroke-width="18"/>
-<circle cx="120" cy="120" r="94" fill="none" stroke="url(#thornMetal)" stroke-width="6"/>
-<circle cx="120" cy="120" r="103" fill="none" stroke="#f4d19b" stroke-opacity=".58" stroke-width="1.4" stroke-dasharray="2 6"/>
-<circle cx="120" cy="17" r="15" fill="url(#ember)" filter="url(#soft)"/><circle cx="220" cy="139" r="13" fill="url(#ember)" filter="url(#soft)"/>
-<path d="M48 51Q24 78 46 100t-3 49q25 22 44 3t34 17q31-19 18-47t36-47q-13-31-43-25t-48-25Q62 31 48 51Z" fill="none" stroke="url(#vine)" stroke-width="5" stroke-linecap="round"/>
-<path d="M49 51l-15-16 25 5-3-23 15 23m93 18 21-10-8 24 22 8-25 3m-115 73-19 14 25 1-3 22 17-18m63 12 7 22 10-20 20 8-12-23" fill="none" stroke="url(#thornMetal)" stroke-width="3.5" stroke-linejoin="round"/>
-<g fill="url(#vine)" stroke="#c6bd8b" stroke-width="1.2">
- <path d="M43 77q-24-20-27 4 13 15 27-4Z"/><path d="M190 55q25-20 28 4-13 15-28-4Z"/>
- <path d="M47 164q-25 12-12 30 17-3 12-30Z"/><path d="M188 164q24 12 11 30-17-3-11-30Z"/>
-</g>
-<g fill="url(#thornMetal)">
- <path d="m38 46-17-21 26 8Zm164 18 19-16-7 27ZM48 181l-13 27 24-16Zm143-3 20 24-27-10Z"/>
-</g>
-<g fill="#f5c27c" stroke="#7b403d" stroke-width="1.5"><circle cx="46" cy="47" r="5"/><circle cx="194" cy="53" r="4"/><circle cx="52" cy="190" r="4"/><circle cx="187" cy="188" r="5"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title">
+<title id="title">Терновый фонарь</title>
+<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe5ae"/><stop offset=".22" stop-color="#bd7549"/><stop offset=".5" stop-color="#563e4b"/><stop offset=".78" stop-color="#d49a5e"/><stop offset="1" stop-color="#fff0c7"/></linearGradient><linearGradient id="vine" x2="1" y2="1"><stop stop-color="#b5bf83"/><stop offset=".5" stop-color="#52634d"/><stop offset="1" stop-color="#283d38"/></linearGradient><radialGradient id="ember"><stop stop-color="#fff1bd"/><stop offset=".35" stop-color="#f6a14e"/><stop offset="1" stop-color="#e87536" stop-opacity="0"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<circle cx="120" cy="120" r="91" fill="none" stroke="#171725" stroke-width="19"/>
+<circle cx="120" cy="120" r="94" fill="none" stroke="url(#metal)" stroke-width="7"/>
+<circle cx="120" cy="120" r="104" fill="none" stroke="#f6d5a1" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="2 6"/>
+<path d="M43 48Q13 75 37 105q-18 27 8 50t-1 45M196 43q28 25 6 55 22 25-3 49 16 28-12 48" fill="none" stroke="url(#vine)" stroke-width="7" stroke-linecap="round"/>
+<g fill="none" stroke="url(#vine)" stroke-width="4" stroke-linecap="round"><path d="m34 82 22-8-7-20m-8 74 26-5-3-20m-15 76 22-14-1-20m133-78-23-8 7-20m18 76-25-5 3-20m14 76-22-14 1-20"/></g>
+<g fill="#6e8055"><path d="m51 53 12 3-8 12Z"/><path d="m53 151 12 4-11 10Z"/><path d="m188 53-12 3 8 12Z"/><path d="m187 151-12 4 11 10Z"/></g>
+<g transform="translate(120 18)"><circle r="23" fill="url(#ember)" filter="url(#glow)"/><path d="M-13 5Q-16-9 0-17 16-9 13 5 10 18 0 19-10 18-13 5Z" fill="#d8793e" stroke="#ffe1a3" stroke-width="2"/><path d="M-3-15q2-9 10-9l-3 11" fill="#64764e"/><path d="m-8 1 7 5-7 5m16-10L1 6l7 5" fill="none" stroke="#fff0b9" stroke-width="2.5"/></g>
+<g fill="#f8d99d"><path d="M0-9Q1-2 9 0 1 2 0 9-1 2-9 0-1-2 0-9Z" transform="translate(45 32)"/><path d="M0-9Q1-2 9 0 1 2 0 9-1 2-9 0-1-2 0-9Z" transform="translate(196 205) scale(.7)"/></g>
+<path d="M61 194q-18-21-3-35 19 10 13 27 16-13 25-4-10 22-35 12Zm118-148q18-20 29-3-9 19-26 15 15 12 7 23-22-7-10-35Z" fill="#52634d" stroke="#b4bc83" stroke-width="1.5"/>
 </svg>
