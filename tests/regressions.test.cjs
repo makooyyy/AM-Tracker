@@ -1004,7 +1004,7 @@ test('profile ornament redesigns preserve shop mappings and offline artwork', ()
   assert.match(css, /theme-slate\.svg/);
   assert.match(css, /frame-h26-spectral\.svg/);
   assert.match(css, /badge-dragon \.mt-shop-badge>img/);
-  assert.ok(sw.includes('CACHE_PREFIX + "230"'));
+  assert.ok(sw.includes('CACHE_PREFIX + "231"'));
   for (const id of ids) {
     const item = f.shopItem(id);
     if (!item.image.endsWith('.svg')) continue;
