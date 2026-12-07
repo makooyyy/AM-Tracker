@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#151a31"/><stop offset=".55" stop-color="#39253e"/><stop offset="1" stop-color="#75423f"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b3438"/><stop offset="1" stop-color="#171a27"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff0ca" stop-opacity=".9"/><stop offset="1" stop-color="#f0b77a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pumpkin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6ad5c"/><stop offset="1" stop-color="#9c482f"/></linearGradient>
+</defs>
+<rect width="900" height="410" fill="url(#sky)"/>
+<circle cx="715" cy="103" r="118" fill="url(#moon)"/><circle cx="715" cy="103" r="48" fill="#f4dfb7" opacity=".82"/>
+<path d="M0 280Q160 220 315 276t280-4 305 12v126H0Z" fill="#302538"/><path d="M0 320q190-60 365-8t535-12v110H0Z" fill="url(#ground)"/>
+<g fill="#151a27"><path d="m80 278 26-130 28 130Zm34-88 30-92 22 92Zm-66 15 25-70 22 70Zm700 78 33-170 35 170Zm40-111 24-82 24 82Zm-65 33 23-76 25 76Z"/></g>
+<g stroke="#c38a58" stroke-width="3" fill="none" opacity=".8"><path d="M88 270q-9-75 38-126m-25 89q-33-45-49-53m54 20q29-36 49-41M797 267q-4-88 46-139m-27 94q-29-39-45-45m51 16q26-32 44-39"/></g>
+<g transform="translate(245 305)"><path d="M-11-26q-5-20 11-27 16 7 11 27" fill="#75804e"/><ellipse rx="39" ry="29" fill="url(#pumpkin)"/><ellipse rx="19" ry="29" fill="none" stroke="#8b452e" stroke-width="3"/><path d="m-15-4 9 7-10 6Zm30 0-9 7 10 6Z" fill="#281d29"/><path d="M-10 16q10-10 20 0" fill="none" stroke="#4b2630" stroke-width="3"/></g>
+<g transform="translate(630 327) scale(1.25)"><path d="M-9-24q-4-17 9-22 14 6 9 22" fill="#748052"/><ellipse rx="34" ry="25" fill="url(#pumpkin)"/><path d="M-12-3 0 5 12-3" fill="none" stroke="#452431" stroke-width="4"/></g>
+<g fill="#ffe2ae" opacity=".8"><circle cx="156" cy="82" r="2"/><circle cx="351" cy="117" r="1.5"/><circle cx="482" cy="61" r="2"/><circle cx="566" cy="158" r="1.3"/><circle cx="832" cy="43" r="2"/></g>
+<path d="M0 390q190-26 360-4t540-6" fill="none" stroke="#d38a54" stroke-opacity=".42" stroke-width="2"/>
+</svg>
