@@ -959,3 +959,31 @@ test('Halloween event ornaments and owner badge use detailed profile artwork', (
   assert.match(css, /halloween-profile\/theme-h26-manor\.svg/);
   for (const item of items) assert.ok(sw.includes('./' + item.image), 'Missing offline cache entry: ' + item.image);
 });
+
+
+test('refreshed Halloween and owner artwork has authored vector scenes and distinct ornament palettes', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const files = [
+    'assets/shop/halloween-profile/theme-h26-harvest.svg',
+    'assets/shop/halloween-profile/theme-h26-manor.svg',
+    'assets/shop/halloween-profile/frame-h26-thorns.svg',
+    'assets/shop/halloween-profile/frame-h26-spectral.svg',
+    'assets/shop/halloween-profile/badge-h26-pumpkin.svg',
+    'assets/shop/halloween-profile/badge-h26-bat.svg',
+    'assets/shop/halloween-profile/badge-h26-keeper.svg',
+    'assets/shop/profile/badge-owner.svg'
+  ];
+  for (const file of files) {
+    const svg = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(svg, /<svg[^>]+viewBox=/, file);
+    assert.match(svg, /<title[^>]*>[^<]+<\\/title>/, file);
+    assert.doesNotMatch(svg, /<image\\s/, file);
+  }
+  const css = fs.readFileSync(path.join(root, 'design.css'), 'utf8');
+  assert.match(css, /\.mt-shop-swatch:is\(\.mt-theme-h26-harvest,\.mt-theme-h26-manor\)/);
+  assert.match(css, /\.mt-shop-swatch:is\(\.mt-frame-h26-thorns,\.mt-frame-h26-spectral,\.mt-badge-h26-pumpkin,\.mt-badge-h26-bat,\.mt-badge-h26-keeper,\.mt-badge-owner\)/);
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  assert.match(sw, /CACHE_PREFIX \\+ "229"/);
+});
