@@ -978,12 +978,12 @@ test('refreshed Halloween and owner artwork has authored vector scenes and disti
   for (const file of files) {
     const svg = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(svg, /<svg[^>]+viewBox=/, file);
-    assert.match(svg, /<title[^>]*>[^<]+<\\/title>/, file);
-    assert.doesNotMatch(svg, /<image\\s/, file);
+    assert.ok(svg.includes("<title") && svg.includes("</title>"), file);
+    assert.ok(!svg.includes("<image "), file);
   }
   const css = fs.readFileSync(path.join(root, 'design.css'), 'utf8');
   assert.match(css, /\.mt-shop-swatch:is\(\.mt-theme-h26-harvest,\.mt-theme-h26-manor\)/);
   assert.match(css, /\.mt-shop-swatch:is\(\.mt-frame-h26-thorns,\.mt-frame-h26-spectral,\.mt-badge-h26-pumpkin,\.mt-badge-h26-bat,\.mt-badge-h26-keeper,\.mt-badge-owner\)/);
   const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
-  assert.match(sw, /CACHE_PREFIX \\+ "229"/);
+  assert.ok(sw.includes('CACHE_PREFIX + "229"'));
 });
