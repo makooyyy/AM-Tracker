@@ -1960,7 +1960,9 @@ html.mt-large-text .mt-profile-page :is(.mt-profile-collection-link,.mt-profile-
 .mt-profile-season {display:grid;gap:5px;padding:12px;margin:8px 0;border:1px solid #a68e6266;border-radius:16px;background:#18283a;}
 .mt-profile-season strong {color:#efd49a;}
 .mt-profile-season progress {width:100%;height:7px;accent-color:#efd49a;}
-.mt-update-current {margin:12px 0;padding:14px;border:1px solid #92bed867;border-radius:18px;background:#193249;}
+html.mt-winter-site .mt-update-current {border-color:#92bed867;background:var(--winter-button-snow),radial-gradient(ellipse at 100% 0,#385872,transparent 72%),#172c41;}
+html.mt-winter-site .mt-update-current-version {color:#f9dd9f;background:#e8c98a16;}
+html.mt-winter-site .mt-update-current-label {color:#b6d2e6;}
 .mt-update-timeline {display:grid;gap:9px;padding-left:9px;border-left:1px solid #6588a577;}
 @media (max-width:600px) {
   html.mt-winter-site [data-view="library"] .mt-grid:not(.mt-library-list),
@@ -2304,7 +2306,7 @@ html.mt-winter-site .mt-title-back-row #back-btn {
 .mt-detail-body.mt-title-card-v2 {gap:10px;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
 .mt-title-card-v2 .mt-title-card-hero {
   isolation:isolate;position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:7px;
-  padding:33px 12px 13px;margin:0;border-radius:20px;
+  padding:9px 12px 13px;margin:0;border-radius:20px;
   background:radial-gradient(ellipse at 63% 0%,#436b855e,transparent 58%),linear-gradient(145deg,#1d374d,#0c1928 80%);
 }
 .mt-title-card-hero:has(.mt-title-actions-menu[open]) {z-index:6;}
@@ -2312,7 +2314,8 @@ html.mt-winter-site .mt-title-back-row #back-btn {
   content:"";position:absolute;inset:9px 36% auto 36%;height:8px;pointer-events:none;
   background:var(--winter-garland);
 }
-.mt-title-card-hero>.mt-section-eyebrow {position:absolute;top:11px;left:13px;font-size:10px;}
+.mt-title-card-toolbar {display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;grid-column:1/-1;}
+.mt-title-card-toolbar>.mt-section-eyebrow {font-size:10px;}
 .mt-title-card-cover {
   position:relative;isolation:isolate;width:clamp(100px,34vw,145px);aspect-ratio:2/3;overflow:hidden;
   border:1px solid #94b5cd82;border-radius:13px;background:#102338;box-shadow:0 7px 22px #090f2166;
@@ -2328,10 +2331,10 @@ html.mt-winter-site .mt-title-back-row #back-btn {
 .mt-title-card-hero .mt-winter-title-copy h1 {font-size:clamp(21px,6.6vw,32px);line-height:1.16;}
 .mt-title-card-hero .mt-title-design-meta {justify-content:center;align-items:center;flex-wrap:wrap;}
 .mt-title-card-hero :is(.mt-status-badge,.mt-type-badge) {min-height:31px;max-width:100%;margin:0;padding:3px 8px;font-size:11px;}
-.mt-title-card-actions {position:absolute;z-index:3;top:33px;right:9px;display:flex;gap:4px;}
+.mt-title-card-actions {position:relative;z-index:3;display:flex;gap:4px;}
 .mt-title-card-v2 svg:not(.mt-radar-panel>svg) {flex-shrink:0;}
 html.mt-winter-site .mt-title-card-actions>button,.mt-title-card-actions .mt-title-actions-menu>summary {
-  box-sizing:border-box;display:grid;place-items:center;min-height:44px;width:44px;margin:0;padding:0;
+  box-sizing:border-box;display:grid;place-content:center;place-items:center;min-height:44px;width:44px;margin:0;padding:0;
   border:1px solid #83a6bf6c;border-radius:11px;background:#101e2de8;color:#dcf0fd;cursor:pointer;
 }
 .mt-title-card-actions svg {width:17px;height:17px;}
@@ -2424,15 +2427,10 @@ html.mt-winter-site .mt-title-card-v2 .mt-title-recent-row {
 html.mt-winter-site .mt-title-card-v2 .mt-rating-save {bottom:calc(65px + env(safe-area-inset-bottom));}
 @media(min-width:850px) {
   .mt-detail-body.mt-title-card-v2 {padding-bottom:32px;}
-  .mt-title-card-v2 .mt-title-card-hero {grid-template-columns:145px minmax(0,1fr) 94px;padding:32px 16px 16px;align-items:center;}
+  .mt-title-card-v2 .mt-title-card-hero {grid-template-columns:145px minmax(0,1fr);padding:9px 16px 16px;align-items:center;}
   .mt-title-card-hero .mt-winter-title-copy {justify-items:start;text-align:start;}
   .mt-title-card-hero .mt-title-design-meta {justify-content:flex-start;}
-  .mt-title-card-actions {position:relative;top:auto;right:auto;align-self:start;}
   html.mt-winter-site .mt-title-card-v2 .mt-rating-save {bottom:0;}
-}
-@media(max-width:350px) {
-  .mt-title-card-actions {gap:2px;right:6px;}
-  html.mt-winter-site .mt-title-card-actions>button,.mt-title-card-actions .mt-title-actions-menu>summary {width:39px;}
 }
 
 /* Winter criterion editor. */
@@ -2520,3 +2518,60 @@ html.mt-winter-site .mt-tabbar-inner::after {
   content:"";position:absolute;inset:-1px 7% auto;height:6px;pointer-events:none;
   background:var(--winter-button-snow);opacity:.67;
 }
+
+html.mt-winter-site .mt-shop-redesign {--shop-edge:#8cb9d255;--shop-accent:#a9d9ef;}
+html.mt-winter-site .mt-shop-redesign .mt-shop-heading {
+  align-items:end;padding:14px;
+  background:linear-gradient(90deg,#102235ed 15%,#132b41a8 100%),url("assets/shop/winter-valley.svg") center 48% / cover;
+}
+html.mt-winter-site .mt-shop-redesign :is(.mt-shop-controls,.mt-shop-collections) {background:#172b3f;border-color:var(--shop-edge);}
+html.mt-winter-site .mt-shop-redesign .mt-shop-filters button[aria-pressed=true],
+.mt-winter-shop-redesign .mt-winter-shop-filters button[aria-pressed=true] {
+  background:var(--winter-button-snow),linear-gradient(125deg,#d9effa,#9bcfe7 58%,#e7d3a4);
+  border-color:#d6e5e8;color:#14283a;box-shadow:none;
+}
+html.mt-winter-site .mt-shop-redesign .mt-shop-card-actions button:disabled {background:#101f30;color:#abc6db;opacity:1;}
+.mt-winter-shop-redesign .mt-winter-shop-head {padding:12px;border:1px solid #91bfdb55;border-radius:16px;background:var(--winter-button-snow),linear-gradient(145deg,#294b65,#132538);}
+.mt-winter-shop-redesign .mt-winter-shop-head h3 {margin:4px 0 8px;line-height:1.15;}
+.mt-winter-shop-redesign .mt-winter-shop-head .mt-winter-shop-closed {color:#f7d8a4;}
+.mt-winter-shop-redesign .mt-winter-balances {gap:6px;margin:0;}
+.mt-winter-shop-redesign .mt-winter-balances>span {min-width:0;padding:7px 8px;}
+.mt-winter-shop-redesign .mt-winter-balances>span:first-child {background:#a7d7f11c;border-color:#abeeff66;}
+.mt-winter-shop-redesign .mt-winter-balances>span b {overflow-wrap:anywhere;}
+.mt-winter-shop-redesign .mt-winter-shop-filters {display:flex;flex-wrap:wrap;overflow:visible;margin:9px 0;padding:0;gap:4px;}
+.mt-winter-shop-redesign .mt-winter-shop-filters button {display:flex;justify-content:center;align-items:center;gap:4px;flex:1 0 auto;min-height:44px;padding:5px 7px;border-radius:10px;font-size:12px;}
+.mt-winter-shop-redesign .mt-winter-shop-filters svg {width:14px;height:14px;}
+.mt-winter-shop-grid {display:grid;grid-template-columns:1fr;gap:8px;}
+@media(min-width:700px) {.mt-winter-shop-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+.mt-winter-shop-redesign .mt-winter-shop-item {
+  --product-accent:#a8defa;display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:10px;
+  border:1px solid color-mix(in srgb,var(--product-accent) 34%,#294452);border-radius:14px;
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--product-accent) 13%,transparent),transparent 65%),#14283c;
+}
+.mt-winter-shop-redesign .mt-winter-shop-item[data-winter-kind="snowflake"] {--product-accent:#ffde9a;}
+.mt-winter-shop-redesign .mt-winter-shop-item[data-winter-kind="surprise"] {--product-accent:#deccff;}
+.mt-winter-shop-redesign .mt-winter-shop-item.is-owned {opacity:1;}
+.mt-winter-shop-product {display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start;gap:8px;min-width:0;}
+.mt-winter-product-art {
+  display:grid;place-items:center;width:54px;aspect-ratio:1;border:1px solid #a6d7f267;border-radius:11px;
+  background:radial-gradient(ellipse at 30% 0,var(--product-accent),transparent 135%),#17304a;color:#142536;overflow:hidden;
+}
+.mt-winter-product-art img {width:100%;height:100%;min-height:0;object-fit:contain;display:block;}
+.mt-winter-shop-item[data-winter-kind="theme"] .mt-winter-product-art img,.mt-winter-shop-item[data-winter-kind="bundle"] .mt-winter-product-art img {object-fit:cover;}
+.mt-winter-product-art svg {width:26px;height:26px;}
+.mt-winter-shop-item-main h4 {margin:0;font:800 15px/1.22 Manrope,system-ui,sans-serif;overflow-wrap:anywhere;}
+.mt-winter-shop-redesign .mt-winter-shop-item-main p {font-size:12px;line-height:1.35;}
+.mt-winter-shop-redesign .mt-winter-shop-item-main small {font-size:11px;color:#b0d1e6;}
+.mt-winter-product-info {padding:0 7px;border-radius:8px;background:#0818286e;color:#bcd3e6;font-size:12px;}
+.mt-winter-product-info summary {padding:10px 0;min-height:40px;line-height:20px;cursor:pointer;}
+.mt-winter-product-info p,.mt-winter-product-info ul {margin:0 0 8px;}
+.mt-winter-shop-redesign .mt-winter-shop-action {display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,62%);align-items:center;gap:4px;width:100%;min-width:0;margin-top:auto;}
+.mt-winter-shop-redesign .mt-winter-shop-action>b {font-size:13px;white-space:normal;}
+.mt-winter-shop-redesign .mt-winter-shop-item .mt-winter-shop-action button {min-height:44px;width:100%;min-width:0;margin:0;padding:5px 3px;font-size:12px;white-space:normal;}
+.mt-winter-shop-redesign .mt-winter-shop-item .mt-winter-shop-action button:disabled {opacity:1;color:#b0c9db;background:#102234;}
+.mt-winter-shop-redesign .mt-winter-shop-item .mt-winter-shop-action .mt-primary-btn:not(:disabled) {
+  background:var(--winter-button-snow),linear-gradient(125deg,#d9effa,#9bcfe7 58%,#e7d3a4);color:#14283a;
+}
+.mt-winter-shop-redesign .mt-winter-cosmetic-actions {display:flex;gap:5px;margin:0;}
+.mt-winter-shop-redesign .mt-winter-cosmetic-actions button {flex:1 1 98px;width:auto;margin:0;padding-inline:5px;font-size:12px;}
+.mt-winter-shop-redesign .mt-winter-cosmetic-actions button[aria-pressed=true] {border-color:#e5cc98;color:#ffe1a3;}

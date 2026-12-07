@@ -98,6 +98,13 @@ async function main() {
       await page.locator('#winter-day-close').click();
       await page.locator('.mt-winter-subhead [data-winter-jump="winter-top"]').click();
       await shortcuts.getByRole('button',{name:'Магазин'}).click();
+      const winterShop=page.locator('#winter-shop');
+      assert.equal(await winterShop.locator('.mt-winter-shop-item').first().getAttribute('data-winter-kind'),'snowflake');
+      await winterShop.getByRole('button',{name:'Сундуки'}).click();
+      assert.equal(await winterShop.locator('.mt-winter-shop-item').count(),2);
+      await winterShop.locator('.mt-winter-product-info summary').first().click();
+      assert.match(await winterShop.locator('.mt-winter-product-info[open]').innerText(),/25%/);
+      await winterShop.getByRole('button',{name:'Всё',exact:true}).click();
       await page.locator('[data-winter-try="winter-queen-set"]').click();
       assert.match(await page.locator('#winter-shop .mt-winter-balances').innerText(), /Снежинки.*Покупки здесь.*Монеты.*Покупки в магазине профиля/s);
       assert.equal(await page.locator('.mt-winter-shop-preview li').count(), 3);
@@ -320,7 +327,7 @@ async function main() {
       await page.locator('#back-btn').click();
       await page.evaluate(()=>{
         const title=e2e.state.manhwas.find(m=>m.title==='Альбом 1');
-        title.rated=true;title.criteria.forEach(criterion=>criterion.score=8.5);
+        title.rated=true;title.criteria.forEach(criterion=>criterion.score=9.5);
         title.catalogInfo={chapters:120,year:2024,author:'Автор QA',status:'RELEASING',description:'Описание для проверки.',averageScore:84};
         title.genres=['Фэнтези'];
         title.reading={chapter:47};
@@ -329,8 +336,15 @@ async function main() {
       });
       await page.getByRole('button',{name:'Открыть: Альбом 1',exact:true}).click();
       assert.equal(await page.locator('.mt-title-card-hero h1').innerText(),'Альбом 1');
-      assert.match(await page.locator('.mt-title-score-local strong').innerText(),/8,5/);
-      assert.match(await page.locator('.mt-title-score-external strong').innerText(),/8,4/);
+      assert.equal(await page.locator('.mt-title-score-local strong').innerText(),'95');
+      assert.equal(await page.locator('.mt-title-score-external strong').innerText(),'84');
+      const toolbar=await page.locator('.mt-title-card-toolbar').boundingBox();
+      const cover=await page.locator('.mt-title-card-cover').boundingBox();
+      assert.ok(toolbar.y+toolbar.height<=cover.y);
+      const dots=page.locator('.mt-title-card-toolbar summary');
+      const dotsBox=await dots.boundingBox(),icon=await dots.locator('svg').boundingBox();
+      assert.ok(Math.abs((dotsBox.x+dotsBox.width/2)-(icon.x+icon.width/2))<=1);
+      assert.ok(Math.abs((dotsBox.y+dotsBox.height/2)-(icon.y+icon.height/2))<=1);
       assert.equal(await page.locator('.mt-title-criteria svg').count(),1);
       assert.equal(await page.locator('.mt-title-criteria .mt-bar-row').count(),5);
       assert.match(await page.locator('.mt-title-reading-panel').innerText(),/Глава 47 из 120/);
@@ -375,6 +389,7 @@ async function main() {
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
       assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v137.*Зимний профиль и оценка тайтлов/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v137');
       await page.locator('#changelog-back-btn').click();
       await page.getByRole('button',{name:'Достижения',exact:true}).click();
       assert.ok(await page.locator('.mt-achievement-page').isVisible());
@@ -384,6 +399,18 @@ async function main() {
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
 
+      const search=page.getByRole('searchbox',{name:'Название украшения'});
+      await search.fill('Ледяной ореол');
+      await search.press('Enter');
+      assert.equal(await page.locator('.mt-shop-grid .mt-shop-item').count(),1);
+      const tryReward=page.locator('.mt-shop-grid .mt-shop-item').getByRole('button',{name:'Примерить'});
+      await tryReward.click();
+      assert.match(await page.locator('.mt-shop-fitting').innerText(),/Награда зимнего события/);
+      assert.equal(await page.locator('.mt-shop-fitting [data-shop-buy]').count(),0);
+      await page.locator('#shop-preview-clear').click();
+      await page.locator('#shop-reset').click();
+      assert.equal(await search.inputValue(),'');
+      assert.ok(await page.locator('.mt-shop-grid .mt-shop-item').count()>1);
       const unavailable=page.locator('[data-shop-purchase][aria-disabled="true"]').first();
       assert.ok(await unavailable.isDisabled());
       assert.match(await unavailable.innerText(),/Не хватает \d+ ◈/);
