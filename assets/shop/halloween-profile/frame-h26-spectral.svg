@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+ <linearGradient id="spectral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f2ff"/><stop offset=".28" stop-color="#a9c5e0"/><stop offset=".58" stop-color="#8d83ba"/><stop offset=".82" stop-color="#d4d7f0"/><stop offset="1" stop-color="#91d3d8"/></linearGradient>
+ <radialGradient id="wisp"><stop stop-color="#e7f7ff" stop-opacity=".85"/><stop offset="1" stop-color="#a4cce6" stop-opacity="0"/></radialGradient>
+ <filter id="mist"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<circle cx="120" cy="120" r="91" fill="none" stroke="#172039" stroke-width="18"/>
+<circle cx="120" cy="120" r="94" fill="none" stroke="url(#spectral)" stroke-width="7"/>
+<circle cx="120" cy="120" r="103" fill="none" stroke="#dceeff" stroke-opacity=".72" stroke-width="1.4" stroke-dasharray="2 5"/>
+<circle cx="120" cy="17" r="20" fill="url(#wisp)" filter="url(#mist)"/><circle cx="219" cy="120" r="17" fill="url(#wisp)" filter="url(#mist)"/>
+<path d="M45 51Q25 72 43 95t-2 48q19 24 42 8t36 13q25-14 20-40t34-43q-8-28-39-30t-47-24Q60 30 45 51Z" fill="none" stroke="#c5d8ed" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+<path d="M44 67q-20-15-25 4 11 15 25-4Zm151 0q20-15 25 4-11 15-25-4ZM45 168q-20 15-10 30 17-5 10-30Zm150 0q20 15 10 30-17-5-10-30Z" fill="#a8c9dd" stroke="#eef4ff" stroke-width="1.2"/>
+<g fill="none" stroke="#f0f3ff" stroke-width="2.4" stroke-linecap="round">
+ <path d="M28 105q-12 14 1 25m181-25q12 14-1 25M83 25q-13 8-4 20m78 150q13 8 4 20"/>
+ <path d="M63 37q-9 13 4 18m106 130q9 13-4 18"/>
+</g>
+<g fill="#effaff"><circle cx="33" cy="82" r="3"/><circle cx="206" cy="81" r="2.5"/><circle cx="60" cy="204" r="2.5"/><circle cx="182" cy="204" r="3"/></g>
+</svg>
