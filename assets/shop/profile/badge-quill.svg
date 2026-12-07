@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">Перо критика</title><desc id="d">Коллекционный эмалевый значок AM Tracker</desc>
+<defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9dcbd2"/><stop offset=".48" stop-color="#294a59"/><stop offset="1" stop-color="#172d3a"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1d2"/><stop offset=".5" stop-color="#b58a54"/><stop offset="1" stop-color="#f8d99e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#shadow)">
+<circle cx="64" cy="64" r="58" fill="url(#enamel)" stroke="#a9d5d9" stroke-width="3"/><circle cx="64" cy="64" r="52" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="48" fill="none" stroke="#9dcbd2" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
+
+<path d="M88 25Q43 30 35 76q-3 17 10 27 1-33 42-63-25 34-38 61 39-12 44-48 3-18-5-28Z" fill="#d9edf0" stroke="#8bbbc5" stroke-width="2.5"/>
+<path d="M45 99 84 39M59 80l-14-3m24-10-14-5m25-3-7-12" stroke="#31596a" stroke-width="3" stroke-linecap="round"/>
+<path d="M42 101 34 111l14-7" fill="#f2d49b" stroke="#9c754c" stroke-width="1.5"/>
+<path d="M26 94q-5 9 2 15" fill="none" stroke="#f4d89e" stroke-width="2.5" stroke-linecap="round"/>
+
+</g></svg>

@@ -418,6 +418,46 @@ async function main() {
           const image=new Image();image.src=item.image;return image.decode();
         }));
       },["theme-dusk","theme-ocean","theme-coffee","frame-orbit","frame-prism","frame-crown","badge-bookmark","badge-dreamer","badge-explorer","badge-night","badge-phoenix"]);
+      const refinedVisuals=await page.evaluate(async()=>{
+        const groups={
+          theme:["theme-rose","theme-gold","theme-aurora","theme-ink","theme-lavender","theme-seafoam"],
+          frame:["frame-frost","frame-petals","frame-eclipse","frame-silver","frame-chalk","frame-copper","frame-denim","frame-lilac"],
+          badge:["badge-legend","badge-quill","badge-sakura","badge-moon","badge-tea","badge-compass","badge-spark"]
+        };
+        const ids=Object.values(groups).flat();
+        await Promise.all(ids.map(id=>{
+          const item=AMFeatures.shopItem(id);
+          if(item?.image!=="assets/shop/profile/"+id+".svg")throw new Error("Missing artwork mapping: "+id);
+          const image=new Image();image.src=item.image;return image.decode().then(()=>{if(!image.naturalWidth||!image.naturalHeight)throw new Error("Empty artwork: "+id);});
+        }));
+        const previous={shop:{...e2e.state.shop},style:{...e2e.state.profile.style}};
+        const results={theme:[],frame:[],badge:[]};
+        for(const id of groups.theme){
+          e2e.state.shop[id]=Date.now();e2e.state.profile.style={...previous.style,theme:id};e2e.render();
+          const hero=document.querySelector(".mt-profile-page .mt-hero");
+          const bg=getComputedStyle(hero).backgroundImage;
+          if(!bg.includes(id+".svg"))throw new Error("Theme art not applied: "+id);
+          results.theme.push(id);
+        }
+        for(const id of groups.frame){
+          e2e.state.shop[id]=Date.now();e2e.state.profile.style={...previous.style,frame:id};e2e.render();
+          const ring=document.querySelector(".mt-profile-page .mt-hero-avatar-ring");
+          const bg=getComputedStyle(ring,"::after").backgroundImage;
+          if(!bg.includes(id+".svg"))throw new Error("Frame art not applied: "+id);
+          results.frame.push(id);
+        }
+        for(const id of groups.badge){
+          e2e.state.shop[id]=Date.now();e2e.state.profile.style={...previous.style,badge:id};e2e.render();
+          const badge=document.querySelector(".mt-profile-page .mt-shop-badge img");
+          if(!badge||!badge.src.includes(id+".svg"))throw new Error("Badge art not applied: "+id);
+          await badge.decode();results.badge.push(id);
+        }
+        e2e.state.shop=previous.shop;e2e.state.profile.style=previous.style;e2e.render();
+        return results;
+      });
+      assert.deepEqual(refinedVisuals.theme.length,6);
+      assert.deepEqual(refinedVisuals.frame.length,8);
+      assert.deepEqual(refinedVisuals.badge.length,7);
       const oldLook=await page.evaluate(()=>{
         const previous={shop:{...e2e.state.shop},style:e2e.state.profile.style};
         const style={theme:'theme-dusk',frame:'frame-prism',badge:'badge-night'};

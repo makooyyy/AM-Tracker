@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
+<title id="title">Золотой час</title><desc id="desc">Иллюстрированный пейзаж оформления профиля AM Tracker</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4a3042"/><stop offset=".58" stop-color="#c17a55"/><stop offset="1" stop-color="#29213a"/></linearGradient>
+ <linearGradient id="veil"><stop stop-color="#29213a" stop-opacity=".94"/><stop offset=".52" stop-color="#29213a" stop-opacity=".58"/><stop offset="1" stop-color="#29213a" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#e9ae69" stop-opacity=".6"/><stop offset="1" stop-color="#29213a"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe5ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffe5ae" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h900v410H0z"/>
+<ellipse cx="705" cy="145" rx="190" ry="130" fill="url(#glow)" filter="url(#soft)"/>
+
+<circle cx="704" cy="145" r="88" fill="#ffd99b" opacity=".88"/><circle cx="704" cy="145" r="116" fill="none" stroke="#ffd99b" stroke-opacity=".22" stroke-width="2"/>
+<path d="M0 278Q130 220 270 265T540 248T900 260v150H0z" fill="#6c4352"/>
+<path d="M0 320Q180 268 340 308T660 288T900 306v104H0z" fill="#3b2b40"/>
+<path d="M480 292h310v95H480z" fill="#33293b"/><path d="M455 292l170-104 190 104z" fill="#9b5d4c"/><path d="M500 293h250v12H500z" fill="#e5a56a"/>
+<path d="M548 310h44v77h-44zm82 0h44v77h-44zm82 0h20v77h-20z" fill="#f4c27e" opacity=".72"/>
+<path d="M120 330q45-80 90-20t80 10q45-90 95-5" fill="none" stroke="#d69a61" stroke-width="4" opacity=".7"/>
+<g fill="#ffe3a7"><path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z" transform="translate(550 105) scale(.8)"/><path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z" transform="translate(835 92) scale(.45)"/><circle cx="390" cy="94" r="3"/><circle cx="450" cy="154" r="2"/></g>
+<path d="M0 375Q160 354 330 378T660 365T900 377v33H0z" fill="#1d1b2d"/>
+
+<path fill="url(#veil)" d="M0 0h900v410H0z"/>
+<path fill="#29213a" opacity=".28" d="M0 360Q190 328 360 366T680 350T900 364v46H0z"/>
+</svg>

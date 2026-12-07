@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="t d">
+<title id="t">Затмение</title><desc id="d">Прозрачная декоративная рамка для аватара</desc>
+<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8d29b"/><stop offset=".48" stop-color="#d47d55"/><stop offset="1" stop-color="#8e74bb"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+
+<circle cx="120" cy="120" r="94" fill="none" stroke="#211d35" stroke-width="15"/>
+<circle cx="120" cy="120" r="94" fill="none" stroke="url(#metal)" stroke-width="6"/>
+<path d="M120 25a95 95 0 0 1 0 190" fill="none" stroke="#f6c17c" stroke-width="7" stroke-linecap="round"/>
+<path d="M120 25a95 95 0 0 0 0 190" fill="none" stroke="#9c8bd5" stroke-width="5" stroke-linecap="round"/>
+<path d="M120 39a81 81 0 0 1 0 162" fill="none" stroke="#f5d9b2" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 7"/>
+<circle cx="120" cy="25" r="7" fill="#ffe6ad"/><circle cx="120" cy="215" r="7" fill="#b9a9ee"/>
+<g fill="#ffdba4"><path d="M0-8Q2-2 8 0Q2 2 0 8Q-2 2-8 0Q-2-2 0-8Z" transform="translate(189 65)"/><path d="M0-8Q2-2 8 0Q2 2 0 8Q-2 2-8 0Q-2-2 0-8Z" transform="translate(51 176) scale(.7)"/></g>
+
+</svg>
