@@ -1013,3 +1013,36 @@ test('profile ornament redesigns preserve shop mappings and offline artwork', ()
     assert.ok(svg.includes('viewBox='), 'SVG viewBox missing: ' + id);
   }
 });
+
+
+test('seven achievement profile rewards are mapped, earned by their original achievements and cached offline', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const features = require('../features.js');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  const rewards = [
+    ['badge-editorial-column','journey_review_50','badge','Авторская колонка'],
+    ['frame-two-views','journey_rerated_30','frame','Два взгляда'],
+    ['theme-last-station','completed_150','theme','Последняя станция'],
+    ['frame-everlight','streak_100','frame','Непогасший свет'],
+    ['theme-ceremony-hall','journey_ceremonies_12','theme','Зал церемоний'],
+    ['badge-master-index','rated_250','badge','Главный указатель'],
+    ['theme-endless-archive','collect_1000','theme','Архив без конца']
+  ];
+  for (const [id,achievementId,kind,name] of rewards) {
+    const item = features.shopItem(id);
+    assert.ok(item, 'Missing achievement reward: '+id);
+    assert.equal(item.kind,kind);
+    assert.equal(item.name,name);
+    assert.equal(item.eventOnly,achievementId);
+    assert.ok(item.image && fs.existsSync(path.join(root,item.image)), 'Missing artwork: '+id);
+    assert.ok(sw.includes('./'+item.image), 'Missing offline cache: '+id);
+    assert.ok(app.includes(achievementId+':\''+id+'\''), 'Achievement reward mapping missing: '+achievementId);
+  }
+  assert.ok(sw.includes('CACHE_PREFIX + "231"'));
+  assert.match(app,/mt-achievement-style-reward/);
+  assert.match(app,/Features\.shopItem\(a\.reward\)/);
+  assert.match(app,/if\(item\.eventOnly\)return !!state\.unlockedAchievements\[item\.eventOnly\]/);
+});
