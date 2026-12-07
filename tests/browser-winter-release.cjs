@@ -492,8 +492,7 @@ async function main() {
       await page.waitForFunction(()=>document.querySelector('#data-status')?.textContent==='Сохранено на устройстве');
       await page.reload();
       await page.locator('#data-status').waitFor();
-      const reminder=page.locator('[data-winter-entry-close]');
-      if(await reminder.isVisible())await reminder.click();
+      await page.locator('#winter-entry-advent[open] [data-winter-entry-close]').click();
       await page.locator('[data-tab="profile"]').click();
       await page.locator('#shop-open').click();
       await openCart.click();
