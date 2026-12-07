@@ -1,20 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs>
- <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2a4"/><stop offset=".38" stop-color="#c78b51"/><stop offset=".72" stop-color="#75444a"/><stop offset="1" stop-color="#e8bd79"/></linearGradient>
- <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#49344b"/><stop offset=".52" stop-color="#202238"/><stop offset="1" stop-color="#101827"/></linearGradient>
- <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b5"/><stop offset=".42" stop-color="#e9a45b"/><stop offset="1" stop-color="#a44d43"/></linearGradient>
-</defs>
-<path d="M64 3 108 20 125 64 107 108 64 125 21 107 3 64 21 20Z" fill="url(#stone)" stroke="url(#bronze)" stroke-width="3.5"/>
-<path d="M64 11 101 26 117 64 101 101 64 117 27 101 11 64 27 26Z" fill="none" stroke="#f3d59b" stroke-opacity=".45" stroke-width="1.3"/>
-<path d="M64 17 94 30 108 64 94 94 64 108 34 94 20 64 34 30Z" fill="none" stroke="#d9b77f" stroke-opacity=".3" stroke-dasharray="2 5"/>
-<path d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" fill="#ffe2a4" transform="translate(29 38)"/>
-<path d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" fill="#ffe2a4" transform="translate(99 90) scale(.8)"/>
-<g transform="translate(64 65)">
- <path d="M0-37q-8 13-5 21-14-7-18 7-7 22 23 38 30-16 23-38-4-14-18-7 4-10-5-21Z" fill="url(#flame)" stroke="#ffe7b0" stroke-width="2"/>
- <path d="M0-16q-10 14-7 22 3 8 7 11 14-13 7-23-2-5-7-10Z" fill="#fff3d0"/>
- <path d="M-29 29h58l-5 9h-48Z" fill="#7e4c4a" stroke="#e6c28a" stroke-width="2"/>
- <path d="M-22 25q22-10 44 0" fill="none" stroke="#f4d79e" stroke-width="2"/>
- <path d="M-17 39v5m34-5v5" stroke="#e4bd7b" stroke-width="2"/>
-</g>
-<circle cx="64" cy="64" r="57" fill="none" stroke="#fff1d2" stroke-opacity=".16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Хранитель Ночи</title>
+<defs><linearGradient id="plate" x2="1" y2="1"><stop stop-color="#59465c"/><stop offset=".5" stop-color="#252239"/><stop offset="1" stop-color="#111827"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".35" stop-color="#dfae69"/><stop offset=".7" stop-color="#936044"/><stop offset="1" stop-color="#ffe5a7"/></linearGradient><linearGradient id="gem" x2="0" y2="1"><stop stop-color="#f9d99d"/><stop offset=".5" stop-color="#d78a56"/><stop offset="1" stop-color="#713c48"/></linearGradient></defs>
+<path d="M64 4 104 19 124 64 106 106 64 124 21 106 4 64 21 20Z" fill="#0c1222" stroke="url(#gold)" stroke-width="3.5"/>
+<path d="M64 11 99 25 117 64 101 100 64 117 27 101 11 64 27 26Z" fill="url(#plate)" stroke="#f1ce91" stroke-opacity=".55" stroke-width="1.5"/>
+<path d="M64 25 73 48 100 39 91 65 108 82 80 82 64 106 48 82 20 82 37 65 28 39 55 48Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M64 39 72 56 91 58 77 71 81 91 64 81 47 91 51 71 37 58 56 56Z" fill="url(#gem)" stroke="#ffe7b0" stroke-width="1.8"/>
+<path d="M64 44v30m-10-15h20" stroke="#fff0c1" stroke-opacity=".65" stroke-width="2"/>
+<path d="M31 27 35 18 39 27 48 31 39 35 35 44 31 35 22 31Z" fill="#ffe5a7"/>
+<path d="M94 92 98 83 102 92 111 96 102 100 98 109 94 100 85 96Z" fill="#d8b8d9"/>
 </svg>
