@@ -89,10 +89,26 @@ async function main() {
       await page.locator('#winter-day-close').click();
       await page.locator('[data-advent-day="1"]').click();
       assert.equal(await page.evaluate(() => e2e.state.winter.freezes),1);
+      const dayDialog=page.locator('#winter-day-sheet');
+      function isCentered(dialog){
+        const box=dialog.getBoundingClientRect();
+        return Math.abs(box.left+box.width/2-innerWidth/2)<=2 && Math.abs(box.top+box.height/2-innerHeight/2)<=2;
+      }
+      assert.ok(await dayDialog.evaluate(isCentered));
       await page.locator('#winter-day-claim').click();
-      assert.match(await page.locator('.mt-winter-reveal-note').innerText(), /−2 ❄/);
-      await page.locator('[data-winter-reward-close]').click();
+      const reveal=page.locator('#winter-reward-reveal');
+      assert.ok(await reveal.evaluate(isCentered));
+      assert.match(await reveal.locator('.mt-winter-reveal-note').innerText(), /−2 ❄/);
+      await page.keyboard.press('Escape');
+      await reveal.waitFor({state:'detached'});
+      await page.waitForFunction(()=>document.activeElement?.dataset.adventDay==='1');
       assert.equal(await page.evaluate(() => e2e.state.winter.freezeUses.includes(1)), true);
+      await page.locator('[data-advent-day="1"]').click();
+      assert.ok(await dayDialog.evaluate(isCentered));
+      assert.equal(await dayDialog.locator('.mt-winter-reveal-reward').count(),3);
+      assert.match(await dayDialog.innerText(), /\+20 XP.*\+200 монет.*\+5 снежинок/s);
+      assert.equal(await dayDialog.locator('#winter-day-claim').count(),0);
+      await dayDialog.locator('[data-winter-day-done]').click();
       await page.locator('[data-advent-day="2"]').click();
       assert.equal(await page.locator('#winter-day-claim').count(),0);
       await page.locator('#winter-day-close').click();

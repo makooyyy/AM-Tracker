@@ -886,10 +886,10 @@ test('advent reward reveal shows the exact reward contents and missed-day freeze
   }];
   const html = a.renderWinterRewardReveal(24);
   assert.match(html, /Подарок открыт/);
-  assert.match(html, /Ячейка №24/);
+  assert.match(html, /24 декабря/);
   assert.match(html, /\+30 XP/);
   assert.match(html, /\+100 монет/);
-  assert.match(html, /\+5 снежинок/);
+  assert.match(html, /\+8 снежинок/);
   assert.match(html, /Значок «Подарок»/);
   assert.match(html, /Использована заморозка/);
   assert.match(html, /data-winter-reward-close/);
