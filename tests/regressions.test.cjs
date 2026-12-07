@@ -49,7 +49,7 @@ function harness(saved = new Map()) {
   let source = fs.readFileSync('app.js','utf8');
   source = source.slice(0, source.indexOf('  /* ---------- boot ---------- */')) + `
     idbAvailable = false;
-    window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
+    window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, buyShopItems, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
       cancelRerating, saveRatingDrafts, loadRatingDrafts, loadChapterDrafts, save, goBack, render,
       renderLibrary, renderProfile, renderWinterRewardReveal, renderWinterCalendar, aggregateCriteria, sortedManhwas, ratedScore,
       sanitizeImportedManhwa,
@@ -609,6 +609,23 @@ test('shop earns alongside XP, charges once, preserves rank XP and rejects unaff
   await api.flush();const again=harness(saved);again.api.state.totalXp=api.state.totalXp;
   await again.api.loadShop();await again.api.loadProfile();
   assert.equal(again.api.activeStyle().theme,'theme-dusk');assert.equal(J.coinBalance(again.api.state.totalXp,again.api.state.shop),J.coinBalance(api.state.totalXp,api.state.shop));
+});
+test('checkout rejects a partial purchase and saves the full batch as one shop snapshot',async()=>{
+  const {api,saved}=harness();
+  const ids=['theme-dusk','frame-orbit'];
+  const shopKey='manhwa-tracker:shop:v1';
+  api.state.totalXp=269;
+  assert.equal(api.buyShopItems(ids),false);
+  assert.deepEqual(Object.keys(api.state.shop),[]);
+  assert.equal(saved.has(shopKey),false);
+  api.state.totalXp=270;
+  assert.equal(api.buyShopItems([...ids,'badge-w26-snowflake']),false);
+  assert.deepEqual(Object.keys(api.state.shop),[]);
+  assert.equal(api.buyShopItems([...ids,ids[0]]),true);
+  assert.equal(api.buyShopItems(ids),false);
+  await api.flush();
+  assert.deepEqual(Object.keys(JSON.parse(saved.get(shopKey))),ids);
+  assert.equal(J.coinBalance(270,api.state.shop),0);
 });
 test('shop merge deduplicates purchases and deterministically resolves simultaneous overspending',()=>{
   const a={'theme-dusk':10},b={'theme-ocean':11};

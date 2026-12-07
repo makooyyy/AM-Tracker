@@ -2046,3 +2046,61 @@ html.mt-large-text .mt-catalog-compact .mt-catalog-card>strong {font-size:14px;}
 .mt-frame-lilac .mt-shop-avatar:after,.mt-frame-lilac .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-lilac.svg");}
 .mt-shop-swatch[class*="mt-frame-"] .mt-shop-art,.mt-style-thumb[class*="mt-frame-"] img{padding:8px;object-fit:contain;}
 .mt-shop-swatch[class*="mt-badge-"] .mt-shop-art,.mt-style-thumb[class*="mt-badge-"] img{padding:10px;object-fit:contain;}
+
+/* Profile shop cart */
+.mt-shop-redesign .mt-shop-cart-open {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:44px;margin:0 0 9px;padding:7px 12px;border-radius:12px;
+}
+.mt-shop-cart-open>span {display:flex;align-items:center;gap:6px;min-width:0;}
+.mt-shop-cart-open b {
+  display:inline-grid;place-items:center;min-width:22px;min-height:22px;padding:0 4px;
+  border-radius:7px;background:color-mix(in srgb,var(--pink) 14%,transparent);font-size:12px;
+}
+.mt-shop-cart-open>strong {color:var(--amber);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.mt-shop-cart-open svg,.mt-shop-cart-dialog button svg {width:17px;height:17px;flex:none;}
+.mt-shop-redesign [data-shop-cart-toggle][aria-pressed=true] {border-color:var(--cyan);color:var(--text-primary);}
+body dialog.mt-shop-cart-dialog[open] {
+  --shop-cart-line:var(--card-border);
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(460px,calc(100% - 24px));
+  display:flex;flex-direction:column;height:fit-content;max-height:calc(var(--app-visible-height,100dvh) - 24px);overflow:hidden;
+  overscroll-behavior:contain;padding:0;border:1px solid var(--shop-cart-line);border-radius:20px;
+  background:var(--card-bg);color:var(--text-primary);box-shadow:0 25px 80px #040511a6;
+}
+.mt-shop-cart-dialog::backdrop {background:#080e1db5;backdrop-filter:blur(4px);}
+.mt-shop-cart-dialog header,.mt-shop-cart-dialog footer {flex:none;padding:10px 13px;background:inherit;}
+.mt-shop-cart-dialog header {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid var(--shop-cart-line);
+}
+.mt-shop-cart-dialog h2 {margin:0;font:800 clamp(19px,6vw,24px)/1.2 Manrope,system-ui,sans-serif;}
+.mt-shop-cart-dialog h2 span {font-size:14px;color:var(--text-muted);}
+.mt-shop-cart-dialog :is(#shop-cart-close,[data-shop-cart-remove]) {
+  display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;border-radius:11px;
+}
+.mt-shop-cart-list {display:grid;gap:6px;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:9px 13px;list-style:none;}
+.mt-shop-cart-list li {
+  display:grid;grid-template-columns:38px minmax(0,1fr) 44px;align-items:center;gap:8px;
+  padding:4px 6px;border:1px solid var(--shop-cart-line);border-radius:10px;
+}
+.mt-shop-cart-image {
+  display:grid;place-items:center;width:38px;height:38px;overflow:hidden;border-radius:8px;
+  background:color-mix(in srgb,var(--pink) 12%,transparent);color:var(--pink);font-size:18px;
+}
+.mt-shop-cart-image img {display:block;width:100%;height:100%;object-fit:contain;}
+.mt-shop-cart-item {display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;line-height:1.2;}
+.mt-shop-cart-item strong {font-size:13px;}
+.mt-shop-cart-item>span {font-size:12px;color:var(--text-muted);}
+.mt-shop-cart-dialog footer {display:grid;gap:8px;border-top:1px solid var(--shop-cart-line);}
+.mt-shop-cart-totals {display:grid;gap:5px;margin:0;font-variant-numeric:tabular-nums;}
+.mt-shop-cart-totals>div {display:flex;justify-content:space-between;gap:8px;}
+.mt-shop-cart-totals>div:last-child {font-weight:800;}
+.mt-shop-cart-totals dd {margin:0;}
+.mt-shop-cart-dialog footer button {width:100%;min-height:44px;margin:0;}
+.mt-shop-cart-dialog .mt-shop-cart-message {margin:0;color:var(--amber);font-size:12px;}
+.mt-shop-cart-empty {margin:0;padding:20px 13px;color:var(--text-muted);}
+html.mt-winter-site .mt-shop-page .mt-shop-cart-open {background:#1d3448;border-color:#94bad658;}
+html.mt-winter-site .mt-shop-page .mt-shop-cart-open>strong {color:#f3d9a1;}
+html.mt-winter-site body dialog.mt-shop-cart-dialog[open] {--shop-cart-line:#91b8d24d;background:#172b40;}
+html.mt-winter-site .mt-shop-cart-dialog header {background:var(--winter-button-snow),linear-gradient(140deg,#2c4a63,#172b40);}
+html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
