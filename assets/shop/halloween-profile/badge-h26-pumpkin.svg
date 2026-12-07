@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="enamel" x2=".2" y2="1"><stop stop-color="#6f3b39"/><stop offset=".55" stop-color="#302033"/><stop offset="1" stop-color="#191a2b"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe0a2"/><stop offset=".5" stop-color="#c98548"/><stop offset="1" stop-color="#ffe0a2"/></linearGradient></defs>
+<path d="M64 5 105 20 123 61 108 105 64 123 20 106 5 64 21 21Z" fill="url(#enamel)" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="64" cy="64" r="49" fill="none" stroke="#f1c48b" stroke-opacity=".62" stroke-width="1.4" stroke-dasharray="3 4"/>
+<path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#ffe0a2" transform="translate(24 37) scale(.48)"/><path d="M0-12Q1-2 12 0Q1 2 0 12Q-1 2-12 0Q-1-2 0-12Z" fill="#ffe0a2" transform="translate(104 91) scale(.48)"/>
+<g transform="translate(64 66)"><path d="M-5-28q-8-16 7-22 8 8 4 22" fill="none" stroke="#9eaa70" stroke-width="6" stroke-linecap="round"/><ellipse rx="29" ry="25" fill="#d87937" stroke="#ffd08b" stroke-width="2.5"/><path d="M0-24v48M-13-21q-9 20 0 42m26-42q9 20 0 42" fill="none" stroke="#9c4c2b" stroke-width="2.5" opacity=".8"/><path d="m-17-7 12-4 3 12zm34 0L5-11 2 1z" fill="#fff0bd"/><path d="M-12 8q12 15 24 0l-5 11h-14Z" fill="#fff0bd"/><path d="M-7 12v5m14-5v5" stroke="#5a2930" stroke-width="2"/></g>
+</svg>

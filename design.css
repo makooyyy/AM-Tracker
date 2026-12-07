@@ -785,6 +785,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-frame-h26-thorns .mt-shop-avatar,.mt-frame-h26-thorns .mt-hero-avatar-ring{background:conic-gradient(#edc184,#9e562f,#f8d59c,#98552e,#edc184)!important;outline:2px dashed #d5a069;outline-offset:5px;box-shadow:0 0 25px #e2944b44;}
 .mt-frame-h26-spectral .mt-shop-avatar,.mt-frame-h26-spectral .mt-hero-avatar-ring{background:conic-gradient(#c6e5ec,#8990b8,#e9edff,#9cc9d9,#c6e5ec)!important;outline:2px solid #b4d9e5;outline-offset:5px;box-shadow:0 0 24px #b5dcec66,0 0 5px #e9e6ff;}
 .mt-badge-h26-pumpkin .mt-shop-badge,.mt-badge-h26-keeper .mt-shop-badge{color:#f1c38e;border-color:#d5a16466;}.mt-badge-h26-bat .mt-shop-badge{color:#cbb6eb;border-color:#ac88dd66;}
+/* Detailed artwork for every Halloween event cosmetic and the exclusive owner insignia. */
+.mt-frame-h26-thorns :is(.mt-shop-avatar,.mt-hero-avatar-ring),
+.mt-frame-h26-spectral :is(.mt-shop-avatar,.mt-hero-avatar-ring) {
+  position:relative;overflow:visible!important;outline:0!important;box-shadow:none!important;
+}
+.mt-frame-h26-thorns :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after,
+.mt-frame-h26-spectral :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after {
+  content:"";position:absolute;inset:-19%;pointer-events:none;z-index:2;background-position:center;
+  background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 2px 5px #0b101b99);
+}
+.mt-frame-h26-thorns :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after {background-image:url("assets/shop/halloween-profile/frame-h26-thorns.svg");}
+.mt-frame-h26-spectral :is(.mt-shop-avatar,.mt-hero-avatar-ring)::after {background-image:url("assets/shop/halloween-profile/frame-h26-spectral.svg");}
+.mt-shop-swatch:is(.mt-theme-h26-harvest,.mt-theme-h26-manor) .mt-shop-art {object-fit:cover;object-position:center;}
+.mt-shop-swatch:is(.mt-frame-h26-thorns,.mt-frame-h26-spectral) .mt-shop-art {object-fit:contain;padding:7px 12px 30px;box-sizing:border-box;}
+.mt-shop-swatch:is(.mt-badge-h26-pumpkin,.mt-badge-h26-bat,.mt-badge-h26-keeper,.mt-badge-owner) {
+  background:radial-gradient(ellipse at 50% 25%,#72533f,#241f31 78%);
+}
+.mt-shop-swatch:is(.mt-badge-h26-pumpkin,.mt-badge-h26-bat,.mt-badge-h26-keeper,.mt-badge-owner) .mt-shop-art {
+  object-fit:contain;padding:7px 12px 30px;box-sizing:border-box;
+}
+.mt-badge-h26-pumpkin .mt-shop-badge>img,.mt-badge-h26-keeper .mt-shop-badge>img {filter:drop-shadow(0 0 5px #e4a35a55);}
+.mt-badge-h26-bat .mt-shop-badge>img {filter:drop-shadow(0 0 5px #bda5ef66);}
+.mt-badge-owner .mt-shop-badge>img {width:34px;height:34px;filter:drop-shadow(0 0 6px #9be8ff77);}
 @media(max-width:599px){.mt-halloween-quests{grid-template-columns:1fr;}.mt-halloween-hero{padding:26px 20px;}}
 
 /* A shelf for discovering stories outside the personal library. */
