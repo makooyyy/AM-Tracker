@@ -1,24 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
-<title id="title">Золотой час</title><desc id="desc">Иллюстрированный пейзаж оформления профиля AM Tracker</desc>
-<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4a3042"/><stop offset=".58" stop-color="#c17a55"/><stop offset="1" stop-color="#29213a"/></linearGradient>
- <linearGradient id="veil"><stop stop-color="#29213a" stop-opacity=".94"/><stop offset=".52" stop-color="#29213a" stop-opacity=".58"/><stop offset="1" stop-color="#29213a" stop-opacity=".08"/></linearGradient>
- <linearGradient id="water" x2="0" y2="1"><stop stop-color="#e9ae69" stop-opacity=".6"/><stop offset="1" stop-color="#29213a"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#ffe5ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffe5ae" stop-opacity="0"/></radialGradient>
- <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
-</defs>
-<path fill="url(#sky)" d="M0 0h900v410H0z"/>
-<ellipse cx="705" cy="145" rx="190" ry="130" fill="url(#glow)" filter="url(#soft)"/>
-
-<circle cx="704" cy="145" r="88" fill="#ffd99b" opacity=".88"/><circle cx="704" cy="145" r="116" fill="none" stroke="#ffd99b" stroke-opacity=".22" stroke-width="2"/>
-<path d="M0 278Q130 220 270 265T540 248T900 260v150H0z" fill="#6c4352"/>
-<path d="M0 320Q180 268 340 308T660 288T900 306v104H0z" fill="#3b2b40"/>
-<path d="M480 292h310v95H480z" fill="#33293b"/><path d="M455 292l170-104 190 104z" fill="#9b5d4c"/><path d="M500 293h250v12H500z" fill="#e5a56a"/>
-<path d="M548 310h44v77h-44zm82 0h44v77h-44zm82 0h20v77h-20z" fill="#f4c27e" opacity=".72"/>
-<path d="M120 330q45-80 90-20t80 10q45-90 95-5" fill="none" stroke="#d69a61" stroke-width="4" opacity=".7"/>
-<g fill="#ffe3a7"><path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z" transform="translate(550 105) scale(.8)"/><path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z" transform="translate(835 92) scale(.45)"/><circle cx="390" cy="94" r="3"/><circle cx="450" cy="154" r="2"/></g>
-<path d="M0 375Q160 354 330 378T660 365T900 377v33H0z" fill="#1d1b2d"/>
-
-<path fill="url(#veil)" d="M0 0h900v410H0z"/>
-<path fill="#29213a" opacity=".28" d="M0 360Q190 328 360 366T680 350T900 364v46H0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="t d"><title id="t">Золотой час</title><desc id="d">Тёплый свет из окна, длинные солнечные тени и детализированный уютный передний план.</desc><defs>
+<linearGradient id="room" x2="0" y2="1"><stop stop-color="#382d32"/><stop offset=".56" stop-color="#5a4034"/><stop offset="1" stop-color="#211c24"/></linearGradient>
+<linearGradient id="window" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".55" stop-color="#e7a65b"/><stop offset="1" stop-color="#a85f3e"/></linearGradient>
+<linearGradient id="beam" x2="1" y2="1"><stop stop-color="#ffd88b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd88b" stop-opacity="0"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9a6543"/><stop offset="1" stop-color="#3b2930"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="15"/></filter></defs>
+<rect width="900" height="410" fill="url(#room)"/>
+<path d="M0 0h900v28H0z" fill="#171820" opacity=".45"/>
+<path d="M594 32h214v185H594z" fill="#2a2228" stroke="#b37b4c" stroke-width="10"/>
+<rect x="607" y="45" width="188" height="158" fill="url(#window)"/>
+<path d="M701 45v158M607 124h188" stroke="#674638" stroke-width="8"/>
+<circle cx="702" cy="120" r="115" fill="#ffca79" opacity=".24" filter="url(#glow)"/>
+<path d="M607 203 255 410h520L795 203Z" fill="url(#beam)"/>
+<path d="M0 276 900 224v186H0Z" fill="#241d25"/>
+<path d="M0 292 620 248 900 250v160H0Z" fill="#2f2529" opacity=".65"/>
+<path d="M0 330 520 277 900 300" stroke="#d8a36a" stroke-opacity=".2" stroke-width="2"/>
+<path d="M0 410 0 365 560 281 690 292 350 410Z" fill="#171820" opacity=".8"/>
+<g transform="translate(95 245)"><path d="M0 38h208l-22 16H15Z" fill="url(#wood)"/><path d="M22 0h170v42H22Z" fill="#68432f" stroke="#c18a55" stroke-width="3"/><path d="M34 4h16v33H34zm24 0h25v33H58zm33 0h17v33H91zm25 0h24v33h-24zm31 0h18v33h-18z" fill="#d7a15e" opacity=".55"/><path d="M16 54h14v82H16zm164 0h14v82h-14z" fill="#35252a"/></g>
+<g transform="translate(340 292)"><path d="M0 42q70-34 140 0l-12 13H12Z" fill="#8b583a"/><path d="M10 40q60-22 120 0" fill="none" stroke="#d9a36a" stroke-width="3"/><path d="M18 45h104v10H18z" fill="#4a3030"/></g>
+<g fill="#c58b57" opacity=".7"><path d="m44 348 22-18 17 20-21 17Z"/><path d="m254 367 18-21 20 18-19 18Z"/><path d="m778 342 19-16 17 21-19 13Z"/></g>
+<g stroke="#d9a66a" stroke-width="2" opacity=".35"><path d="M90 410 320 301M150 410 385 292M820 410 710 289"/></g>
+<g fill="#ffe2a2"><circle cx="650" cy="235" r="2"/><circle cx="550" cy="265" r="1.5"/><circle cx="730" cy="278" r="1.6"/></g>
 </svg>
