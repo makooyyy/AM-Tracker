@@ -278,10 +278,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     }
     await page.locator('#shop-open').click();
     for(const [order,first] of [['rare-first','legendary'],['common-first','common']]){
-      await page.locator('#shop-sort').selectOption(order);
+      await page.locator('summary[data-current-shop-filter=shopSort]').click();
+    await page.locator('[data-shop-filter=shopSort][data-shop-value="'+order+'"]').click();
       assert.equal(await page.locator('.mt-shop-item').first().getAttribute('data-rarity'),first);
     }
-    await page.locator('#shop-sort').selectOption('');
+    await page.locator('summary[data-current-shop-filter=shopSort]').click();
+    await page.locator('[data-shop-filter=shopSort][data-shop-value="'+''+'"]').click();
     assert.equal(await page.locator('.mt-shop-item').count(),42);
     await page.locator('[data-shop-preview="theme-ocean"]').click();
     assert.equal(await page.evaluate(()=>e2e.state.profile.style?.theme||''),'');

@@ -48,7 +48,15 @@ test("all JavaScript source files pass the Node parser", () => {
   }
 });
 
-test("the release changelog has a current entry", () => {
-  const log = read("changelog.js");
-  assert.match(log, /version:\s*["']145["']/);
+test("changelog numbers are consecutive and the restored summaries cover three updates each", () => {
+  const { runInNewContext } = require("node:vm");
+  const context = { window: {} };
+  runInNewContext(read("changelog.js"), context);
+  const entries = Array.from(context.window.AM_CHANGELOG);
+  const winterEntries = entries.filter(entry => Number(entry.version) >= 124);
+  assert.ok(winterEntries.length >= 11);
+  assert.deepEqual(winterEntries.map(entry => Number(entry.version)),
+    Array.from({ length: winterEntries.length }, (_, index) => 123 + winterEntries.length - index));
+  assert.ok(winterEntries.every(entry => entry.items.length === 3));
+  assert.equal(entries[winterEntries.length].version, "123");
 });

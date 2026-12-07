@@ -107,7 +107,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('[data-catalog-detail="102"]').click();
     await page.locator('#catalog-add-collection').selectOption('c');
     await page.locator('#catalog-add').click();assert.ok(await page.evaluate(()=>e2e.state.manhwas.find(m=>m.anilistId===102).collectionIds.includes('c')));
-    await page.locator('#catalog-back').click();await page.locator('#catalog-hide-owned').check();
+    await page.locator('#catalog-back').click();await page.locator('#catalog-filter-toggle').click();await page.locator('#catalog-hide-owned').check();
     assert.equal(await page.locator('[data-catalog-detail="102"]').count(),0);
     assert.deepEqual(errors,[]);
     console.log('PASS: quick actions, list, detail panels, return scroll, journey memory, save/discard guard, visual styles, catalog collection and hide owned');

@@ -51,7 +51,7 @@ function harness(saved = new Map()) {
     idbAvailable = false;
     window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
       cancelRerating, saveRatingDrafts, loadRatingDrafts, loadChapterDrafts, save, goBack, render,
-      renderLibrary, renderProfile, renderWinterRewardReveal, adventCellSizeClass, aggregateCriteria, sortedManhwas, ratedScore,
+      renderLibrary, renderProfile, renderWinterRewardReveal, renderWinterCalendar, aggregateCriteria, sortedManhwas, ratedScore,
       sanitizeImportedManhwa,
       setWinner, getWinner, normalizeWinners, purgeAwardReferences, championsForYear,
       eligibleForMonth, lastCompletedMonthKey, renderAwardsTab, renderComparison, renderYearSummary, yearsWithData,
@@ -73,6 +73,24 @@ function addRated(api, score = 8) {
   api.state.manhwas.push(m);
   return m;
 }
+
+test('legacy titles recover missing main criteria without changing their saved rating',async()=>{
+  const h=harness(),a=h.api,m=addRated(a);
+  m.criteria.shift();
+  const oldScore=a.ratedScore(m);
+  a.beginRerating(m.id);
+  const added=a.editableManhwa(m.id).criteria.find(criterion=>criterion.name==='Рисовка');
+  assert.equal(added.score,null);
+  assert.equal(m.criteria.length,4);
+  assert.equal(a.ratedScore(m),oldScore);
+  await a.flush();
+  const reopened=harness(h.saved).api;
+  reopened.state.manhwas=[m];
+  await reopened.loadRatingDrafts();
+  assert.equal(reopened.editableManhwa(m.id).criteria.find(criterion=>criterion.name==='Рисовка').score,null);
+  const unrated=reopened.sanitizeImportedManhwa({...m,rated:false},{});
+  assert.equal(unrated.criteria.find(criterion=>criterion.name==='Рисовка').score,null);
+});
 
 test('rerating stays local as a draft, survives back and reload, and cancels without changing the rating', async () => {
   const h = harness(), a = h.api, m = addRated(a);
@@ -351,11 +369,16 @@ test('40 new achievements use consistent metrics and award XP only once', async 
 });
 
 const J = require('../features.js');
-test('first rating requires confirmation and never grants XP on accidental save',async()=>{
+test('first rating requires selected criteria and confirmation and never grants XP on accidental save',async()=>{
  const h=harness(),a=h.api,m=a.newManhwa('Unrated');a.state.manhwas=[m];a.state.selectedId=m.id;a.render();
  const xp=a.state.totalXp;
  h.elements.get('finish-rating-btn').handlers.click();
  assert.equal(m.rated,false);assert.equal(a.state.totalXp,xp);
+ assert.match(h.elements.get('rating-confirm-error').textContent,/каждому критерию/);
+ h.elements.get('rating-confirm').checked=true;h.elements.get('finish-rating-btn').handlers.click();
+ assert.equal(m.rated,false);
+ m.criteria.forEach(criterion=>criterion.score=7);
+ h.elements.get('rating-confirm').checked=false;h.elements.get('finish-rating-btn').handlers.click();
  assert.match(h.elements.get('rating-confirm-error').textContent,/подтверди/);
  h.elements.get('rating-confirm').checked=true;h.elements.get('finish-rating-btn').handlers.click();
  assert.equal(m.rated,true);await a.flush();
@@ -889,17 +912,12 @@ test('monthly award confirmation buttons stay horizontal and side-by-side on mob
 });
 
 
-test('Advent calendar uses a stable mix of regular, wide, tall, and featured cells', () => {
+test('Advent calendar uses uniform cells and labels its visual states', () => {
   const a = harness().api;
-  const classes = Array.from({ length: 31 }, (_, index) => a.adventCellSizeClass(index + 1));
-  assert.equal(classes.filter(x => x === ' size-feature').length, 5);
-  assert.equal(classes.filter(x => x === ' size-wide').length, 4);
-  assert.equal(classes.filter(x => x === ' size-tall').length, 5);
-  assert.equal(classes.filter(x => x === '').length, 17);
-  assert.equal(classes[23], ' size-feature', 'December 24 should be one of the larger feature windows');
-  assert.equal(new Set(classes).size, 4);
-  const css = fs.readFileSync('winter.css', 'utf8');
-  assert.match(css, /\.mt-winter-cell\.size-feature\s*\{[^}]*grid-column:\s*span 2;[^}]*grid-row:\s*span 2;/s);
-  assert.match(css, /grid-template-columns:\s*repeat\(5,minmax\(0,1fr\)\)/);
-  assert.match(css, /grid-auto-rows:clamp\(42px,calc\(\(100vw - 104px\)\/5\),56px\)/);
+  const html = a.renderWinterCalendar(12, [1], true);
+  assert.equal((html.match(/data-advent-day=/g) || []).length, 31);
+  assert.doesNotMatch(html, /size-feature|size-wide|size-tall/);
+  assert.match(html, /Пропущен/);
+  assert.match(html, /Бонусный день/);
+  assert.match(html, /aria-current="date"/);
 });
