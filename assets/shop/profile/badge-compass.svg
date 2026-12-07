@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">Свой маршрут</title><desc id="d">Коллекционный эмалевый значок AM Tracker</desc>
+<defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a6d4df"/><stop offset=".48" stop-color="#345b6c"/><stop offset="1" stop-color="#1e3448"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1d2"/><stop offset=".5" stop-color="#b58a54"/><stop offset="1" stop-color="#f8d99e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#shadow)">
+<path d="M64 5 106 21 123 64 106 106 64 123 22 106 5 64 22 22Z" fill="url(#enamel)" stroke="#a9d9df" stroke-width="3"/><path d="M64 12 100 26 116 64 100 100 64 116 28 100 12 64 28 28Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="48" fill="none" stroke="#a6d4df" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
+
+<circle cx="64" cy="64" r="31" fill="#203849" stroke="#b8dce2" stroke-width="2.5"/>
+<circle cx="64" cy="64" r="23" fill="none" stroke="#e2f2ed" stroke-opacity=".75" stroke-width="1.5"/>
+<path d="M64 35 73 59 64 53 55 59Z" fill="#f4d49a"/><path d="M64 93 55 69 64 75 73 69Z" fill="#83c7d1"/>
+<path d="M35 64h10m38 0h10M64 35v10m0 38v10" stroke="#eaf7f5" stroke-width="2" stroke-linecap="round"/>
+<path d="M25 92q17-2 20-20 2-12 17-12 14 0 17-15 2-9 16-12" fill="none" stroke="#f2d19a" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/>
+<circle cx="95" cy="33" r="5" fill="#f4d49a"/>
+
+</g></svg>

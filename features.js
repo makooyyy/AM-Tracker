@@ -469,31 +469,31 @@
   var shopItems = [
     {id:'theme-dusk',kind:'theme',name:'Сумерки',price:150,icon:'☾',image:'assets/shop/profile/theme-dusk.svg',desc:'Лиловый закат и мягкое свечение'},
     {id:'theme-ocean',kind:'theme',name:'Глубина',price:250,icon:'≈',image:'assets/shop/profile/theme-ocean.svg',desc:'Холодные синие переливы'},
-    {id:'theme-rose',kind:'theme',name:'Сакура',price:350,icon:'✿',desc:'Тёплый розовый свет'},
-    {id:'theme-gold',kind:'theme',name:'Золотой час',price:600,icon:'☀',desc:'Янтарь и тёмное золото'},
+    {id:'theme-rose',kind:'theme',name:'Сакура',price:350,icon:'✿',image:'assets/shop/profile/theme-rose.svg',desc:'Тёплый розовый свет'},
+    {id:'theme-gold',kind:'theme',name:'Золотой час',price:600,icon:'☀',image:'assets/shop/profile/theme-gold.svg',desc:'Янтарь и тёмное золото'},
     {id:'frame-orbit',kind:'frame',name:'Орбита',price:120,icon:'◎',image:'assets/shop/profile/frame-orbit.svg',desc:'Двойное кольцо вокруг аватара'},
-    {id:'frame-frost',kind:'frame',name:'Иней',price:220,icon:'❄',desc:'Серебристая рамка с голубым светом'},
+    {id:'frame-frost',kind:'frame',name:'Иней',price:220,icon:'❄',image:'assets/shop/profile/frame-frost.svg',desc:'Серебристая рамка с голубым светом'},
     {id:'frame-prism',kind:'frame',name:'Призма',price:400,icon:'◇',image:'assets/shop/profile/frame-prism.svg',desc:'Переливы сиреневого и розового'},
     {id:'frame-crown',kind:'frame',name:'Корона',price:700,icon:'♛',image:'assets/shop/profile/frame-crown.svg',desc:'Золотая рамка для любимого профиля'},
     {id:'badge-dreamer',kind:'badge',name:'Мечтатель',price:80,icon:'☁',image:'assets/shop/profile/badge-dreamer.svg',desc:'Значок рядом с твоим именем'},
     {id:'badge-explorer',kind:'badge',name:'Искатель историй',price:180,icon:'✧',image:'assets/shop/profile/badge-explorer.svg',desc:'Для тех, кто всегда ищет новую историю'},
     {id:'badge-night',kind:'badge',name:'Ночной читатель',price:300,icon:'☾',image:'assets/shop/profile/badge-night.svg',desc:'Ещё одна глава перед сном'},
-    {id:'badge-legend',kind:'badge',name:'Хранитель историй',price:500,icon:'✦',desc:'Твоя личная коллекция впечатлений'}
+    {id:'badge-legend',kind:'badge',name:'Хранитель историй',price:500,icon:'✦',image:'assets/shop/profile/badge-legend.svg',desc:'Твоя личная коллекция впечатлений'}
   ];
   shopItems.forEach(function(item){item.rarity=item.price>=500?'legendary':item.price>=300?'epic':item.price>=180?'rare':'common';});
   shopItems.push(
     {id:'theme-celestial',kind:'theme',name:'Небесная библиотека',price:1200,rarity:'legendary',icon:'✦',image:'assets/shop/celestial-library.webp',desc:'Библиотека среди звёзд и золотых созвездий'},
     {id:'theme-garden',kind:'theme',name:'Сад фонарей',price:900,rarity:'epic',icon:'✿',image:'assets/shop/lantern-garden.webp',desc:'Сакура, тихий пруд и вечерние огни'},
-    {id:'theme-aurora',kind:'theme',name:'Полярное сияние',price:650,rarity:'epic',icon:'≈',desc:'Ленты бирюзы на ночном небе'},
-    {id:'theme-ink',kind:'theme',name:'Чернильный шёлк',price:280,rarity:'rare',icon:'◈',desc:'Графитовая текстура и серебряные линии'},
+    {id:'theme-aurora',kind:'theme',name:'Полярное сияние',price:650,rarity:'epic',icon:'≈',image:'assets/shop/profile/theme-aurora.svg',desc:'Ленты бирюзы на ночном небе'},
+    {id:'theme-ink',kind:'theme',name:'Чернильный шёлк',price:280,rarity:'rare',icon:'◈',image:'assets/shop/profile/theme-ink.svg',desc:'Графитовая текстура и серебряные линии'},
     {id:'frame-celestial',kind:'frame',name:'Лунный артефакт',price:1100,rarity:'legendary',icon:'☾',image:'assets/shop/celestial-frame.webp',desc:'Золотая филигрань и лунный аметист'},
-    {id:'frame-petals',kind:'frame',name:'Лепестки',price:450,rarity:'epic',icon:'✿',desc:'Розовое сияние и цветочный контур'},
-    {id:'frame-eclipse',kind:'frame',name:'Затмение',price:750,rarity:'legendary',icon:'◐',desc:'Тёмный обод с огненным ореолом'},
-    {id:'frame-silver',kind:'frame',name:'Серебряная нить',price:160,rarity:'common',icon:'◇',desc:'Тонкая геометрическая рамка'},
-    {id:'badge-sakura',kind:'badge',name:'Ловец мгновений',price:200,rarity:'rare',icon:'✿',desc:'Красота истории в маленьких деталях'},
-    {id:'badge-moon',kind:'badge',name:'Под луной',price:380,rarity:'epic',icon:'☽',desc:'Для тихих вечеров с любимым тайтлом'},
+    {id:'frame-petals',kind:'frame',name:'Лепестки',price:450,rarity:'epic',icon:'✿',image:'assets/shop/profile/frame-petals.svg',desc:'Розовое сияние и цветочный контур'},
+    {id:'frame-eclipse',kind:'frame',name:'Затмение',price:750,rarity:'legendary',icon:'◐',image:'assets/shop/profile/frame-eclipse.svg',desc:'Тёмный обод с огненным ореолом'},
+    {id:'frame-silver',kind:'frame',name:'Серебряная нить',price:160,rarity:'common',icon:'◇',image:'assets/shop/profile/frame-silver.svg',desc:'Тонкая геометрическая рамка'},
+    {id:'badge-sakura',kind:'badge',name:'Ловец мгновений',price:200,rarity:'rare',icon:'✿',image:'assets/shop/profile/badge-sakura.svg',desc:'Красота истории в маленьких деталях'},
+    {id:'badge-moon',kind:'badge',name:'Под луной',price:380,rarity:'epic',icon:'☽',image:'assets/shop/profile/badge-moon.svg',desc:'Для тихих вечеров с любимым тайтлом'},
     {id:'badge-phoenix',kind:'badge',name:'Феникс',price:800,rarity:'legendary',icon:'♜',image:'assets/shop/profile/badge-phoenix.svg',desc:'Каждая новая история — новое начало'},
-    {id:'badge-quill',kind:'badge',name:'Перо критика',price:140,rarity:'common',icon:'✒',desc:'Для тех, кто бережёт свои впечатления'}
+    {id:'badge-quill',kind:'badge',name:'Перо критика',price:140,rarity:'common',icon:'✒',image:'assets/shop/profile/badge-quill.svg',desc:'Для тех, кто бережёт свои впечатления'}
   );
   shopItems.push(
 {"id":"theme-rain","kind":"theme","name":"Дождливый переулок","price":700,"rarity":"epic","icon":"☂","image":"assets/shop/theme-rain.webp","desc":"Книжный магазин, тёплые окна и ночной дождь"},
@@ -504,24 +504,24 @@
 {"id":"badge-dragon","kind":"badge","name":"Дракон библиотеки","price":500,"rarity":"epic","icon":"✦","image":"assets/shop/badge-dragon.webp","desc":"Хранитель книг и больших приключений"},
 {"id":"theme-slate","kind":"theme","name":"Тихий графит","price":60,"rarity":"common","icon":"◈","desc":"Спокойные серые тона и тонкая фактура"},
 {"id":"theme-coffee","kind":"theme","name":"Кофейная пауза","price":80,"rarity":"common","icon":"☕","image":"assets/shop/profile/theme-coffee.svg","desc":"Тёплые оттенки какао и сливок"},
-{"id":"theme-lavender","kind":"theme","name":"Лавандовый вечер","price":100,"rarity":"common","icon":"❋","desc":"Мягкая дымка на фиолетовом фоне"},
-{"id":"theme-seafoam","kind":"theme","name":"Морской туман","price":120,"rarity":"common","icon":"≋","desc":"Приглушённая бирюза и прохладный свет"},
-{"id":"frame-chalk","kind":"frame","name":"Белый контур","price":40,"rarity":"common","icon":"○","desc":"Чистая светлая линия вокруг аватара"},
-{"id":"frame-copper","kind":"frame","name":"Медный обод","price":60,"rarity":"common","icon":"◎","desc":"Тёплая медь без лишних деталей"},
-{"id":"frame-denim","kind":"frame","name":"Синий штрих","price":80,"rarity":"common","icon":"◉","desc":"Глубокий синий с тонким светлым краем"},
-{"id":"frame-lilac","kind":"frame","name":"Лиловая нить","price":100,"rarity":"common","icon":"◌","desc":"Нежная двойная линия"},
+{"id":"theme-lavender","kind":"theme","name":"Лавандовый вечер","price":100,"rarity":"common","icon":"❋","image":"assets/shop/profile/theme-lavender.svg","desc":"Мягкая дымка на фиолетовом фоне"},
+{"id":"theme-seafoam","kind":"theme","name":"Морской туман","price":120,"rarity":"common","icon":"≋","image":"assets/shop/profile/theme-seafoam.svg","desc":"Приглушённая бирюза и прохладный свет"},
+{"id":"frame-chalk","kind":"frame","name":"Белый контур","price":40,"rarity":"common","icon":"○","image":"assets/shop/profile/frame-chalk.svg","desc":"Чистая светлая линия вокруг аватара"},
+{"id":"frame-copper","kind":"frame","name":"Медный обод","price":60,"rarity":"common","icon":"◎","image":"assets/shop/profile/frame-copper.svg","desc":"Тёплая медь без лишних деталей"},
+{"id":"frame-denim","kind":"frame","name":"Синий штрих","price":80,"rarity":"common","icon":"◉","image":"assets/shop/profile/frame-denim.svg","desc":"Глубокий синий с тонким светлым краем"},
+{"id":"frame-lilac","kind":"frame","name":"Лиловая нить","price":100,"rarity":"common","icon":"◌","image":"assets/shop/profile/frame-lilac.svg","desc":"Нежная двойная линия"},
 {"id":"badge-bookmark","kind":"badge","name":"Закладка","price":40,"rarity":"common","icon":"▱","image":"assets/shop/profile/badge-bookmark.svg","desc":"Место для следующей главы"},
-{"id":"badge-tea","kind":"badge","name":"Чай и главы","price":60,"rarity":"common","icon":"☕","desc":"Самый уютный читательский ритуал"},
-{"id":"badge-spark","kind":"badge","name":"Искра интереса","price":80,"rarity":"common","icon":"✧","desc":"Каждая история начинается с любопытства"},
-{"id":"badge-compass","kind":"badge","name":"Свой маршрут","price":100,"rarity":"common","icon":"⌖","desc":"Выбирай истории в своём темпе"}
+{"id":"badge-tea","kind":"badge","name":"Чай и главы","price":60,"rarity":"common","icon":"☕","image":"assets/shop/profile/badge-tea.svg","desc":"Самый уютный читательский ритуал"},
+{"id":"badge-spark","kind":"badge","name":"Искра интереса","price":80,"rarity":"common","icon":"✧","image":"assets/shop/profile/badge-spark.svg","desc":"Каждая история начинается с любопытства"},
+{"id":"badge-compass","kind":"badge","name":"Свой маршрут","price":100,"rarity":"common","icon":"⌖","image":"assets/shop/profile/badge-compass.svg","desc":"Выбирай истории в своём темпе"}
   );
   shopItems.push(
     {id:'theme-freefall',kind:'theme',name:'Свободное падение',price:0,rarity:'exclusive',exclusive:true,icon:'☁',image:'assets/shop/theme-freefall.webp',desc:'Личное небо владельца: лазурь, облака и свобода'},
     {id:'frame-freefall',kind:'frame',name:'Облачный поток',price:0,rarity:'exclusive',exclusive:true,icon:'❧',image:'assets/shop/frame-freefall.webp',desc:'Серебряный ветер и крылья из облаков'},
-    {id:'badge-owner',kind:'badge',name:'owner',price:0,rarity:'exclusive',exclusive:true,icon:'♛',desc:'Личный знак владельца AM Tracker'}
+    {id:'badge-owner',kind:'badge',name:'owner',price:0,rarity:'exclusive',exclusive:true,icon:'♛',image:'assets/shop/profile/badge-owner.svg',desc:'Личный знак владельца AM Tracker'}
   );
   var shopRarities={common:'Обычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',exclusive:'Эксклюзивная'};
-  halloweenQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-h26-pumpkin':'Искра Хэллоуина','frame-h26-thorns':'Терновый фонарь','theme-h26-harvest':'Тыквенная долина','badge-h26-bat':'Друг теней','theme-h26-manor':'Особняк лунных историй','frame-h26-spectral':'Призрачный ореол','badge-h26-keeper':'Хранитель Ночи'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:kind==='badge'?'assets/shop/halloween-'+q.reward.split('-').pop()+'.svg':undefined,desc:'Награда события «Ночь историй · 2026». Остаётся навсегда.'});});
+  halloweenQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-h26-pumpkin':'Искра Хэллоуина','frame-h26-thorns':'Терновый фонарь','theme-h26-harvest':'Тыквенная долина','badge-h26-bat':'Друг теней','theme-h26-manor':'Особняк лунных историй','frame-h26-spectral':'Призрачный ореол','badge-h26-keeper':'Хранитель Ночи'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:'assets/shop/halloween-profile/'+q.reward+'.svg',desc:'Награда события «Ночь историй · 2026». Остаётся навсегда.'});});
   function winterProfileArt(id){return 'assets/shop/winter-profile/'+id+'.svg';}
   winterQuests.forEach(function(q){var kind=q.reward.split('-')[0],names={'badge-w26-snowflake':'Снежинка','frame-w26-frost':'Ледяной ореол','theme-w26-winter':'Зимний вечер','badge-w26-star':'Рождественская звезда','theme-w26-newyear':'Новогодняя ночь','frame-w26-garland':'Сияние ёлки','badge-w26-keeper':'Хранитель Зимы'};shopItems.push({id:q.reward,kind:kind,name:names[q.reward],price:0,rarity:'exclusive',eventOnly:q.id,icon:q.icon,image:winterProfileArt(q.reward),desc:'Награда события «Зимняя сказка · 2026». Остаётся навсегда.'});});
   adventRewards.filter(function(r){return r.reward;}).forEach(function(r){var kind=r.reward.split('-')[0],names={'badge-w26-advent-snow':'Снежинка адвента','frame-w26-advent-frost':'Морозный узор','theme-w26-advent-garland':'Зимняя сказка','badge-w26-advent-star':'Звезда желаний','frame-w26-advent-candle':'Свеча надежды','badge-w26-advent-gift':'Подарок','theme-w26-advent-night':'Праздничная ночь','theme-w26-advent-frost':'Морозное утро','badge-w26-advent-crown':'Корона года'};shopItems.push({id:r.reward,kind:kind,name:names[r.reward]||r.reward,price:0,rarity:'exclusive',eventOnly:'advent_'+r.day,icon:'🎁',image:winterProfileArt(r.reward),desc:'Награда адвент-календаря «Зимняя сказка · 2026». Остаётся навсегда.'});});

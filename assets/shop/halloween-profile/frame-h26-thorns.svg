@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+ <linearGradient id="thornMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a2"/><stop offset=".25" stop-color="#c98149"/><stop offset=".55" stop-color="#74434b"/><stop offset=".8" stop-color="#d7a56a"/><stop offset="1" stop-color="#fff0c2"/></linearGradient>
+ <linearGradient id="vine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5bd83"/><stop offset=".5" stop-color="#52634e"/><stop offset="1" stop-color="#283d3a"/></linearGradient>
+ <radialGradient id="ember"><stop stop-color="#fff0b8"/><stop offset=".35" stop-color="#f2a04f"/><stop offset="1" stop-color="#9e453b" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<circle cx="120" cy="120" r="91" fill="none" stroke="#1b1726" stroke-width="18"/>
+<circle cx="120" cy="120" r="94" fill="none" stroke="url(#thornMetal)" stroke-width="6"/>
+<circle cx="120" cy="120" r="103" fill="none" stroke="#f4d19b" stroke-opacity=".58" stroke-width="1.4" stroke-dasharray="2 6"/>
+<circle cx="120" cy="17" r="15" fill="url(#ember)" filter="url(#soft)"/><circle cx="220" cy="139" r="13" fill="url(#ember)" filter="url(#soft)"/>
+<path d="M48 51Q24 78 46 100t-3 49q25 22 44 3t34 17q31-19 18-47t36-47q-13-31-43-25t-48-25Q62 31 48 51Z" fill="none" stroke="url(#vine)" stroke-width="5" stroke-linecap="round"/>
+<path d="M49 51l-15-16 25 5-3-23 15 23m93 18 21-10-8 24 22 8-25 3m-115 73-19 14 25 1-3 22 17-18m63 12 7 22 10-20 20 8-12-23" fill="none" stroke="url(#thornMetal)" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="url(#vine)" stroke="#c6bd8b" stroke-width="1.2">
+ <path d="M43 77q-24-20-27 4 13 15 27-4Z"/><path d="M190 55q25-20 28 4-13 15-28-4Z"/>
+ <path d="M47 164q-25 12-12 30 17-3 12-30Z"/><path d="M188 164q24 12 11 30-17-3-11-30Z"/>
+</g>
+<g fill="url(#thornMetal)">
+ <path d="m38 46-17-21 26 8Zm164 18 19-16-7 27ZM48 181l-13 27 24-16Zm143-3 20 24-27-10Z"/>
+</g>
+<g fill="#f5c27c" stroke="#7b403d" stroke-width="1.5"><circle cx="46" cy="47" r="5"/><circle cx="194" cy="53" r="4"/><circle cx="52" cy="190" r="4"/><circle cx="187" cy="188" r="5"/></g>
+</svg>

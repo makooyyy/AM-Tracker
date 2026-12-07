@@ -780,11 +780,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-halloween-quest.earned .mt-halloween-quest-top b{color:#a9d4bd;}
 .mt-halloween-quest.finale{grid-column:1/-1;background:radial-gradient(ellipse at top right,#a2784730,transparent),#282030;border-color:#d9ad6d66;}
 .mt-halloween-rules{margin:24px 0;padding:18px;border:1px solid #ffffff16;border-radius:16px;}.mt-halloween-rules summary{font-size:13px;cursor:pointer;color:#d8c6df;}
-.mt-theme-h26-harvest{background:linear-gradient(90deg,#211722e8,#21172260),url('assets/shop/halloween-harvest.svg') center/cover!important;}
-.mt-theme-h26-manor{background:linear-gradient(90deg,#131925e8,#13192560),url('assets/shop/halloween-manor.svg') center/cover!important;}
-.mt-frame-h26-thorns .mt-shop-avatar,.mt-frame-h26-thorns .mt-hero-avatar-ring{background:conic-gradient(#edc184,#9e562f,#f8d59c,#98552e,#edc184)!important;outline:2px dashed #d5a069;outline-offset:5px;box-shadow:0 0 25px #e2944b44;}
-.mt-frame-h26-spectral .mt-shop-avatar,.mt-frame-h26-spectral .mt-hero-avatar-ring{background:conic-gradient(#c6e5ec,#8990b8,#e9edff,#9cc9d9,#c6e5ec)!important;outline:2px solid #b4d9e5;outline-offset:5px;box-shadow:0 0 24px #b5dcec66,0 0 5px #e9e6ff;}
+.mt-theme-h26-harvest{background:linear-gradient(90deg,#171421d9,#17142155 72%,#17142120),url('assets/shop/halloween-profile/theme-h26-harvest.svg') center/cover!important;}
+.mt-theme-h26-manor{background:linear-gradient(90deg,#111827df,#11182758 72%,#11182720),url('assets/shop/halloween-profile/theme-h26-manor.svg') center/cover!important;}
+.mt-frame-h26-thorns .mt-shop-avatar,.mt-frame-h26-thorns .mt-hero-avatar-ring,
+.mt-frame-h26-spectral .mt-shop-avatar,.mt-frame-h26-spectral .mt-hero-avatar-ring{position:relative;overflow:visible!important;outline:0!important;box-shadow:none!important;}
+.mt-frame-h26-thorns .mt-shop-avatar:after,.mt-frame-h26-thorns .mt-hero-avatar-ring:after,
+.mt-frame-h26-spectral .mt-shop-avatar:after,.mt-frame-h26-spectral .mt-hero-avatar-ring:after{content:"";position:absolute;inset:-21%;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:none;z-index:3;}
+.mt-frame-h26-thorns .mt-shop-avatar:after,.mt-frame-h26-thorns .mt-hero-avatar-ring:after{background-image:url("assets/shop/halloween-profile/frame-h26-thorns.svg");}
+.mt-frame-h26-spectral .mt-shop-avatar:after,.mt-frame-h26-spectral .mt-hero-avatar-ring:after{background-image:url("assets/shop/halloween-profile/frame-h26-spectral.svg");}
 .mt-badge-h26-pumpkin .mt-shop-badge,.mt-badge-h26-keeper .mt-shop-badge{color:#f1c38e;border-color:#d5a16466;}.mt-badge-h26-bat .mt-shop-badge{color:#cbb6eb;border-color:#ac88dd66;}
+.mt-badge-owner .mt-shop-badge{color:#e8d08c;border-color:#d9bd6c88;background:linear-gradient(135deg,#102b40,#17233b);box-shadow:0 0 16px #75d6e522;}
 @media(max-width:599px){.mt-halloween-quests{grid-template-columns:1fr;}.mt-halloween-hero{padding:26px 20px;}}
 
 /* A shelf for discovering stories outside the personal library. */
@@ -1984,6 +1989,63 @@ html.mt-large-text .mt-catalog-compact .mt-catalog-card>strong {font-size:14px;}
   color:var(--amber);background:color-mix(in srgb,var(--amber) 11%,transparent);
   font:800 clamp(17px,5vw,25px)/1 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;
 }
+
+
+/* Bespoke artwork for the remaining classic profile ornaments. */
+.mt-hero.mt-theme-rose,.mt-shop-preview.mt-theme-rose,.mt-collection-art.mt-theme-rose{
+  background:linear-gradient(90deg,#21192fef 0%,#21192fa8 48%,#21192f12 100%),url("assets/shop/profile/theme-rose.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-gold,.mt-shop-preview.mt-theme-gold,.mt-collection-art.mt-theme-gold{
+  background:linear-gradient(90deg,#251d2feF 0%,#251d2fa8 48%,#251d2f12 100%),url("assets/shop/profile/theme-gold.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-aurora,.mt-shop-preview.mt-theme-aurora,.mt-collection-art.mt-theme-aurora{
+  background:linear-gradient(90deg,#101b31ef 0%,#101b31a6 48%,#101b3112 100%),url("assets/shop/profile/theme-aurora.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-ink,.mt-shop-preview.mt-theme-ink,.mt-collection-art.mt-theme-ink{
+  background:linear-gradient(90deg,#151722f0 0%,#151722b8 50%,#15172218 100%),url("assets/shop/profile/theme-ink.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-lavender,.mt-shop-preview.mt-theme-lavender,.mt-collection-art.mt-theme-lavender{
+  background:linear-gradient(90deg,#211b34ef 0%,#211b34a8 48%,#211b3412 100%),url("assets/shop/profile/theme-lavender.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-seafoam,.mt-shop-preview.mt-theme-seafoam,.mt-collection-art.mt-theme-seafoam{
+  background:linear-gradient(90deg,#142c36ef 0%,#142c36a8 48%,#142c3612 100%),url("assets/shop/profile/theme-seafoam.svg") 68% center/cover no-repeat!important;
+}
+.mt-hero.mt-theme-rose>.mt-hero-glow,.mt-hero.mt-theme-gold>.mt-hero-glow,
+.mt-hero.mt-theme-aurora>.mt-hero-glow,.mt-hero.mt-theme-ink>.mt-hero-glow,
+.mt-hero.mt-theme-lavender>.mt-hero-glow,.mt-hero.mt-theme-seafoam>.mt-hero-glow{display:none;}
+.mt-hero[class*="mt-theme-"] .mt-hero-nick,.mt-shop-preview-person strong{text-shadow:0 2px 9px #080a13b8;}
+/* Circular artwork overlays: the avatar remains visible through the transparent center. */
+.mt-frame-frost .mt-shop-avatar,.mt-frame-frost .mt-hero-avatar-ring,
+.mt-frame-petals .mt-shop-avatar,.mt-frame-petals .mt-hero-avatar-ring,
+.mt-frame-eclipse .mt-shop-avatar,.mt-frame-eclipse .mt-hero-avatar-ring,
+.mt-frame-silver .mt-shop-avatar,.mt-frame-silver .mt-hero-avatar-ring,
+.mt-frame-chalk .mt-shop-avatar,.mt-frame-chalk .mt-hero-avatar-ring,
+.mt-frame-copper .mt-shop-avatar,.mt-frame-copper .mt-hero-avatar-ring,
+.mt-frame-denim .mt-shop-avatar,.mt-frame-denim .mt-hero-avatar-ring,
+.mt-frame-lilac .mt-shop-avatar,.mt-frame-lilac .mt-hero-avatar-ring{
+  position:relative;overflow:visible!important;outline:0!important;box-shadow:none!important;
+}
+.mt-frame-frost .mt-shop-avatar:after,.mt-frame-frost .mt-hero-avatar-ring:after,
+.mt-frame-petals .mt-shop-avatar:after,.mt-frame-petals .mt-hero-avatar-ring:after,
+.mt-frame-eclipse .mt-shop-avatar:after,.mt-frame-eclipse .mt-hero-avatar-ring:after,
+.mt-frame-silver .mt-shop-avatar:after,.mt-frame-silver .mt-hero-avatar-ring:after,
+.mt-frame-chalk .mt-shop-avatar:after,.mt-frame-chalk .mt-hero-avatar-ring:after,
+.mt-frame-copper .mt-shop-avatar:after,.mt-frame-copper .mt-hero-avatar-ring:after,
+.mt-frame-denim .mt-shop-avatar:after,.mt-frame-denim .mt-hero-avatar-ring:after,
+.mt-frame-lilac .mt-shop-avatar:after,.mt-frame-lilac .mt-hero-avatar-ring:after{
+  content:"";position:absolute;inset:-21%;background-position:center;background-size:contain;background-repeat:no-repeat;
+  pointer-events:none;z-index:3;
+}
+.mt-frame-frost .mt-shop-avatar:after,.mt-frame-frost .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-frost.svg");}
+.mt-frame-petals .mt-shop-avatar:after,.mt-frame-petals .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-petals.svg");}
+.mt-frame-eclipse .mt-shop-avatar:after,.mt-frame-eclipse .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-eclipse.svg");}
+.mt-frame-silver .mt-shop-avatar:after,.mt-frame-silver .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-silver.svg");}
+.mt-frame-chalk .mt-shop-avatar:after,.mt-frame-chalk .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-chalk.svg");}
+.mt-frame-copper .mt-shop-avatar:after,.mt-frame-copper .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-copper.svg");}
+.mt-frame-denim .mt-shop-avatar:after,.mt-frame-denim .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-denim.svg");}
+.mt-frame-lilac .mt-shop-avatar:after,.mt-frame-lilac .mt-hero-avatar-ring:after{background-image:url("assets/shop/profile/frame-lilac.svg");}
+.mt-shop-swatch[class*="mt-frame-"] .mt-shop-art,.mt-style-thumb[class*="mt-frame-"] img{padding:8px;object-fit:contain;}
+.mt-shop-swatch[class*="mt-badge-"] .mt-shop-art,.mt-style-thumb[class*="mt-badge-"] img{padding:10px;object-fit:contain;}
 
 /* Profile shop cart */
 .mt-shop-redesign .mt-shop-cart-open {

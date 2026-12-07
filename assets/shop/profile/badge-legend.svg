@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">Хранитель историй</title><desc id="d">Коллекционный эмалевый значок AM Tracker</desc>
+<defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#88c9d4"/><stop offset=".48" stop-color="#314c67"/><stop offset="1" stop-color="#17263e"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1d2"/><stop offset=".5" stop-color="#b58a54"/><stop offset="1" stop-color="#f8d99e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#shadow)">
+<path d="M64 5 106 21 123 64 106 106 64 123 22 106 5 64 22 22Z" fill="url(#enamel)" stroke="#a6d9db" stroke-width="3"/><path d="M64 12 100 26 116 64 100 100 64 116 28 100 12 64 28 28Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="48" fill="none" stroke="#88c9d4" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
+
+<path d="M29 51q16-10 35 1 19-11 35-1v38q-17-8-35 3-18-11-35-3z" fill="#f5e8cb" stroke="#d2b88a" stroke-width="2.5"/>
+<path d="M64 52v39M36 59q12-4 22 3m-22 7q12-4 22 3m12-10q10-7 22-3m-22 13q10-7 22-3" fill="none" stroke="#6b8190" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M64 23l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="url(#metal)" stroke="#fff0c8" stroke-width="1.5"/>
+<path d="M40 99l-5 13 14-6m39-7 5 13-14-6" fill="none" stroke="#9dd4d6" stroke-width="3" stroke-linecap="round"/>
+
+</g></svg>

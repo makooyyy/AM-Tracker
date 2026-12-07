@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t d">
+<title id="t">Под луной</title><desc id="d">Коллекционный эмалевый значок AM Tracker</desc>
+<defs><linearGradient id="enamel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8c2f5"/><stop offset=".48" stop-color="#403d70"/><stop offset="1" stop-color="#211f49"/></linearGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff1d2"/><stop offset=".5" stop-color="#b58a54"/><stop offset="1" stop-color="#f8d99e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#shadow)">
+<circle cx="64" cy="64" r="58" fill="url(#enamel)" stroke="#c9c4f5" stroke-width="3"/><circle cx="64" cy="64" r="52" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="48" fill="none" stroke="#c8c2f5" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="2 4"/>
+
+<path d="M79 25Q47 37 52 68q5 30 36 31-13 12-32 6-34-10-28-45 6-32 39-35 7-1 12 0Z" fill="#f2dca6" stroke="#fff0c7" stroke-width="2"/>
+<path d="M35 83q14-10 29 0 15-10 29 0v19q-14-7-29 2-15-9-29-2Z" fill="#d9d4f1" stroke="#a8a4d5" stroke-width="2"/>
+<path d="M64 83v21m-22-14 15 5m29-5-15 5" stroke="#6c6597" stroke-width="2"/>
+<path d="M89 39l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff0bd"/>
+<circle cx="36" cy="42" r="2" fill="#e9e4ff"/><circle cx="96" cy="73" r="2" fill="#e9e4ff"/>
+
+</g></svg>

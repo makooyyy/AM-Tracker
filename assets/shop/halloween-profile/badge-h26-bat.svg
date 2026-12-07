@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="obsidian" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#655184"/><stop offset=".48" stop-color="#26233f"/><stop offset="1" stop-color="#101b30"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0e9ff"/><stop offset=".5" stop-color="#9da8d6"/><stop offset="1" stop-color="#625d91"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff4d8"/><stop offset="1" stop-color="#b6a6d9"/></radialGradient>
+ <filter id="mist"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<circle cx="64" cy="64" r="61" fill="#101321" stroke="url(#silver)" stroke-width="3.5"/>
+<circle cx="64" cy="64" r="53" fill="url(#obsidian)" stroke="#d7d0f2" stroke-opacity=".55" stroke-width="1.2"/>
+<circle cx="64" cy="64" r="46" fill="none" stroke="#d5d1ef" stroke-opacity=".4" stroke-dasharray="2 4"/>
+<circle cx="87" cy="38" r="15" fill="#c6b8e4" opacity=".22" filter="url(#mist)"/><circle cx="87" cy="38" r="11" fill="url(#moon)"/>
+<path d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" fill="#f3eaff" transform="translate(29 38)"/>
+<path d="M0-7Q1-1 7 0 1 1 0 7-1 1-7 0-1-1 0-7Z" fill="#c5d5ff" transform="translate(99 89)"/>
+<g transform="translate(63 68)">
+ <path d="M-43 5q-3-24 13-28 9-2 17 11 4-17 16-17t16 17q8-13 17-11 16 4 13 28-12-10-22-3-8 5-10 17-7-11-14-11t-14 11Q-29 7-43 5Z" fill="#11182c" stroke="url(#silver)" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M-22-9q9-4 18 9 5-13 10-13 5 0 10 13 9-13 18-9" fill="none" stroke="#9a8fbd" stroke-width="1.6"/>
+ <path d="m-10-2 6 3-6 4m28-7-6 3 6 4" fill="none" stroke="#e7d8ff" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M-2 8 0 12l2-4" fill="#d7b6e8"/>
+ <path d="M-29 16q29 17 58 0" fill="none" stroke="#7b82b2" stroke-width="1.5" opacity=".8"/>
+</g>
+<path d="M16 65a48 48 0 0 1 96 0" fill="none" stroke="#f0e7ff" stroke-opacity=".18"/>
+</svg>
