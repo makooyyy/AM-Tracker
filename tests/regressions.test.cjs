@@ -668,7 +668,7 @@ test('all 21 refreshed classic profile ornaments have dedicated SVG artwork',()=
   const item=J.shopItem(id),expected='assets/shop/profile/'+id+'.svg';
   assert.ok(item,item.id||id);assert.equal(item.image,expected,id);
   const svg=fs.readFileSync(expected,'utf8');
-  assert.match(svg,/<svg(?:\\s|>)/,id);assert.match(svg,/<title(?:\\s|>)/,id);
+  assert.match(svg,/<svg(?:\s|>)/,id);assert.match(svg,/<title(?:\s|>)/,id);
  }
  assert.equal(ids.filter(id=>J.shopItem(id).kind==='theme').length,6);
  assert.equal(ids.filter(id=>J.shopItem(id).kind==='frame').length,8);
