@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "224";
+var CACHE_NAME = CACHE_PREFIX + "225";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -32,6 +32,33 @@ var CORE_ASSETS = [
 
 // Nice to have offline, but a missing icon must never block an update.
 var OPTIONAL_ASSETS = [
+  "./assets/shop/winter-profile/badge-w26-advent-crown.svg",
+  "./assets/shop/winter-profile/badge-w26-advent-gift.svg",
+  "./assets/shop/winter-profile/badge-w26-advent-snow.svg",
+  "./assets/shop/winter-profile/badge-w26-advent-star.svg",
+  "./assets/shop/winter-profile/badge-w26-keeper.svg",
+  "./assets/shop/winter-profile/badge-w26-snowflake.svg",
+  "./assets/shop/winter-profile/badge-w26-star.svg",
+  "./assets/shop/winter-profile/badge-winter-bars.svg",
+  "./assets/shop/winter-profile/badge-winter-flower.svg",
+  "./assets/shop/winter-profile/badge-winter-newyear-night.svg",
+  "./assets/shop/winter-profile/frame-w26-advent-candle.svg",
+  "./assets/shop/winter-profile/frame-w26-advent-frost.svg",
+  "./assets/shop/winter-profile/frame-w26-fireworks.svg",
+  "./assets/shop/winter-profile/frame-w26-frost.svg",
+  "./assets/shop/winter-profile/frame-w26-garland.svg",
+  "./assets/shop/winter-profile/frame-winter-rose.svg",
+  "./assets/shop/winter-profile/frame-winter-sparkler.svg",
+  "./assets/shop/winter-profile/frame-winter-throne.svg",
+  "./assets/shop/winter-profile/theme-w26-advent-frost.svg",
+  "./assets/shop/winter-profile/theme-w26-advent-garland.svg",
+  "./assets/shop/winter-profile/theme-w26-advent-night.svg",
+  "./assets/shop/winter-profile/theme-w26-midnight.svg",
+  "./assets/shop/winter-profile/theme-w26-newyear.svg",
+  "./assets/shop/winter-profile/theme-w26-winter.svg",
+  "./assets/shop/winter-profile/theme-winter-aurora.svg",
+  "./assets/shop/winter-profile/theme-winter-fireworks.svg",
+  "./assets/shop/winter-profile/theme-winter-queen.svg",
   "./assets/shop/halloween-harvest.svg",
   "./assets/shop/halloween-manor.svg",
   "./assets/shop/halloween-pumpkin.svg",
