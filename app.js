@@ -25,6 +25,7 @@
   var applyingRemote = false; // true while cloud changes are being written into state (must not trigger a sync)
   var SYNC_META_KEY = "manhwa-tracker:sync:v1";
   var SHOP_STORAGE_KEY = "manhwa-tracker:shop:v1";
+  var SHOP_CART_STORAGE_KEY = "manhwa-tracker:shop-cart:v1";
   var XP_STORAGE_KEY = "manhwa-tracker:xp:v1";
   var ACHIEVEMENTS_STORAGE_KEY = "manhwa-tracker:achievements:v1";
   var WINTER_STORAGE_KEY = "manhwa-tracker:winter-2026:v1";
@@ -680,7 +681,7 @@
     awardCandidates: {},
     awardEditUsed: {},
     activityLog: [],
-    shop: {}, shopOpen: false, shopQuery: "", shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
+    shop: {}, shopOpen: false, shopCart: [], shopCartOpen: false, shopQuery: "", shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
     totalXp: 0,
     unlockedAchievements: {},
     winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[],history:[],pouchClaimedAt:0},
@@ -3727,7 +3728,19 @@
     return html + '<p class="mt-achievement-note">Полученные награды остаются с тобой навсегда. Прогресс незавершённых целей считается по текущей библиотеке и сохранённой истории активности. XP начисляется автоматически при действиях в приложении.</p></div></section>';
   }
   function saveShop(){persistKey(SHOP_STORAGE_KEY,state.shop).catch(function(){});syncPing();}
-  function loadShop(){return readKey(SHOP_STORAGE_KEY).then(function(raw){state.shop=Features.cleanShop(raw,state.totalXp+((state.winter&&state.winter.coins)||0));});}
+  function loadShop(){
+    return Promise.all([readKey(SHOP_STORAGE_KEY),readKey(SHOP_CART_STORAGE_KEY)]).then(function(values){
+      state.shop=Features.cleanShop(values[0],state.totalXp+((state.winter&&state.winter.coins)||0));
+      state.shopCart=Array.isArray(values[1])?Array.from(new Set(values[1])).filter(function(id){
+        var item=Features.shopItem(id);
+        return isShopProduct(item)&&!ownsStyle(id);
+      }):[];
+    });
+  }
+  function saveShopCart(){persistKey(SHOP_CART_STORAGE_KEY,state.shopCart).catch(function(){});}
+  function isShopProduct(item){return !!item&&!item.exclusive&&!item.eventOnly;}
+  function shopBalance(){return Features.coinBalance(state.totalXp,state.shop,state.winter.coins);}
+  function coinText(amount){return '◈ '+amount.toLocaleString('ru-RU');}
   function ownsStyle(id){var item=Features.shopItem(id);if(!item)return false;if(state.winter&&state.winter.owned&&state.winter.owned.includes(id))return true;if(item.eventOnly)return !!state.unlockedAchievements[item.eventOnly];return item.exclusive?!!(window.AMSync&&window.AMSync.isOwner&&window.AMSync.isOwner()):!!state.shop[id];}
   function activeStyle(preview){
     var style=Features.cleanStyle(state.profile.style);
@@ -3737,11 +3750,19 @@
   }
   function styleClasses(style){return Object.keys(style).map(function(k){return style[k]?' mt-'+style[k]:'';}).join('');}
   function styleBadge(style){var item=Features.shopItem(style.badge);return item?'<span class="mt-shop-badge">'+(item.image?'<img src="'+escapeHtml(item.image)+'" alt="" width="30" height="30" />':item.icon)+' <span>'+escapeHtml(item.name)+'</span></span>':'';}
-  function buyShopItem(id){
-    var item=Features.shopItem(id);if(!item||item.exclusive||item.eventOnly||state.shop[id])return false;
-    if(Features.coinBalance(state.totalXp,state.shop,state.winter.coins)<item.price){state.shopNotice='Не хватает монет. Они начисляются вместе с опытом.';return false;}
-    state.shop[id]=Date.now();saveShop();state.shopNotice='Куплено: '+item.name+'. Оформление доступно в редакторе профиля.';return true;
+  function buyShopItems(ids){
+    var items=Array.from(new Set(ids)).map(Features.shopItem);
+    if(!items.length||items.some(function(item){return !isShopProduct(item)||ownsStyle(item.id);}))return false;
+    var total=items.reduce(function(sum,item){return sum+item.price;},0);
+    if(shopBalance()<total){state.shopNotice='Не хватает монет. Они начисляются вместе с опытом.';return false;}
+    var boughtAt=Date.now(),next=Object.assign({},state.shop);
+    items.forEach(function(item){next[item.id]=boughtAt;});
+    state.shop=next;
+    saveShop();
+    state.shopNotice=items.length===1?'Куплено: '+items[0].name+'.':'Покупка завершена. Украшения добавлены в твою коллекцию.';
+    return true;
   }
+  function buyShopItem(id){return buyShopItems([id]);}
   function equipShopItem(id){var item=Features.shopItem(id);if(!item||!ownsStyle(id))return;var style=Features.cleanStyle(state.profile.style);style[item.kind]=id;state.profile.style=style;saveProfile();state.shopNotice='Оформление применено.';}
   function renderShopEntry(){return '<button class="mt-shop-entry" id="shop-open"><span><small>МАГАЗИН ПРОФИЛЯ</small><strong>Сделай его своим <span aria-hidden="true">↗</span></strong></span><b>◈ '+Features.coinBalance(state.totalXp,state.shop,state.winter.coins)+'</b></button>'+(state.shopNotice?'<p class="mt-feature-hint" role="status">'+escapeHtml(state.shopNotice)+'</p>':'');}
 
@@ -3759,21 +3780,49 @@
       }).join('')+'</div></details>';
   }
   function purchaseAttributes(disabled){return disabled?' disabled aria-disabled="true"':'';}
-  function renderShopCard(item,balance,active){
+  function renderShopCartButton(item){
+    var added=state.shopCart.includes(item.id);
+    return '<button type="button" class="'+(added?'mt-ghost-btn':'mt-primary-btn')+'" data-shop-cart-toggle="'+item.id+'" aria-pressed="'+added+
+      '" aria-label="'+(added?'Убрать из корзины: ':'Добавить в корзину: ')+escapeHtml(item.name)+'">'+(added?'В корзине ✓':'В корзину')+'</button>';
+  }
+  function renderShopCart(balance){
+    if(!state.shopCartOpen)return '';
+    var items=state.shopCart.map(Features.shopItem).filter(isShopProduct);
+    var total=items.reduce(function(sum,item){return sum+item.price;},0);
+    var unavailable=items.some(function(item){return ownsStyle(item.id);});
+    var missing=Math.max(0,total-balance);
+    var rows=items.map(function(item){
+      return '<li><span class="mt-shop-cart-image">'+(item.image?'<img src="'+escapeHtml(item.image)+'" alt="">':'<span aria-hidden="true">'+item.icon+'</span>')+'</span>'+
+        '<div class="mt-shop-cart-item"><strong>'+escapeHtml(item.name)+'</strong><span>'+
+        (ownsStyle(item.id)?'Уже в коллекции':coinText(item.price))+'</span></div>'+
+        '<button type="button" class="mt-ghost-btn" data-shop-cart-remove="'+item.id+'" aria-label="Убрать '+escapeHtml(item.name)+' из корзины">'+winterIcon('missed')+'</button></li>';
+    }).join('');
+    var message=unavailable?'Убери уже купленные украшения, чтобы продолжить.':
+      missing?'Не хватает '+missing.toLocaleString('ru-RU')+' ◈. Убери предмет или накопи монеты.':'';
+    return '<dialog id="shop-cart-dialog" class="mt-shop-cart-dialog" aria-labelledby="shop-cart-title">'+
+      '<header><h2 id="shop-cart-title">Корзина'+(items.length?' <span>'+items.length+'</span>':'')+'</h2>'+
+      '<button type="button" class="mt-ghost-btn" id="shop-cart-close" aria-label="Закрыть корзину" autofocus>'+winterIcon('missed')+'</button></header>'+
+      (items.length?'<ul class="mt-shop-cart-list">'+rows+'</ul><footer><dl class="mt-shop-cart-totals">'+
+        '<div><dt>Баланс</dt><dd>'+coinText(balance)+'</dd></div><div><dt>Итого</dt><dd>'+coinText(total)+'</dd></div></dl>'+
+        (message?'<p class="mt-shop-cart-message" role="status">'+message+'</p>':'')+
+        '<button type="button" class="mt-primary-btn" id="shop-cart-checkout"'+purchaseAttributes(unavailable||missing>0)+'>Купить всё</button></footer>':
+        '<p class="mt-shop-cart-empty">Корзина пуста. Добавь украшения из магазина.</p>')+'</dialog>';
+  }
+  function renderShopCard(item,active){
     var owned=ownsStyle(item.id),equipped=active[item.kind]===item.id,locked=item.eventOnly||item.exclusive;
     var status=equipped?'Применено':owned?'В коллекции':locked?'Награда события':'';
-    var price=item.price.toLocaleString('ru-RU'),missing=Math.max(0,item.price-balance);
+    var price=item.price.toLocaleString('ru-RU');
     return '<article class="mt-shop-item'+(state.shopPreview===item.id?' previewing':'')+'" data-rarity="'+item.rarity+'">'+
       '<div class="mt-shop-swatch mt-'+item.id+'">'+(item.image?'<img class="mt-shop-art" src="'+escapeHtml(item.image)+'" alt="" loading="lazy" />':'<span aria-hidden="true">'+item.icon+'</span>')+
       '<span class="mt-rarity-tag">'+Features.shopRarities[item.rarity]+'</span></div>'+
       '<div class="mt-shop-item-body"><small>'+({theme:'Тема',frame:'Рамка',badge:'Значок'})[item.kind]+'</small><h2>'+escapeHtml(item.name)+'</h2><p>'+escapeHtml(item.desc)+'</p>'+
       '<div class="mt-shop-card-price">'+(status?'<span class="mt-shop-item-status'+(owned?' is-owned':'')+'">'+status+'</span>':'<b>◈ '+price+'<span class="mt-sr-only"> монет</span></b>')+'</div>'+
       '<div class="mt-shop-card-actions">'+(owned&&!equipped?'<button class="mt-primary-btn" data-shop-equip="'+item.id+'">Применить</button>':
-        !owned&&!locked?'<button class="mt-primary-btn" data-shop-purchase="'+item.id+'"'+purchaseAttributes(missing>0)+'>'+(missing?'Не хватает '+missing+' ◈':'Купить')+'</button>':'')+
+        !owned&&!locked?renderShopCartButton(item):'')+
       '<button class="mt-ghost-btn" data-shop-preview="'+item.id+'">Примерить</button></div></div></article>';
   }
   function renderShop(){
-    var style=activeStyle(state.shopPreview),balance=Features.coinBalance(state.totalXp,state.shop,state.winter.coins),preview=Features.shopItem(state.shopPreview);
+    var style=activeStyle(state.shopPreview),balance=shopBalance(),preview=Features.shopItem(state.shopPreview);
     var query=state.shopQuery.toLocaleLowerCase('ru-RU');
     var items=Features.shopItems.filter(function(i){
       var winterReward=!!(i.eventOnly&&(/^(w26_|advent_)/.test(i.eventOnly)||i.eventOnly==='winter-shop'));
@@ -3794,11 +3843,7 @@
     if(preview){
       if(ownsStyle(preview.id))previewActions='<button class="mt-primary-btn" id="shop-edit-profile">Оформить профиль →</button>';
       else if(preview.eventOnly||preview.exclusive)previewActions='<span class="mt-shop-item-status">Награда зимнего события</span>';
-      else {
-        var missing=Math.max(0,preview.price-balance);
-        previewActions='<button class="mt-primary-btn" data-shop-buy="'+preview.id+'"'+purchaseAttributes(missing>0)+'>'+
-          (missing?'Не хватает '+missing+' ◈':'Купить за '+preview.price.toLocaleString('ru-RU')+' ◈')+'</button>';
-      }
+      else previewActions=renderShopCartButton(preview);
       previewActions+='<button class="mt-ghost-btn" id="shop-preview-clear">Закончить примерку</button>';
     }
     var fitting=collection||preview;
@@ -3813,7 +3858,11 @@
     var active=activeStyle();
     return '<section class="mt-shop-page mt-shop-redesign"><header class="mt-shop-heading"><div>'+
       '<button id="shop-back" class="mt-ghost-btn">← Профиль</button><h1>Магазин оформления</h1></div>'+
-      '<div class="mt-shop-wallet"><small>Монеты</small><b>◈ '+balance.toLocaleString('ru-RU')+'</b></div></header>'+
+      '<div class="mt-shop-wallet"><small>Монеты</small><b>'+coinText(balance)+'</b></div></header>'+
+      '<button type="button" class="mt-ghost-btn mt-shop-cart-open" id="shop-cart-open" aria-haspopup="dialog">'+
+      '<span>'+winterIcon('bag')+' Корзина <b>'+state.shopCart.length+'</b></span><strong>'+
+      coinText(state.shopCart.map(Features.shopItem).filter(isShopProduct).reduce(function(sum,item){return sum+item.price;},0))+'</strong></button>'+
+      renderShopCart(balance)+
       '<div class="mt-shop-spotlight">'+previewPanel+'<p class="mt-shop-explain">Примерка бесплатна. Купленные украшения остаются в коллекции.</p></div>'+
       '<div class="mt-shop-controls"><nav class="mt-shop-filters" aria-label="Категории магазина">'+categories.map(function(c){
         return '<button type="button" data-shop-category="'+c[0]+'" aria-pressed="'+(state.shopCategory===c[0])+'">'+winterIcon(c[2])+'<span>'+c[1]+'</span></button>';
@@ -3821,7 +3870,7 @@
       '<input class="mt-input" id="shop-search" type="search" maxlength="80" aria-label="Название украшения" placeholder="Найти украшение" value="'+escapeHtml(state.shopQuery)+'">'+
       '<button class="mt-ghost-btn" type="submit">Найти</button></form><div class="mt-shop-filter-row">'+filters+'</div></div>'+
       renderCollections()+'<div class="mt-shop-results"><h2>Украшения <span>'+items.length+'</span></h2>'+(narrowed?'<button type="button" class="mt-ghost-btn" id="shop-reset">Сбросить фильтры</button>':'')+'</div>'+
-      '<div class="mt-shop-grid">'+(items.length?items.map(function(item){return renderShopCard(item,balance,active);}).join(''):
+      '<div class="mt-shop-grid">'+(items.length?items.map(function(item){return renderShopCard(item,active);}).join(''):
         '<p class="mt-shop-empty">По этим фильтрам украшений нет.</p>')+'</div>'+
       '<details class="mt-shop-info"><summary>Как получить монеты</summary><p>За каждый полученный XP начисляется 1 монета. Покупки не снижают опыт и ранг.</p></details></section>';
   }
@@ -3840,6 +3889,7 @@
       state.shopNotice='';
       state.shopQuery='';
       state.shopRarity='all';
+      state.shopCartOpen=false;
       state.shopCategory=category==='owned'?'all':category;
       state.shopAvailability=category==='owned'?'owned':'all';
       render();
@@ -3862,6 +3912,7 @@
       button.onclick=function(){state.tab='journey';state.journeyUI.section='achievements';render();};
     });
     bind('shop-back',closeProfileShop);
+    attachShopCartHandlers(app);
     var search=document.getElementById('shop-search-form');
     if(search)search.addEventListener('submit',function(event){
       event.preventDefault();state.shopQuery=document.getElementById('shop-search').value.trim();render();document.getElementById('shop-search').focus();
@@ -3905,14 +3956,59 @@
         render();
       };
     });
-    app.querySelectorAll('[data-shop-buy]').forEach(function(el){el.addEventListener('click',function(){buyShopItem(el.getAttribute('data-shop-buy'));render();});});
   }
 
+
+  function attachShopCartHandlers(app){
+    var open=app.querySelector('#shop-cart-open');
+    if(!open)return;
+    open.onclick=function(){state.shopCartOpen=true;render();};
+    app.querySelectorAll('[data-shop-cart-toggle]').forEach(function(button){
+      button.onclick=function(){
+        var id=button.dataset.shopCartToggle,item=Features.shopItem(id);
+        if(!isShopProduct(item)||ownsStyle(id))return;
+        state.shopCart=state.shopCart.includes(id)?state.shopCart.filter(function(value){return value!==id;}):state.shopCart.concat(id);
+        saveShopCart();
+        var area=button.closest('.mt-shop-fitting')?'.mt-shop-fitting':'.mt-shop-grid';
+        render();
+        (app.querySelector(area+' [data-shop-cart-toggle="'+id+'"]')||app.querySelector('#shop-cart-open')).focus({preventScroll:true});
+      };
+    });
+    var dialog=app.querySelector('#shop-cart-dialog');
+    if(!dialog)return;
+    function close(){
+      state.shopCartOpen=false;
+      render();
+      app.querySelector('#shop-cart-open').focus({preventScroll:true});
+    }
+    dialog.querySelector('#shop-cart-close').onclick=close;
+    dialog.addEventListener('cancel',function(event){event.preventDefault();close();});
+    dialog.addEventListener('click',function(event){if(event.target===dialog)close();});
+    dialog.querySelectorAll('[data-shop-cart-remove]').forEach(function(button,index){
+      button.onclick=function(){
+        state.shopCart=state.shopCart.filter(function(id){return id!==button.dataset.shopCartRemove;});
+        saveShopCart();
+        render();
+        var rows=app.querySelectorAll('[data-shop-cart-remove]');
+        (rows[Math.min(index,rows.length-1)]||app.querySelector('#shop-cart-close')).focus();
+      };
+    });
+    var checkout=dialog.querySelector('#shop-cart-checkout');
+    if(checkout)checkout.onclick=function(){
+      var ids=state.shopCart;
+      var bought=ids.length===1?buyShopItem(ids[0]):buyShopItems(ids);
+      if(!bought){render();return;}
+      state.shopCart=[];
+      saveShopCart();
+      close();
+    };
+    dialog.showModal();
+  }
 
   var UI_SETTINGS_KEY='manhwa-tracker:ui-settings:v1';
   function closeProfileShop(){
     if(backToRoute(function(route){return route.tab==='profile'&&!route.shop&&!route.settings;}))return;
-    state.shopOpen=false;state.shopPreview=null;state.shopSet=null;
+    state.shopOpen=false;state.shopPreview=null;state.shopSet=null;state.shopCartOpen=false;
     render();
     window.scrollTo(0,0);
   }
@@ -5704,7 +5800,6 @@
     var app=document.getElementById('app');
     function bind(id,event,fn){var el=document.getElementById(id);if(el)el.addEventListener(event,fn);}
     [['.mt-library-menu','menuOpen'],['.mt-collection-tools','collectionsOpen'],['.mt-trash','trashOpen'],['.mt-bulk-dock>details','bulkOpen']].forEach(function(pair){var el=app.querySelector(pair[0]);if(el)el.addEventListener('toggle',function(){if(el.isConnected)libraryUI[pair[1]]=el.open;});});
-    app.querySelectorAll('[data-shop-purchase]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=null;state.shopPreview=el.dataset.shopPurchase;buyShopItem(el.dataset.shopPurchase);render();app.querySelector('.mt-shop-fitting').focus();});});
     app.querySelectorAll('[data-shelf]').forEach(function(el){el.addEventListener('click',function(){libraryUI.collection=libraryUI.collection===el.dataset.shelf?'':el.dataset.shelf;render();});});
     bind('bulk-done','click',function(){libraryUI.bulk=false;libraryUI.selected=[];render();});
     bind('chapter-sheet-close','click',function(){document.getElementById('chapter-quick-dialog').close();});
@@ -6489,7 +6584,7 @@
     winterSubview=route.winter;
     winterDay=0;
     state.shopOpen=route.shop;
-    if(!route.shop){state.shopPreview=null;state.shopSet=null;}
+    if(!route.shop){state.shopPreview=null;state.shopSet=null;state.shopCartOpen=false;}
     state.accountSettings=route.settings;
     if(!route.settings)state.acct.confirmDelete=false;
     state.showChangelog=false;
@@ -7904,6 +7999,7 @@
     if(state.journeyUI.discoveryAbort)state.journeyUI.discoveryAbort.abort();
     state.journeyUI.discoveryAbort=null;
     state.journeyUI={mood:"",genre:"",type:"",duelGenre:"",pick:0,section:"achievements",results:[],previousPair:[]};
+    state.shopCart=[];state.shopCartOpen=false;saveShopCart();
     state.manhwas = [];
     state.ratingDrafts = {};
     state.recentOpened = {};

@@ -176,7 +176,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#shop-open').click();
     assert.ok(await page.locator('.mt-shop-item').filter({hasText:'Северное сияние'}).count()===1,'winter aurora theme is visible in the regular profile shop');
     assert.ok(await page.locator('.mt-shop-item .mt-shop-event-locked').count()>0,'unowned winter rewards are marked as event-only');
-    assert.equal(await page.locator('[data-shop-purchase="theme-winter-aurora"]').count(),0,'event rewards cannot be purchased with regular profile coins');
+    assert.equal(await page.locator('[data-shop-cart-toggle="theme-winter-aurora"]').count(),0,'event rewards cannot be purchased with regular profile coins');
     await page.evaluate(()=>{e2e.state.winter.owned.push('theme-winter-aurora');e2e.render();});
     assert.ok(await page.locator('.mt-shop-item').filter({hasText:'Северное сияние'}).getByText('✓ Уже в коллекции').count()===1,'earned winter cosmetics show as owned in the regular shop');
     const winterShopColors=await page.locator('.mt-shop-page .mt-shop-preview').evaluate(el=>({bg:getComputedStyle(el).backgroundImage,border:getComputedStyle(el).borderColor}));
