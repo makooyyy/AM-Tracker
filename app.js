@@ -680,7 +680,7 @@
     awardCandidates: {},
     awardEditUsed: {},
     activityLog: [],
-    shop: {}, shopOpen: false, shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
+    shop: {}, shopOpen: false, shopQuery: "", shopCategory: "all", shopRarity: "all", accountSettings: false, shopPreview: null, shopSet: null, shopNotice: "",
     totalXp: 0,
     unlockedAchievements: {},
     winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[],history:[],pouchClaimedAt:0},
@@ -2636,9 +2636,12 @@
       );
     }).join("");
 
-    if(!winterAppearance()||!CHANGELOG.length)return entries;
+    if(!CHANGELOG.length)return entries;
     var latest=CHANGELOG[0];
-    return '<section class="mt-update-current"><span class="mt-section-eyebrow">ТЕКУЩАЯ ВЕРСИЯ · v'+escapeHtml(latest.version)+'</span><h2>'+escapeHtml(latest.title)+'</h2></section><div class="mt-update-timeline">'+entries+'</div>';
+    return '<section class="mt-update-current" aria-labelledby="update-current-title"><div class="mt-update-current-copy">'+
+      '<span class="mt-update-current-label">Текущая версия</span><h2 id="update-current-title">'+escapeHtml(latest.title)+'</h2></div>'+
+      '<strong class="mt-update-current-version">v'+escapeHtml(latest.version)+'</strong></section>' +
+      (winterAppearance()?'<div class="mt-update-timeline">'+entries+'</div>':entries);
   }
 
   function renderWinterLibraryResume(){
@@ -3325,27 +3328,28 @@
   function renderWinterTitleHero(m,status){
     var meta=m.catalogInfo||{},total=knownChapterCount(m), title=escapeHtml(displayTitle(m));
     var facts=[typeof meta.author==='string'?meta.author:'',total?total+' глав':'',meta.status==='FINISHED'?'завершено':meta.status==='RELEASING'?'выходит':''].filter(Boolean);
-    return '<section class="mt-winter-title-hero mt-title-card-hero"><span class="mt-section-eyebrow">КАРТОЧКА ТАЙТЛА</span>'+
+    return '<section class="mt-winter-title-hero mt-title-card-hero"><header class="mt-title-card-toolbar"><span class="mt-section-eyebrow">КАРТОЧКА ТАЙТЛА</span>'+
+      '<div class="mt-title-card-actions"><button type="button" class="mt-ghost-btn" data-title-favorite aria-label="Избранное" aria-pressed="'+(m.favorite===true)+'">'+titleIcon('heart')+'</button>'+
+      '<details class="mt-title-actions-menu"><summary aria-label="Ещё">'+titleIcon('more')+'</summary><div>'+
+      '<button type="button" class="mt-ghost-btn" data-detail-section="info">О тайтле</button><button type="button" class="mt-ghost-btn" data-title-share>Скопировать ссылку</button>'+
+      '<button type="button" class="mt-ghost-btn" data-title-csv>Экспорт дневника в CSV</button>'+
+      '<button type="button" class="mt-ghost-btn" data-title-spoilers aria-pressed="'+uiSettings.hideSpoilers+'">Скрывать спойлеры</button></div></details></div></header>'+
       '<div class="mt-title-card-cover">'+(m.coverUrl?journeyCover(m):coverArtPlaceholder(m)+'<span aria-hidden="true">'+title+'</span>')+'</div>'+
       '<div class="mt-winter-title-copy"><div class="mt-title-design-meta"><button class="mt-status-badge" id="status-picker-toggle" style="border-color:'+status.color+';color:'+status.color+
       ';background:'+status.color+'18;" aria-expanded="'+state.statusPickerOpen+'">'+escapeHtml(status.label)+' ▾</button>'+
       typeBadgeHtml(m.type||"manhwa",'data-cycle-type-id="'+attrEsc(m.id)+'"')+
       (Number.isInteger(meta.year)&&meta.year>0?'<span class="mt-winter-chip">'+meta.year+'</span>':'')+'</div><h1>'+title+'</h1>'+
       (facts.length?'<p>'+facts.map(escapeHtml).join(' · ')+'</p>':'')+'</div>'+
-      '<div class="mt-title-card-actions"><button type="button" class="mt-ghost-btn" data-title-favorite aria-label="Избранное" aria-pressed="'+(m.favorite===true)+'">'+titleIcon('heart')+'</button>'+
-      '<details class="mt-title-actions-menu"><summary aria-label="Ещё">'+titleIcon('more')+'</summary><div>'+
-      '<button type="button" class="mt-ghost-btn" data-detail-section="info">О тайтле</button><button type="button" class="mt-ghost-btn" data-title-share>Скопировать ссылку</button>'+
-      '<button type="button" class="mt-ghost-btn" data-title-csv>Экспорт дневника в CSV</button>'+
-      '<button type="button" class="mt-ghost-btn" data-title-spoilers aria-pressed="'+uiSettings.hideSpoilers+'">Скрывать спойлеры</button></div></details></div></section>'+
+      '</section>'+
       (state.statusPickerOpen?renderStatusPicker(m):'');
   }
   function renderWinterRatingSummary(m,score,historical){
     var external=(m.catalogInfo||{}).averageScore;
     var knownExternal=Number.isFinite(external)&&external>0&&external<=100;
-    return '<section class="mt-title-rating-summary"><div class="mt-title-score-local"><strong>'+(score===null?'Без оценки':composerRatingText(score/10))+'</strong><span>'+
-      (historical?'Прошлая оценка':'Твоя оценка')+(score!==null?' из 10':'')+'</span>'+
+    return '<section class="mt-title-rating-summary"><div class="mt-title-score-local"><strong>'+(score===null?'Без оценки':composerRatingText(score))+'</strong><span>'+
+      (historical?'Прошлая оценка':'Твоя оценка')+(score!==null?' из 100':'')+'</span>'+
       (score!==null?'<div class="mt-title-stars" style="--score-fill:'+score+'%" aria-hidden="true">★★★★★<span>★★★★★</span></div>':'')+'</div>'+
-      '<div class="mt-title-score-external"><span>AniList</span><strong>'+(knownExternal?composerRatingText(external/10):'—')+'</strong><span>Оценка сообщества</span></div></section>';
+      '<div class="mt-title-score-external"><span>AniList</span><strong>'+(knownExternal?composerRatingText(external):'—')+'</strong><span>Оценка сообщества'+(knownExternal?' из 100':'')+'</span></div></section>';
   }
   function nextTitleChapter(m){
     var chapter=Features.readingProgress(m).chapter,total=knownChapterCount(m);
@@ -3755,13 +3759,27 @@
       }).join('')+'</div></details>';
   }
   function purchaseAttributes(disabled){return disabled?' disabled aria-disabled="true"':'';}
+  function renderShopCard(item,balance,active){
+    var owned=ownsStyle(item.id),equipped=active[item.kind]===item.id,locked=item.eventOnly||item.exclusive;
+    var status=equipped?'Применено':owned?'В коллекции':locked?'Награда события':'';
+    var price=item.price.toLocaleString('ru-RU'),missing=Math.max(0,item.price-balance);
+    return '<article class="mt-shop-item'+(state.shopPreview===item.id?' previewing':'')+'" data-rarity="'+item.rarity+'">'+
+      '<div class="mt-shop-swatch mt-'+item.id+'">'+(item.image?'<img class="mt-shop-art" src="'+escapeHtml(item.image)+'" alt="" loading="lazy" />':'<span aria-hidden="true">'+item.icon+'</span>')+
+      '<span class="mt-rarity-tag">'+Features.shopRarities[item.rarity]+'</span></div>'+
+      '<div class="mt-shop-item-body"><small>'+({theme:'Тема',frame:'Рамка',badge:'Значок'})[item.kind]+'</small><h2>'+escapeHtml(item.name)+'</h2><p>'+escapeHtml(item.desc)+'</p>'+
+      '<div class="mt-shop-card-price">'+(status?'<span class="mt-shop-item-status'+(owned?' is-owned':'')+'">'+status+'</span>':'<b>◈ '+price+'<span class="mt-sr-only"> монет</span></b>')+'</div>'+
+      '<div class="mt-shop-card-actions">'+(owned&&!equipped?'<button class="mt-primary-btn" data-shop-equip="'+item.id+'">Применить</button>':
+        !owned&&!locked?'<button class="mt-primary-btn" data-shop-purchase="'+item.id+'"'+purchaseAttributes(missing>0)+'>'+(missing?'Не хватает '+missing+' ◈':'Купить')+'</button>':'')+
+      '<button class="mt-ghost-btn" data-shop-preview="'+item.id+'">Примерить</button></div></div></article>';
+  }
   function renderShop(){
     var style=activeStyle(state.shopPreview),balance=Features.coinBalance(state.totalXp,state.shop,state.winter.coins),preview=Features.shopItem(state.shopPreview);
+    var query=state.shopQuery.toLocaleLowerCase('ru-RU');
     var items=Features.shopItems.filter(function(i){
       var winterReward=!!(i.eventOnly&&(/^(w26_|advent_)/.test(i.eventOnly)||i.eventOnly==='winter-shop'));
       var eventLocked=!!(i.exclusive||i.eventOnly);
       var visible=state.shopAvailability==='owned'?ownsStyle(i.id):state.shopAvailability==='affordable'?(!eventLocked&&!ownsStyle(i.id)&&i.price<=balance):state.shopAvailability==='unowned'?(!ownsStyle(i.id)&&(!eventLocked||winterReward)):(!eventLocked||winterReward);
-      return visible&&(state.shopCategory==='all'||i.kind===state.shopCategory)&&(state.shopRarity==='all'||i.rarity===state.shopRarity);
+      return visible&&(state.shopCategory==='all'||i.kind===state.shopCategory)&&(state.shopRarity==='all'||i.rarity===state.shopRarity)&&(!query||i.name.toLocaleLowerCase('ru-RU').includes(query));
     });
     var collection=Features.shopCollections.find(function(c){return c.id===state.shopSet;});
     if(collection)collection.items.forEach(function(id){var item=Features.shopItem(id);style[item.kind]=id;});
@@ -3771,10 +3789,41 @@
       renderShopFilter('shopSort','Порядок',[['','По умолчанию'],['rare-first','Сначала редкие'],['common-first','Сначала обычные'],['price-asc','Сначала дешевле'],['price-desc','Сначала дороже']],state.shopSort);
     var composition=[['theme','Тема'],['frame','Рамка'],['badge','Значок']].filter(function(pair){return !!Features.shopItem(style[pair[0]]);}).map(function(pair){return pair[1]+': '+escapeHtml(Features.shopItem(style[pair[0]]).name);});
     if(state.shopSort)items.sort(function(a,b){if(state.shopSort==='price-asc')return a.price-b.price;if(state.shopSort==='price-desc')return b.price-a.price;var delta=rarityOrder[a.rarity]-rarityOrder[b.rarity];return (state.shopSort==='rare-first'?-delta:delta)||a.price-b.price;});
-    return '<section class="mt-shop-page"><button id="shop-back" class="mt-ghost-btn">← Профиль</button><header class="mt-shop-heading"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ ТВОЕГО СТИЛЯ</span><h1>'+(winterAppearance()?'Магазин оформления':'Истории меняют нас.<br><em>Выбери свой образ.</em>')+'</h1></div><div class="mt-shop-wallet"><small>ТВОИ МОНЕТЫ</small><b>◈ '+balance+'</b></div></header><p class="mt-shop-explain">За каждый полученный XP — 1 монета. Прошлый опыт уже учтён. Покупки не снижают опыт и ранг.</p>'+
-      '<div class="mt-shop-preview'+styleClasses(style)+'"><span class="mt-section-eyebrow">'+(collection?'НАБОР · '+escapeHtml(collection.name):preview?'ПРИМЕРКА · '+escapeHtml(preview.name):'ТВОЁ ОФОРМЛЕНИЕ')+'</span><div class="mt-shop-preview-person"><div class="mt-shop-avatar">'+avatarHtml(state.profile)+'</div><div><strong>'+escapeHtml(displayNick())+'</strong>'+styleBadge(style)+'<p>Твоя следующая история уже рядом.</p></div></div></div>'+
-      '' + (composition.length?'<p class="mt-preview-composition">'+composition.join(' · ')+'</p>':'') + '<p class="mt-feature-hint">Примерка бесплатна. Покупка добавляет вещь в коллекцию; применение — после сохранения профиля.</p><div class="mt-shop-preview-actions">'+(collection?'<button class="mt-ghost-btn" id="shop-set-clear">Закончить примерку набора</button><span class="mt-feature-hint">Предметы покупаются отдельно. Выбор оформления — в редакторе профиля.</span>':'')+(preview?(ownsStyle(preview.id)?'<button class="mt-primary-btn" id="shop-edit-profile">Оформить профиль →</button>':'<button class="mt-primary-btn" data-shop-buy="'+preview.id+'"'+purchaseAttributes(balance<preview.price)+'>'+(balance<preview.price?'Не хватает '+(preview.price-balance)+' ◈':'Купить за '+preview.price+' ◈')+'</button>')+'<button class="mt-ghost-btn" id="shop-preview-clear">Закончить примерку</button>':'')+'</div>'+
-      renderCollections()+'<p class="mt-shop-notice" role="status">'+escapeHtml(state.shopNotice||'Примеряй бесплатно. Купленные вещи остаются в коллекции.')+'</p><nav class="mt-shop-filters" aria-label="Категории магазина">'+[['all','Всё'],['theme','Темы'],['frame','Рамки'],['badge','Значки']].map(function(c){return '<button data-shop-category="'+c[0]+'" aria-pressed="'+(state.shopCategory===c[0])+'">'+c[1]+'</button>';}).join('')+'</nav><div class="mt-shop-filter-row">'+filters+'</div><div class="mt-shop-grid">'+(!items.length?'<p class="mt-feature-hint">По этим фильтрам предметов нет. Попробуй другой выбор.</p>':'')+items.map(function(item){var owned=ownsStyle(item.id),equipped=activeStyle()[item.kind]===item.id;return '<article class="mt-shop-item'+(state.shopPreview===item.id?' previewing':'')+'" data-rarity="'+item.rarity+'"><div class="mt-shop-swatch mt-'+item.id+'">'+(item.image?'<img class="mt-shop-art" src="'+item.image+'" alt="" loading="lazy" />':'<span>'+item.icon+'</span>')+'<span class="mt-rarity-tag">'+Features.shopRarities[item.rarity]+'</span></div><div class="mt-shop-item-body"><small>'+({theme:'ТЕМА ПРОФИЛЯ',frame:'РАМКА АВАТАРА',badge:'ЗНАЧОК'})[item.kind]+'</small><h2>'+item.name+'</h2><p>'+item.desc+'</p><b>'+(equipped?'Применено ✓':owned?'В коллекции':item.price+' ◈')+'</b><div class="mt-shop-card-actions"><button class="mt-ghost-btn" data-shop-preview="'+item.id+'">Примерить</button>'+(owned?(equipped?'<span class="mt-shop-owned">✓ Применено</span>':'<button class="mt-ghost-btn" data-shop-equip="'+item.id+'">Применить</button>'):(item.eventOnly||item.exclusive)?'<span class="mt-shop-event-locked">❄ Награда зимнего события</span>':'<button class="mt-primary-btn" data-shop-purchase="'+item.id+'"'+purchaseAttributes(balance<item.price)+'>'+(balance<item.price?'Не хватает '+(item.price-balance)+' ◈':'Купить · '+item.price+' ◈')+'</button>')+'</div></div></article>';}).join('')+'</div></section>';
+    var previewActions='';
+    if(collection)previewActions='<button class="mt-ghost-btn" id="shop-set-clear">Закончить примерку набора</button>';
+    if(preview){
+      if(ownsStyle(preview.id))previewActions='<button class="mt-primary-btn" id="shop-edit-profile">Оформить профиль →</button>';
+      else if(preview.eventOnly||preview.exclusive)previewActions='<span class="mt-shop-item-status">Награда зимнего события</span>';
+      else {
+        var missing=Math.max(0,preview.price-balance);
+        previewActions='<button class="mt-primary-btn" data-shop-buy="'+preview.id+'"'+purchaseAttributes(missing>0)+'>'+
+          (missing?'Не хватает '+missing+' ◈':'Купить за '+preview.price.toLocaleString('ru-RU')+' ◈')+'</button>';
+      }
+      previewActions+='<button class="mt-ghost-btn" id="shop-preview-clear">Закончить примерку</button>';
+    }
+    var fitting=collection||preview;
+    var previewPanel='<div class="mt-shop-preview mt-shop-fitting'+(fitting?' is-fitting':'')+styleClasses(style)+'" tabindex="-1" aria-labelledby="shop-fitting-title">'+
+      '<h2 id="shop-fitting-title">'+(collection?escapeHtml(collection.name):preview?escapeHtml(preview.name):'Твой профиль')+'</h2>'+
+      '<div class="mt-shop-preview-person"><div class="mt-shop-avatar">'+avatarHtml(state.profile)+'</div><div><strong>'+escapeHtml(displayNick())+'</strong>'+styleBadge(style)+'</div></div>'+
+      (composition.length&&fitting?'<p class="mt-preview-composition">'+composition.join(' · ')+'</p>':'')+
+      (fitting?'<div class="mt-shop-preview-actions">'+previewActions+'</div>':'')+
+      (state.shopNotice?'<p class="mt-shop-notice" role="status">'+escapeHtml(state.shopNotice)+'</p>':'')+'</div>';
+    var categories=[['all','Всё','bag'],['theme','Темы','theme'],['frame','Рамки','frame'],['badge','Значки','star']];
+    var narrowed=state.shopCategory!=='all'||state.shopAvailability!=='all'||state.shopRarity!=='all'||!!state.shopSort||!!query;
+    var active=activeStyle();
+    return '<section class="mt-shop-page mt-shop-redesign"><header class="mt-shop-heading"><div>'+
+      '<button id="shop-back" class="mt-ghost-btn">← Профиль</button><h1>Магазин оформления</h1></div>'+
+      '<div class="mt-shop-wallet"><small>Монеты</small><b>◈ '+balance.toLocaleString('ru-RU')+'</b></div></header>'+
+      '<div class="mt-shop-spotlight">'+previewPanel+'<p class="mt-shop-explain">Примерка бесплатна. Купленные украшения остаются в коллекции.</p></div>'+
+      '<div class="mt-shop-controls"><nav class="mt-shop-filters" aria-label="Категории магазина">'+categories.map(function(c){
+        return '<button type="button" data-shop-category="'+c[0]+'" aria-pressed="'+(state.shopCategory===c[0])+'">'+winterIcon(c[2])+'<span>'+c[1]+'</span></button>';
+      }).join('')+'</nav><form id="shop-search-form" class="mt-shop-search" role="search" aria-label="Поиск украшений">'+
+      '<input class="mt-input" id="shop-search" type="search" maxlength="80" aria-label="Название украшения" placeholder="Найти украшение" value="'+escapeHtml(state.shopQuery)+'">'+
+      '<button class="mt-ghost-btn" type="submit">Найти</button></form><div class="mt-shop-filter-row">'+filters+'</div></div>'+
+      renderCollections()+'<div class="mt-shop-results"><h2>Украшения <span>'+items.length+'</span></h2>'+(narrowed?'<button type="button" class="mt-ghost-btn" id="shop-reset">Сбросить фильтры</button>':'')+'</div>'+
+      '<div class="mt-shop-grid">'+(items.length?items.map(function(item){return renderShopCard(item,balance,active);}).join(''):
+        '<p class="mt-shop-empty">По этим фильтрам украшений нет.</p>')+'</div>'+
+      '<details class="mt-shop-info"><summary>Как получить монеты</summary><p>За каждый полученный XP начисляется 1 монета. Покупки не снижают опыт и ранг.</p></details></section>';
   }
   function attachShopHandlers(){
     var app=document.getElementById('app');
@@ -3789,6 +3838,8 @@
     function openProfileShop(category){
       state.shopOpen=true;
       state.shopNotice='';
+      state.shopQuery='';
+      state.shopRarity='all';
       state.shopCategory=category==='owned'?'all':category;
       state.shopAvailability=category==='owned'?'owned':'all';
       render();
@@ -3811,13 +3862,21 @@
       button.onclick=function(){state.tab='journey';state.journeyUI.section='achievements';render();};
     });
     bind('shop-back',closeProfileShop);
+    var search=document.getElementById('shop-search-form');
+    if(search)search.addEventListener('submit',function(event){
+      event.preventDefault();state.shopQuery=document.getElementById('shop-search').value.trim();render();document.getElementById('shop-search').focus();
+    });
+    bind('shop-reset',function(){
+      state.shopQuery='';state.shopCategory='all';state.shopAvailability='all';state.shopRarity='all';state.shopSort='';
+      render();document.getElementById('shop-search').focus();
+    });
     bind('shop-set-clear',function(){state.shopSet=null;render();});
-    app.querySelectorAll('[data-set-preview]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=el.getAttribute('data-set-preview');state.shopPreview=null;render();document.querySelector('.mt-shop-preview').scrollIntoView({block:'start'});});});
+    app.querySelectorAll('[data-set-preview]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=el.getAttribute('data-set-preview');state.shopPreview=null;render();app.querySelector('.mt-shop-fitting').focus();});});
     bind('recap-download',function(){
       var btn=document.getElementById('recap-download'),key=String(state.awardsYear);if(!/^\d{4}$/.test(key)||Number(key)>=new Date().getFullYear())return;btn.disabled=true;btn.textContent='Готовим карточку…';
       Features.createMonthlyCard(recapData(key),displayNick(),key+' · Итоги года').then(function(blob){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AM-Tracker-'+key+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);btn.textContent='Сохранить итог в PNG';}).catch(function(){btn.textContent='Не удалось создать PNG — повторить';}).finally(function(){btn.disabled=false;});
     });
-    bind('shop-preview-clear',function(){state.shopPreview=null;render();});
+    bind('shop-preview-clear',function(){var id=state.shopPreview;state.shopPreview=null;render();var trigger=app.querySelector('[data-shop-preview="'+id+'"]');(trigger||document.getElementById('shop-search')).focus();});
     bind('shop-edit-profile',function(){var item=Features.shopItem(state.shopPreview);state.shopOpen=false;state.shopPreview=null;state.profileEdit=true;state.profileDraft=sanitizeProfile(state.profile);if(item&&ownsStyle(item.id)){state.profileDraft.style=Features.cleanStyle(state.profileDraft.style);state.profileDraft.style[item.kind]=item.id;}render();window.scrollTo(0,0);});
     app.querySelectorAll('[data-shop-filter]').forEach(function(button){
       if(button.getAttribute('aria-pressed')==='true')button.closest('details').querySelector('summary').setAttribute('data-current-shop-filter',button.dataset.shopFilter);
@@ -3827,8 +3886,8 @@
         document.querySelector('[data-current-shop-filter="'+button.dataset.shopFilter+'"]').focus({preventScroll:true});
       });
     });
-    app.querySelectorAll('[data-shop-category]').forEach(function(el){el.addEventListener('click',function(){state.shopCategory=el.getAttribute('data-shop-category');render();});});
-    app.querySelectorAll('[data-shop-preview]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=null;state.shopPreview=el.getAttribute('data-shop-preview');state.shopNotice='';render();document.querySelector('.mt-shop-preview').scrollIntoView({block:'start'});});});
+    app.querySelectorAll('[data-shop-category]').forEach(function(el){el.addEventListener('click',function(){state.shopCategory=el.dataset.shopCategory;render();app.querySelector('[data-shop-category="'+state.shopCategory+'"]').focus({preventScroll:true});});});
+    app.querySelectorAll('[data-shop-preview]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=null;state.shopPreview=el.getAttribute('data-shop-preview');state.shopNotice='';render();app.querySelector('.mt-shop-fitting').focus();});});
     app.querySelectorAll('[data-shop-equip]').forEach(function(button){
       button.onclick=async function(){
         var item=Features.shopItem(button.dataset.shopEquip);
@@ -5160,25 +5219,52 @@
   function renderWinterShop(forceFinal){
     var now=Date.now(),w=Features.winterWindow(now),finalWindow=Features.winterFinalWindow(now);
     var list=forceFinal?Features.winterFinalShopItems:Features.winterShopItems,canBuy=forceFinal?finalWindow.active:w.active;
-    var filters=[['all','Все'],['cosmetics','Украшения'],['boosts','Бонусы'],['chests','Сундуки'],['exchange','Обмен']];
+    var filters=[['all','Всё','bag'],['cosmetics','Украшения','star'],['boosts','Бонусы','flame'],['chests','Сундуки','gift'],['exchange','Обмен','swap']];
     var visible=list.filter(function(it){return winterShopFilter==='all'||winterShopCategory(it)===winterShopFilter;});
-    var rows=visible.map(function(it){
-      var isFinal=Features.winterFinalShopItems.some(function(x){return x.id===it.id;}),used=state.winter.purchases[winterPurchaseKey(it.id,it.period)]||0;
-      var bundleIds=winterShopContents(it),items=bundleIds.map(Features.shopItem).filter(Boolean);
-      var goalSelected=state.winter.shopGoal&&state.winter.shopGoal.id===it.id;
-      var owned=(it.item&&state.winter.owned.includes(it.item))||(bundleIds.length&&bundleIds.every(function(x){return state.winter.owned.includes(x);}))||(it.type==='bundle'&&(state.winter.purchases[winterPurchaseKey(it.id,it.period)]||0)>0)||(it.id==='final_gift'&&state.winter.finalGift);
-      var now=Date.now(),pouchCooldown=it.id==='free_pouch'?(state.winter.pouchClaimedAt?Math.max(0,259200000-(now-state.winter.pouchClaimedAt)):state.winter.pouchDay!=null?Math.max(0,(3-(new Date().getDate()-state.winter.pouchDay))*86400000):0):0;
-      var cooldown=pouchCooldown>0,limitReached=!!(it.limit&&used>=it.limit),poor=state.winter.flakes<(it.price||0),closed=!canBuy||state.winter.converted;
-      var disabled=closed||owned||cooldown||poor||limitReached;
-      var status=owned?'Получено':closed?'Покупки закрыты':cooldown?'Доступно через '+Math.ceil(pouchCooldown/86400000)+' дн.':limitReached?'Лимит исчерпан':poor?'':'Доступно';
-      var limitText=it.limit?' · Использовано '+used+'/'+it.limit:'';
-      return '<article class="mt-winter-shop-item'+(owned?' is-owned':'')+'"><div class="mt-winter-shop-item-main"><strong>'+escapeHtml(it.name)+'</strong><p>'+escapeHtml(it.desc||'Награда за снежинки')+'</p><small>'+escapeHtml(winterShopDetails(it))+'</small>'+(items.length>1?'<ul class="mt-winter-bundle">'+items.map(function(item){return '<li>'+escapeHtml(item.name)+'</li>';}).join('')+'</ul>':'')+(items.length?'<div class="mt-winter-cosmetic-actions"><button type="button" class="mt-ghost-btn" data-winter-try="'+it.id+'">Примерить</button>'+(!owned&&canBuy?'<button type="button" class="mt-ghost-btn" data-winter-goal="'+it.id+'" aria-pressed="'+!!goalSelected+'">'+(goalSelected?'В цели':'Копить')+'</button>':'')+'</div>':'')+(it.limit?'<small class="mt-winter-shop-limit">'+limitText+'</small>':'')+'</div><div class="mt-winter-shop-action"><b>'+winterFlakes(it.price)+'</b>'+(status?'<span class="mt-winter-shop-status">'+status+'</span>':'')+'<button type="button" class="mt-ghost-btn" data-winter-buy="'+it.id+'" data-winter-final="'+(isFinal?'1':'0')+'"'+purchaseAttributes(disabled)+'>'+(owned?'Получено':closed?'Закрыто':cooldown?'Позже':limitReached?'Лимит':poor?'Не хватает '+winterFlakes((it.price||0)-state.winter.flakes):'Купить')+'</button></div></article>';
-    }).join('');
+    visible.sort(function(a,b){return Number(b.price===0)-Number(a.price===0);});
+    var rows=visible.map(function(it){return renderWinterShopCard(it,forceFinal,canBuy,now);}).join('');
     var earned=Number(state.winter.collected)||0,spent=Number(state.winter.spent)||0;
     var coins=Features.coinBalance(state.totalXp,state.shop,state.winter.coins);
-    return '<section class="mt-winter-shop" id="'+(forceFinal?'winter-final-shop':'winter-shop')+'" tabindex="-1"><div class="mt-winter-shop-head"><span class="mt-section-eyebrow">ЗИМНЯЯ ЭКОНОМИКА</span><h3>'+(forceFinal?'Новогодняя <em>витрина</em>':'Магазин <em>зимы</em>')+'</h3><div class="mt-winter-shop-links">'+renderWinterBack()+(!forceFinal&&finalWindow.active?'<button type="button" class="mt-winter-back" data-winter-jump="winter-final-shop">Новогодняя витрина <span aria-hidden="true">↘</span></button>':'')+'</div>'+
-      '<div class="mt-winter-wallet-stats mt-winter-balances"><span><b>'+winterFlakes(state.winter.flakes)+'</b><strong>Снежинки</strong><small>Покупки здесь</small></span><span><b>◈ '+coins+'</b><strong>Монеты</strong><small>Покупки в магазине профиля</small></span></div>'+
-      '<p class="mt-winter-economy-note">Снежинки · получено '+earned+' · потрачено '+spent+'. За активность можно находить до 15 дополнительных снежинок в день.</p>'+(forceFinal&&finalWindow.active?'<p>Витрина открыта до конца 3 января. Осталось <strong class="mt-winter-countdown" data-winter-countdown-mode="final" data-winter-countdown>--:--:--</strong></p>':'')+'</div><nav class="mt-winter-shop-filters" aria-label="Категории зимнего магазина">'+filters.map(function(x){return '<button type="button" data-winter-shop-filter="'+x[0]+'" aria-pressed="'+(winterShopFilter===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav>'+(rows||'<p class="mt-winter-shop-empty">В этой категории пока нет товаров.</p>')+'</section>';
+    return '<section class="mt-winter-shop mt-winter-shop-redesign" id="'+(forceFinal?'winter-final-shop':'winter-shop')+'" tabindex="-1"><header class="mt-winter-shop-head">'+
+      '<div class="mt-winter-shop-links">'+renderWinterBack()+(!forceFinal&&finalWindow.active?'<button type="button" class="mt-winter-back" data-winter-jump="winter-final-shop">Новогодняя витрина <span aria-hidden="true">↘</span></button>':'')+'</div>'+
+      '<h3>'+(forceFinal?'Новогодняя <em>витрина</em>':'Магазин <em>зимы</em>')+'</h3>'+
+      '<div class="mt-winter-wallet-stats mt-winter-balances"><span><strong>Снежинки</strong><b>'+winterFlakes(state.winter.flakes)+'</b><small>Покупки здесь</small></span>'+
+      '<span><strong>Монеты</strong><b>◈ '+coins.toLocaleString('ru-RU')+'</b><small>Покупки в магазине профиля</small></span></div>'+
+      (forceFinal&&finalWindow.active?'<p>Витрина открыта до конца 3 января. Осталось <strong class="mt-winter-countdown" data-winter-countdown-mode="final" data-winter-countdown>--:--:--</strong></p>':'')+
+      (!canBuy?'<p class="mt-winter-shop-closed">Витрина сейчас закрыта.</p>':'')+'</header>'+
+      '<nav class="mt-winter-shop-filters" aria-label="Категории зимнего магазина">'+filters.map(function(x){
+        return '<button type="button" data-winter-shop-filter="'+x[0]+'" aria-pressed="'+(winterShopFilter===x[0])+'">'+winterIcon(x[2])+x[1]+'</button>';
+      }).join('')+'</nav><div class="mt-winter-shop-grid">'+(rows||'<p class="mt-winter-shop-empty">В этой категории пока нет товаров.</p>')+'</div>'+
+      '<details class="mt-shop-info"><summary>Как получить снежинки</summary><p>Снежинки дают за подарки и задания. За активность можно находить до 15 дополнительных снежинок в день.</p>'+
+      '<p>Получено '+earned+' ❄ · Потрачено '+spent+' ❄</p></details></section>';
+  }
+  function renderWinterShopCard(it,final,canBuy,now){
+    var used=state.winter.purchases[winterPurchaseKey(it.id,it.period)]||0;
+    var items=winterShopContents(it).map(Features.shopItem).filter(Boolean);
+    var goalSelected=state.winter.shopGoal&&state.winter.shopGoal.id===it.id;
+    var owned=(items.length&&items.every(function(item){return state.winter.owned.includes(item.id);}))||
+      (it.type==='bundle'&&used>0)||(it.id==='final_gift'&&state.winter.finalGift);
+    var cooldown=it.id==='free_pouch'?(state.winter.pouchClaimedAt?Math.max(0,259200000-(now-state.winter.pouchClaimedAt)):
+      state.winter.pouchDay!=null?Math.max(0,(3-(new Date(now).getDate()-state.winter.pouchDay))*86400000):0):0;
+    var limitReached=!!(it.limit&&used>=it.limit),missing=Math.max(0,it.price-state.winter.flakes),closed=!canBuy||state.winter.converted;
+    var unavailable=owned?'Получено':closed?'Покупки закрыты':cooldown?'Через '+Math.ceil(cooldown/86400000)+' дн.':
+      limitReached?'Лимит исчерпан':missing?'Не хватает '+winterFlakes(missing):'';
+    var details=winterShopDetails(it);
+    var info=(details!==it.desc&&details!=='Награда за снежинки.'?'<p>'+escapeHtml(details)+'</p>':'')+
+      (items.length>1?'<ul class="mt-winter-bundle">'+items.map(function(item){return '<li>'+escapeHtml(item.name)+'</li>';}).join('')+'</ul>':'');
+    var itemTypes={theme:'Тема',frame:'Рамка',badge:'Значок',bundle:'Набор',boost:'Бонус',surprise:'Сундук',convert:'Обмен',snowflake:'Подарок'};
+    var kindIcon={theme:'theme',frame:'frame',badge:'star',bundle:'gift',boost:'flame',surprise:'lock',convert:'swap',snowflake:'gift'};
+    var art=items[0]&&items[0].image;
+    return '<article class="mt-winter-shop-item'+(owned?' is-owned':'')+'" data-winter-kind="'+it.type+'"><div class="mt-winter-shop-product">'+
+      '<div class="mt-winter-product-art'+(items[0]?' mt-'+items[0].id:'')+'">'+(art?'<img src="'+escapeHtml(art)+'" alt="" loading="lazy">':winterIcon(kindIcon[it.type]))+'</div>'+
+      '<div class="mt-winter-shop-item-main"><small>'+itemTypes[it.type]+'</small><h4>'+escapeHtml(it.name)+'</h4>'+
+      (it.desc?'<p>'+escapeHtml(it.desc)+'</p>':'')+(it.limit?'<small class="mt-winter-shop-limit">Использовано '+used+' из '+it.limit+'</small>':'')+'</div></div>'+
+      (info?'<details class="mt-winter-product-info"><summary>'+(items.length>1?'Состав набора':it.type==='surprise'?'Что внутри':'Условия')+'</summary>'+info+'</details>':'')+
+      '<div class="mt-winter-shop-action"><b>'+(it.price?winterFlakes(it.price):'Бесплатно')+'</b>'+
+      '<button type="button" class="'+(unavailable?'mt-ghost-btn':'mt-primary-btn')+'" data-winter-buy="'+it.id+'" data-winter-final="'+(final?'1':'0')+'"'+purchaseAttributes(!!unavailable)+'>'+
+      (unavailable||(it.price?(it.type==='convert'?'Обменять':'Купить'):'Забрать'))+'</button></div>'+
+      (items.length?'<div class="mt-winter-cosmetic-actions"><button type="button" class="mt-ghost-btn" data-winter-try="'+it.id+'">Примерить</button>'+
+        (!owned&&!closed?'<button type="button" class="mt-ghost-btn" data-winter-goal="'+it.id+'" aria-pressed="'+!!goalSelected+'">'+(goalSelected?'В цели':'Копить')+'</button>':'')+'</div>':'')+'</article>';
   }
   function renderWinterFinalShop(){return renderWinterShop(true);}
 
@@ -5585,7 +5671,7 @@
     var app=document.getElementById('app');
     function bind(id,event,fn){var el=document.getElementById(id);if(el)el.addEventListener(event,fn);}
     [['.mt-library-menu','menuOpen'],['.mt-collection-tools','collectionsOpen'],['.mt-trash','trashOpen'],['.mt-bulk-dock>details','bulkOpen']].forEach(function(pair){var el=app.querySelector(pair[0]);if(el)el.addEventListener('toggle',function(){if(el.isConnected)libraryUI[pair[1]]=el.open;});});
-    app.querySelectorAll('[data-shop-purchase]').forEach(function(el){el.addEventListener('click',function(){state.shopPreview=el.dataset.shopPurchase;buyShopItem(el.dataset.shopPurchase);render();});});
+    app.querySelectorAll('[data-shop-purchase]').forEach(function(el){el.addEventListener('click',function(){state.shopSet=null;state.shopPreview=el.dataset.shopPurchase;buyShopItem(el.dataset.shopPurchase);render();app.querySelector('.mt-shop-fitting').focus();});});
     app.querySelectorAll('[data-shelf]').forEach(function(el){el.addEventListener('click',function(){libraryUI.collection=libraryUI.collection===el.dataset.shelf?'':el.dataset.shelf;render();});});
     bind('bulk-done','click',function(){libraryUI.bulk=false;libraryUI.selected=[];render();});
     bind('chapter-sheet-close','click',function(){document.getElementById('chapter-quick-dialog').close();});
@@ -5877,7 +5963,9 @@
       showToast(next?'Цель накопления выбрана':'Цель накопления убрана');
     });});
     document.getElementById('app').querySelectorAll('[data-winter-history-filter]').forEach(function(el){el.addEventListener('click',function(){winterHistoryFilter=el.getAttribute('data-winter-history-filter');winterHistoryExpanded=false;render();});});
-    document.getElementById('app').querySelectorAll('[data-winter-shop-filter]').forEach(function(el){el.addEventListener('click',function(){winterShopFilter=el.getAttribute('data-winter-shop-filter');render();});});
+    document.getElementById('app').querySelectorAll('[data-winter-shop-filter]').forEach(function(el){el.addEventListener('click',function(){var shopId=el.closest('.mt-winter-shop').id;
+      winterShopFilter=el.dataset.winterShopFilter;render();
+      var shop=document.getElementById(shopId);if(shop)shop.querySelector('[aria-pressed="true"][data-winter-shop-filter]').focus({preventScroll:true});});});
     var historyMore=document.querySelector('[data-winter-history-more]');if(historyMore)historyMore.addEventListener('click',function(){winterHistoryExpanded=!winterHistoryExpanded;render();});
     bind('winter-wardrobe','click',function(){state.tab='profile';state.shopOpen=false;state.accountSettings=false;state.profileEdit=true;state.profileDraft=sanitizeProfile(state.profile);render();window.scrollTo(0,0);});
 
