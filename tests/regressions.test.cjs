@@ -1048,7 +1048,7 @@ test('seven achievement profile rewards are mapped, earned by their original ach
 });
 
 
-test('winter library widget keeps its compact slot while exposing a clear seasonal status', () => {
+test('winter library widget keeps its fixed slot and presents a richer seasonal dashboard', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
@@ -1056,14 +1056,18 @@ test('winter library widget keeps its compact slot while exposing a clear season
   const css = fs.readFileSync(path.join(root, 'winter.css'), 'utf8');
   assert.match(app,/function renderWinterLibraryEvent\(\)/);
   assert.match(app,/data-winter-go aria-label=/);
-  assert.match(app,/Подарок ждёт/);
-  assert.match(app,/winterFlakes\(state\.winter\.flakes\)/);
+  assert.match(app,/Подарок дня ждёт/);
+  assert.match(app,/Подарок дня забран/);
+  assert.match(app,/Адвент · день/);
+  assert.match(app,/flakes\.toLocaleString\('ru-RU'\)/);
+  assert.match(app,/streak\+' <i>дн\. серия/);
+  assert.match(app,/mt-library-widget-stats/);
   assert.match(app,/mt-winter-snowglobe/);
-  assert.match(css,/Winter library widget — premium storybook treatment/);
-  assert.match(css,/has-daily-gift/);
   assert.match(css,/grid-row:span 2/);
-  assert.match(css,/focus-visible/);
-  assert.match(css,/radial-gradient/);
-  assert.match(css,/snowglobe img/);
   assert.match(css,/min-height:51px;width:100%;padding:7px 10px/);
+  assert.match(css,/information hierarchy and rebalanced composition/);
+  assert.match(css,/mt-library-widget-icon/);
+  assert.match(css,/mt-library-widget-eyebrow/);
+  assert.match(css,/mt-library-widget-stats/);
+  assert.match(css,/@media\(max-width:370px\)/);
 });
