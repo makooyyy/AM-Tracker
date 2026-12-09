@@ -1004,7 +1004,7 @@ test('profile ornament redesigns preserve shop mappings and offline artwork', ()
   assert.match(css, /theme-slate\.svg/);
   assert.match(css, /frame-h26-spectral\.svg/);
   assert.match(css, /badge-dragon \.mt-shop-badge>img/);
-  assert.ok(sw.includes('CACHE_PREFIX + "232"'));
+  assert.ok(sw.includes('CACHE_PREFIX + "233"'));
   for (const id of ids) {
     const item = f.shopItem(id);
     if (!item.image.endsWith('.svg')) continue;
@@ -1041,14 +1041,14 @@ test('seven achievement profile rewards are mapped, earned by their original ach
     assert.ok(sw.includes('./'+item.image), 'Missing offline cache: '+id);
     assert.ok(app.includes(achievementId+':\''+id+'\''), 'Achievement reward mapping missing: '+achievementId);
   }
-  assert.ok(sw.includes('CACHE_PREFIX + "232"'));
+  assert.ok(sw.includes('CACHE_PREFIX + "233"'));
   assert.match(app,/mt-achievement-style-reward/);
   assert.match(app,/Features\.shopItem\(a\.reward\)/);
   assert.match(app,/if\(item\.eventOnly\)return !!state\.unlockedAchievements\[item\.eventOnly\]/);
 });
 
 
-test('winter library widget keeps its compact slot while exposing a clear seasonal status', () => {
+test('winter library widget keeps its fixed slot and presents a richer seasonal dashboard', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
@@ -1056,14 +1056,19 @@ test('winter library widget keeps its compact slot while exposing a clear season
   const css = fs.readFileSync(path.join(root, 'winter.css'), 'utf8');
   assert.match(app,/function renderWinterLibraryEvent\(\)/);
   assert.match(app,/data-winter-go aria-label=/);
-  assert.match(app,/Подарок ждёт/);
-  assert.match(app,/winterFlakes\(state\.winter\.flakes\)/);
+  assert.match(app,/Подарок дня ждёт/);
+  assert.match(app,/Подарок дня забран/);
+  assert.match(app,/Адвент · день/);
+  assert.match(app,/Серия активности:/);
+  assert.match(app,/flakes\.toLocaleString\('ru-RU'\)/);
+  assert.match(app,/streak\+' <i>дн\. серия/);
+  assert.match(app,/mt-library-widget-stats/);
   assert.match(app,/mt-winter-snowglobe/);
-  assert.match(css,/Winter library widget — premium storybook treatment/);
-  assert.match(css,/has-daily-gift/);
   assert.match(css,/grid-row:span 2/);
-  assert.match(css,/focus-visible/);
-  assert.match(css,/radial-gradient/);
-  assert.match(css,/snowglobe img/);
   assert.match(css,/min-height:51px;width:100%;padding:7px 10px/);
+  assert.match(css,/information hierarchy and rebalanced composition/);
+  assert.match(css,/mt-library-widget-icon/);
+  assert.match(css,/mt-library-widget-eyebrow/);
+  assert.match(css,/mt-library-widget-stats/);
+  assert.match(css,/@media\(max-width:370px\)/);
 });
