@@ -1059,6 +1059,7 @@ test('winter library widget keeps its fixed slot and presents a richer seasonal 
   assert.match(app,/Подарок дня ждёт/);
   assert.match(app,/Подарок дня забран/);
   assert.match(app,/Адвент · день/);
+  assert.match(app,/Серия активности:/);
   assert.match(app,/flakes\.toLocaleString\('ru-RU'\)/);
   assert.match(app,/streak\+' <i>дн\. серия/);
   assert.match(app,/mt-library-widget-stats/);
