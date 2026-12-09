@@ -1059,7 +1059,11 @@ test('winter library widget keeps its compact slot while exposing a clear season
   assert.match(app,/Подарок ждёт/);
   assert.match(app,/winterFlakes\(state\.winter\.flakes\)/);
   assert.match(app,/mt-winter-snowglobe/);
-  assert.match(css,/Refined winter library widget skin/);
+  assert.match(css,/Winter library widget — premium storybook treatment/);
   assert.match(css,/has-daily-gift/);
   assert.match(css,/grid-row:span 2/);
+  assert.match(css,/focus-visible/);
+  assert.match(css,/radial-gradient/);
+  assert.match(css,/snowglobe img/);
+  assert.match(css,/min-height:51px;width:100%;padding:7px 10px/);
 });
