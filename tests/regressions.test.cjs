@@ -1004,7 +1004,7 @@ test('profile ornament redesigns preserve shop mappings and offline artwork', ()
   assert.match(css, /theme-slate\.svg/);
   assert.match(css, /frame-h26-spectral\.svg/);
   assert.match(css, /badge-dragon \.mt-shop-badge>img/);
-  assert.ok(sw.includes('CACHE_PREFIX + "231"'));
+  assert.ok(sw.includes('CACHE_PREFIX + "232"'));
   for (const id of ids) {
     const item = f.shopItem(id);
     if (!item.image.endsWith('.svg')) continue;
@@ -1041,7 +1041,7 @@ test('seven achievement profile rewards are mapped, earned by their original ach
     assert.ok(sw.includes('./'+item.image), 'Missing offline cache: '+id);
     assert.ok(app.includes(achievementId+':\''+id+'\''), 'Achievement reward mapping missing: '+achievementId);
   }
-  assert.ok(sw.includes('CACHE_PREFIX + "231"'));
+  assert.ok(sw.includes('CACHE_PREFIX + "232"'));
   assert.match(app,/mt-achievement-style-reward/);
   assert.match(app,/Features\.shopItem\(a\.reward\)/);
   assert.match(app,/if\(item\.eventOnly\)return !!state\.unlockedAchievements\[item\.eventOnly\]/);
@@ -1059,7 +1059,11 @@ test('winter library widget keeps its compact slot while exposing a clear season
   assert.match(app,/Подарок ждёт/);
   assert.match(app,/winterFlakes\(state\.winter\.flakes\)/);
   assert.match(app,/mt-winter-snowglobe/);
-  assert.match(css,/Refined winter library widget skin/);
+  assert.match(css,/Winter library widget — premium storybook treatment/);
   assert.match(css,/has-daily-gift/);
   assert.match(css,/grid-row:span 2/);
+  assert.match(css,/focus-visible/);
+  assert.match(css,/radial-gradient/);
+  assert.match(css,/snowglobe img/);
+  assert.match(css,/min-height:51px;width:100%;padding:7px 10px/);
 });
