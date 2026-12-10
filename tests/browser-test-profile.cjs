@@ -24,18 +24,52 @@ async function main() {
     for(const width of [320,392,1280]){
       const context=await browser.newContext({viewport:{width,height:820},reducedMotion:'reduce'});
       await context.route('https://**/*',route=>route.abort());
+      await context.addInitScript(() => {
+        if (new URLSearchParams(location.search).get('test-profile')!=='1') return;
+        const auth={
+          restore:async()=>sessionStorage.getItem('mock-qa-session')==='1',
+          signIn:async(email,password)=>{
+            if(password!=='fixture password')throw new Error('Неверный пароль.');
+            if(email!=='tester@example.invalid')return false;
+            sessionStorage.setItem('mock-qa-session','1');return true;
+          },
+          signOut:async()=>sessionStorage.removeItem('mock-qa-session')
+        };
+        Object.defineProperty(window,'AMTestProfileAuth',{get:()=>auth,set:()=>{}});
+      });
       const page=await context.newPage();
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.clock.setFixedTime(new Date(2026,10,26,12));
-      await page.goto(origin);
+      await page.goto(origin+'?test-profile=1');
+      const login=page.locator('#mt-test-login-form');
+      await page.getByRole('heading',{name:'Вход в тестовый профиль'}).waitFor();
+      assert.equal(await login.count(),0);
+      assert.equal(await page.locator('.mt-test-bar').count(),0);
+      assert.equal(await page.locator('[data-tab]').count(),0);
+      assert.equal(await page.evaluate(async()=>(await indexedDB.databases()).some(db=>db.name==='manhwa-tracker-test-db')),false);
+      async function signIn(email='tester@example.invalid',password='fixture password'){
+        await login.locator('[name=email]').fill(email);
+        await login.locator('[name=password]').fill(password);
+        await login.getByRole('button',{name:'Войти',exact:true}).click();
+      }
+      await page.getByRole('link',{name:/К настройкам/}).click();
+      await page.locator('[data-tab="library"]').click();
       await page.locator('#start-add-manhwa').click();
       await page.locator('#new-title-input').fill('Личная библиотека QA');
       await page.locator('#confirm-add-manhwa').click();
       const personal=page.getByRole('button',{name:'Открыть: Личная библиотека QA',exact:true});
       await personal.waitFor();
       await page.locator('[data-tab="profile"]').click();
+      assert.equal(await page.locator('[data-test-switch]').count(),0);
+      await page.locator('#account-settings-open').click();
       await page.locator('[data-test-switch="test"]').click();
+      await signIn('tester@example.invalid','wrong');
+      await login.getByText('Неверный пароль.').waitFor();
+      await signIn('other@example.invalid');
+      await login.getByText('У этого аккаунта нет доступа к тестовому профилю.').waitFor();
+      assert.equal(await page.locator('.mt-test-bar').count(),0);
+      await signIn();
       const bar=page.locator('.mt-test-bar');
       await bar.waitFor();
       assert.equal(await personal.count(),0);
@@ -54,6 +88,7 @@ async function main() {
       }
 
       await openPanel();
+      assert.equal(await page.locator('[data-test-switch]').count(),0);
       assert.equal(await metric('Монеты'),'100000');
       assert.equal(await metric('Снежинки'),'10000');
       assert.equal(await metric('XP'),'50000');
@@ -133,7 +168,10 @@ async function main() {
       await page.locator('#export-btn').click();
       const backup=await fs.readFile(await (await downloadPromise).path());
       assert.equal(JSON.parse(backup).testProfile,true);
-      await bar.getByRole('button',{name:'Основной профиль'}).click();
+      const settingsSwitch=page.locator('.mt-profile-switcher [data-test-switch]');
+      await settingsSwitch.click();
+      await page.locator('.mt-profile-switcher [data-test-switch="test"]').waitFor();
+      await page.locator('[data-tab="library"]').click();
       await personal.waitFor();
       assert.equal(await bar.count(),0);
       assert.equal(await page.evaluate(()=>location.search),'');
@@ -143,8 +181,10 @@ async function main() {
       await page.locator('#import-file-input').setInputFiles({name:'test-profile.json',mimeType:'application/json',buffer:backup});
       await page.getByText('Эту резервную копию можно открыть только в тестовом профиле.').waitFor();
       assert.equal(await page.locator('#backup-restore-dialog[open]').count(),0);
-      await page.locator('[data-tab="profile"]').click();
       await page.locator('[data-test-switch="test"]').click();
+      await login.waitFor();
+      assert.equal(await bar.count(),0);
+      await signIn();
       await openPanel();
       await tab('time');
       assert.equal((await date.inputValue()).slice(0,10),'2027-01-04');

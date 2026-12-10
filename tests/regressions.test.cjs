@@ -26,7 +26,7 @@ function harness(saved = new Map()) {
   const app = element();
   const fail = new Set();
   // Keep app-side seasonal checks stable across CI dates (notably Dec 1 advent prompts).
-  const fixedNow = new Date(2026, 10, 30, 12).getTime();
+  let fixedNow = new Date(2026, 10, 30, 12).getTime();
   const FixedDate = class extends Date {
     constructor(...args) { super(...(args.length ? args : [fixedNow])); }
     static now() { return fixedNow; }
@@ -52,7 +52,7 @@ function harness(saved = new Map()) {
     window.testApi = { escapeHtml, sanitizeImportedActivityLog, bridge: window.AMApp, saveProfile, loadProfile, buyShopItem, buyShopItems, equipShopItem, activeStyle, loadShop, saveShop, logActivity, state, newManhwa, beginRerating, editableManhwa, commitRerating,
       cancelRerating, saveRatingDrafts, loadRatingDrafts, loadChapterDrafts, save, goBack, render,
       renderLibrary, renderProfile, renderWinterRewardReveal, renderWinterCalendar, aggregateCriteria, sortedManhwas, ratedScore,
-      sanitizeImportedManhwa,
+      sanitizeImportedManhwa, openWinterAdvent, updateWinterStreak,
       setWinner, getWinner, normalizeWinners, purgeAwardReferences, championsForYear,
       eligibleForMonth, lastCompletedMonthKey, renderAwardsTab, renderComparison, renderYearSummary, yearsWithData,
       openTitle, loadRecentOpened, ACHIEVEMENTS, achievementMetrics, achievementProgress, renderAchievementsTab, checkAchievements,
@@ -64,7 +64,7 @@ function harness(saved = new Map()) {
     };
   })();`;
   vm.runInContext(source, context);
-  return { api: context.window.testApi, saved, fail, app, elements };
+  return { api: context.window.testApi, saved, fail, app, elements, setTime(date) { fixedNow=date.getTime(); } };
 }
 function addRated(api, score = 8) {
   const m = api.newManhwa('Rated title');
@@ -532,6 +532,45 @@ function syncHarness() {
   const remote={pull:async()=>({docs:[...docs.values()],maxSrv:clock}),push:async(items,confirm)=>{items.forEach(d=>docs.set(d.key,JSON.parse(JSON.stringify(d))));confirm(items.map(d=>d.key));}};
   return {docs,engine(api,meta){return ctx.window.syncTest.createEngine({host:api.bridge,remote,meta:meta||ctx.window.syncTest.freshMeta('test',''),saveMeta:async()=>{},clock:()=>++clock});}};
 }
+test('the advent double survives activity and applies once to a gift',()=>{
+  const h=harness(),{api}=h;
+  h.setTime(new Date(2026,11,13,12));
+  assert.equal(api.openWinterAdvent(13),true);
+  api.state.winter.lastSpawn=new Date(2026,11,13,12).getTime();
+  api.logActivity('add','a','Demo title');
+  assert.equal(api.state.winter.doubleNext,true);
+  h.setTime(new Date(2026,11,14,12));
+  assert.equal(api.openWinterAdvent(14),true);
+  assert.equal(api.state.winter.history.find(entry=>entry.id==='advent:14').xp,80);
+  assert.equal(api.state.winter.doubleUsed,true);
+  h.setTime(new Date(2026,11,15,12));
+  assert.equal(api.openWinterAdvent(15),true);
+  assert.equal(api.state.winter.history.find(entry=>entry.id==='advent:15').xp,20);
+});
+
+test('moving the clock backwards does not award the same winter day again',()=>{
+  const h=harness(),{api}=h;
+  for(const day of [1,2]){h.setTime(new Date(2026,11,day,12));api.updateWinterStreak();}
+  const flakes=api.state.winter.flakes;
+  h.setTime(new Date(2026,11,1,18));api.updateWinterStreak();
+  assert.equal(api.state.winter.flakes,flakes);
+  assert.equal(api.state.winter.lastDay,'2026-12-02');
+  h.setTime(new Date(2026,11,3,12));api.updateWinterStreak();
+  assert.equal(api.state.winter.streak,3);
+});
+
+test('a stale device cannot restore a redeemed advent double',async()=>{
+  const cloud=syncHarness(),a=harness().api,b=harness().api;
+  Object.assign(a.state.winter,{opened:[13],doubleNext:true});
+  Object.assign(b.state.winter,{opened:[13,14],doubleNext:false,doubleUsed:true});
+  const ea=cloud.engine(a),eb=cloud.engine(b);
+  await ea.sync();await eb.sync();await ea.sync();
+  for(const api of [a,b]){
+    assert.equal(api.state.winter.doubleNext,false);
+    assert.equal(api.state.winter.doubleUsed,true);
+  }
+});
+
 test('winter sync keeps one exchange and never restores spent freezes or a cleared goal', async()=>{
   const cloud=syncHarness(),a=harness().api,b=harness().api;
   const entry=(ts,xp,coins)=>({id:'winter-convert',title:'Exchange',type:'convert',ts,xp,coins,flakes:-100,spent:100,earned:0});
@@ -1071,4 +1110,48 @@ test('winter library widget keeps its fixed slot and presents a richer seasonal 
   assert.match(css,/mt-library-widget-eyebrow/);
   assert.match(css,/mt-library-widget-stats/);
   assert.match(css,/@media\(max-width:370px\)/);
+});
+test('test profile password authentication is isolated and requires an authorized verified account',async()=>{
+  const auth={currentUser:null,authStateReady:async()=>{}};
+  const calls=[];
+  const accounts={
+    'reader@example.invalid':{emailVerified:true,claims:{}},
+    'tester@example.invalid':{emailVerified:true,claims:{amTrackerTester:true}},
+    'unverified@example.invalid':{emailVerified:false,claims:{amTrackerTester:true}}
+  };
+  const module={
+    browserSessionPersistence:{name:'tab'},inMemoryPersistence:{name:'memory'},
+    initializeAuth(app,options){calls.push([app.name,...options.persistence.map(p=>p.name)]);return auth;},
+    async signInWithEmailAndPassword(instance,email,password){
+      assert.equal(instance,auth);
+      if(password!=='fixture password')throw Object.assign(new Error('Invalid credentials'),{code:'auth/invalid-credential'});
+      const account=accounts[email];
+      if(!account)throw Error('Missing fixture');
+      auth.currentUser={...account,email,providerData:[{providerId:'password'}]};
+      return {user:auth.currentUser};
+    },
+    signOut:async()=>{auth.currentUser=null;},
+    reload:async()=>{},
+    getIdTokenResult:async user=>({claims:user.claims})
+  };
+  const ctx=vm.createContext({
+    window:{AMTestProfile:{},AM_FIREBASE_CONFIG:{apiKey:'mock'}},console,TextEncoder,
+    crypto:{subtle:{digest:async()=>new Uint8Array(32).buffer}},
+    mockImport:async path=>path.endsWith('firebase-app.js')?{initializeApp:(config,name)=>({name})}:module
+  });
+  const source=fs.readFileSync('sync.js','utf8').replaceAll('import(CDN_BASE','mockImport(CDN_BASE');
+  vm.runInContext(source,ctx);
+  const gate=ctx.window.AMTestProfileAuth;
+  assert.equal(ctx.window.AMSync,undefined);
+  assert.equal(await gate.restore(),false);
+  await assert.rejects(gate.signIn('tester@example.invalid','wrong'));
+  assert.equal(await gate.signIn('reader@example.invalid','fixture password'),false);
+  assert.equal(await gate.signIn('unverified@example.invalid','fixture password'),false);
+  assert.equal(auth.currentUser,null);
+  assert.equal(await gate.signIn('tester@example.invalid','fixture password'),true);
+  assert.equal(await gate.restore(),true);
+  assert.deepEqual(calls,[['am-tracker-test-profile','tab','memory']]);
+  auth.currentUser.claims={};
+  assert.equal(await gate.restore(),false);
+  assert.equal(auth.currentUser,null);
 });

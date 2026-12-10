@@ -118,3 +118,23 @@
   .mt-test-grid {gap:10px}
   .mt-test-preset {padding:10px 12px}
 }
+.mt-test-login {
+  box-sizing:border-box;
+  width:min(440px,calc(100% - 28px));
+  margin:clamp(20px,12vh,110px) auto 28px;
+  padding:clamp(18px,5vw,28px);
+  border:1px solid #53718b;
+  border-radius:22px;
+  background:radial-gradient(ellipse at top left,#284661,transparent 58%),#101e2d;
+  color:#edf5ff;
+  color-scheme:dark;
+  box-shadow:0 24px 70px #050c1773;
+}
+.mt-test-login h1 {margin:9px 0;font-size:clamp(23px,6.2vw,33px);line-height:1.13;color:#f4f9ff}
+.mt-test-login p {margin:0;color:#bfd0de;font-size:14px;line-height:1.45}
+.mt-test-login form {display:grid;gap:12px;margin:18px 0 12px}
+.mt-test-login label {display:grid;gap:5px;font-size:13px;font-weight:700}
+.mt-test-login .mt-input {min-width:0;width:100%;min-height:44px;background:#15273a;color:#edf5ff;border:1px solid #53718b}
+.mt-test-login #mt-test-login-status:empty {display:none}
+.mt-test-login button,.mt-test-login a {min-height:44px}
+.mt-test-login a {display:inline-flex;align-items:center;color:#c1e6f4;text-decoration:none}
