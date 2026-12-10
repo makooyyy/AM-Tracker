@@ -578,6 +578,7 @@ async function main() {
       await page.locator('#account-settings-open').waitFor();
       await page.evaluate(() => {
         const candidate=e2e.newManhwa('Ноябрьская история');
+        candidate.rated=true;
         candidate.lastRatedAt=new Date(2026, 10, 28, 12).getTime();
         candidate.criteria=[{name:'Рисовка',score:9}];
         e2e.state.manhwas.push(candidate);
@@ -587,7 +588,7 @@ async function main() {
       assert.equal(await monthly.locator('progress').getAttribute('value'),'0');
       assert.equal(await monthly.locator('progress').getAttribute('max'),'2');
       await monthly.locator('summary').click();
-      assert.match(await monthly.locator('ul').innerText(),/Рисовка/);
+      assert.match(await monthly.locator('ul').innerText(),/Лучшая рисовка/);
       await page.locator('[data-awards-view="year"]').first().click();
       await page.locator('.mt-annual-intro').waitFor();
       await page.locator('.mt-winter-masthead .mt-winter-search').click();

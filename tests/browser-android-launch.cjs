@@ -176,6 +176,7 @@ async function main() {
     native.page.once('dialog', dialog => dialog.accept());
     assert.equal(await back(), true);
     await native.page.locator('#cancel-add-manhwa').waitFor({state:'hidden'});
+    await native.page.locator('#toggle-search').click();
     await native.page.locator('.mt-library-menu summary').first().click();
     await native.page.locator('#compare-open').click();
     assert.equal(await back(), true);
