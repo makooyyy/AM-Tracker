@@ -7,5 +7,5 @@ window.AM_FIREBASE_CONFIG = {
   authDomain: "am--tracker-41212.firebaseapp.com",
   projectId: "am--tracker-41212",
   appId: "1:681875887695:web:1cbc48604549a17205fc3a",
-  testProfileAccount: { email: "amtracker-test-23e743f0@example.com", uid: "jWqTnfYK6MNav4xJkYW8KiwpOlx2" }
+  testProfileAccount: { email: "amtracker@example.com", uid: "m6o6VeX2xTV6QLiltwzcotLZ0293" }
 };
