@@ -6671,7 +6671,7 @@
   function renderTestProfileEntry(){
     var label=testProfile?'В основной профиль':'Войти в тестовый профиль';
     return '<section class="mt-settings-card mt-profile-switcher"><h2>Профили</h2><p>'+
-      (testProfile?'Сейчас открыт тестовый профиль. При выходе потребуется снова ввести пароль.':'Тестовый профиль открывается с отдельным входом и хранит свои данные на этом устройстве.')+
+      (testProfile?'Сейчас открыт тестовый профиль. При выходе потребуется снова ввести пароль.':'Для тестов есть отдельный логин. Основной профиль и тестовые данные сохраняются отдельно.')+
       '</p><button type="button" class="mt-ghost-btn mt-test-entry" data-test-switch="'+(testProfile?'main':'test')+'"><span>'+
       winterIcon('settings')+'<strong>'+label+'</strong></span><span aria-hidden="true">→</span></button></section>';
   }
@@ -8557,14 +8557,14 @@
     updateRequested=true;waitingWorker.postMessage({type:'SKIP_WAITING'});
   }
   function renderTestLogin(checking,message){
-    var app=document.getElementById('app'),fromSettings=false;
+    var app=document.getElementById('app'),fromSettings=false,waiting=checking?' disabled':'';
     try{fromSettings=window.sessionStorage.getItem(TEST_ENTRY_KEY)==='1';}catch(error){}
     app.innerHTML='<main class="mt-test-login" aria-labelledby="test-login-title"><header><span class="mt-test-label"><i></i> AM Tracker</span>'+
-      '<h1 id="test-login-title">Вход в тестовый профиль</h1><p>'+(fromSettings?'Введи почту и пароль аккаунта, которому выдан доступ к тестированию.':'Открыть тестовый профиль можно из настроек приложения.')+'</p></header>'+
-      (fromSettings?'<form id="mt-test-login-form"><label>Электронная почта<input class="mt-input" type="email" name="email" autocomplete="username" required></label>'+
-      '<label>Пароль<input class="mt-input" type="password" name="password" autocomplete="current-password" required></label>'+
+      '<h1 id="test-login-title">Вход в тестовый профиль</h1><p>'+(fromSettings?'Введи тестовый логин и пароль, которые тебе выдали.':'Открыть тестовый профиль можно из настроек приложения.')+'</p></header>'+
+      (fromSettings?'<form id="mt-test-login-form"><label>Логин<input class="mt-input" type="email" name="email" autocomplete="username" required'+waiting+'></label>'+
+      '<label>Пароль<input class="mt-input" type="password" name="password" autocomplete="current-password" required'+waiting+'></label>'+
       '<p id="mt-test-login-status" role="status">'+escapeHtml(message||(checking?'Проверяем сохранённый вход…':''))+'</p>'+
-      '<button class="mt-primary-btn" type="submit"'+(checking?' disabled':'')+'>Войти</button></form>':'')+
+      '<button class="mt-primary-btn" type="submit"'+waiting+'>Войти</button></form>':'')+
       '<a class="mt-ghost-btn" href="?settings=1">← К настройкам</a></main>';
     var form=document.getElementById('mt-test-login-form'),status=document.getElementById('mt-test-login-status');
     app.querySelector('a').addEventListener('click',function(){

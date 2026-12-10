@@ -1117,7 +1117,8 @@ test('test profile password authentication is isolated and requires an authorize
   const accounts={
     'reader@example.invalid':{emailVerified:true,claims:{}},
     'tester@example.invalid':{emailVerified:true,claims:{amTrackerTester:true}},
-    'unverified@example.invalid':{emailVerified:false,claims:{amTrackerTester:true}}
+    'unverified@example.invalid':{emailVerified:false,claims:{amTrackerTester:true}},
+    'dedicated@example.invalid':{uid:'dedicated-fixture-uid',emailVerified:false,claims:{}}
   };
   const module={
     browserSessionPersistence:{name:'tab'},inMemoryPersistence:{name:'memory'},
@@ -1135,7 +1136,7 @@ test('test profile password authentication is isolated and requires an authorize
     getIdTokenResult:async user=>({claims:user.claims})
   };
   const ctx=vm.createContext({
-    window:{AMTestProfile:{},AM_FIREBASE_CONFIG:{apiKey:'mock'}},console,TextEncoder,
+    window:{AMTestProfile:{},AM_FIREBASE_CONFIG:{apiKey:'mock',projectId:'mock',testProfileAccount:{uid:'dedicated-fixture-uid',email:'dedicated@example.invalid'}}},console,TextEncoder,
     crypto:{subtle:{digest:async()=>new Uint8Array(32).buffer}},
     mockImport:async path=>path.endsWith('firebase-app.js')?{initializeApp:(config,name)=>({name})}:module
   });
@@ -1154,4 +1155,12 @@ test('test profile password authentication is isolated and requires an authorize
   auth.currentUser.claims={};
   assert.equal(await gate.restore(),false);
   assert.equal(auth.currentUser,null);
+  assert.equal(await gate.signIn('dedicated@example.invalid','fixture password'),true);
+  assert.equal(await gate.restore(),true);
+  await gate.signOut();
+  accounts['dedicated@example.invalid'].uid='different-uid';
+  assert.equal(await gate.signIn('dedicated@example.invalid','fixture password'),false);
+  delete ctx.window.AMTestProfile;
+  vm.runInContext(source,ctx);
+  await assert.rejects(ctx.window.AMSync.signIn('Dedicated@example.invalid','fixture password'),/Настройки/);
 });

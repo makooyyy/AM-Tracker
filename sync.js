@@ -698,6 +698,11 @@
       return Array.from(new Uint8Array(bytes)).map(function(b){return b.toString(16).padStart(2,'0');}).join('')==='342f6208633b9708f2eec434d8f9c89eb36871c0c5f3f082bb6727754c73ca92';
     }).catch(function(){return false;});
   }
+  function dedicatedTester() {
+    var account = root.AM_FIREBASE_CONFIG && root.AM_FIREBASE_CONFIG.testProfileAccount;
+    return account && typeof account.uid === "string" && account.uid && typeof account.email === "string" && account.email ? account : null;
+  }
+
   function setupTestProfileAuth() {
     var sdkPromise;
     function loadAuth() {
@@ -720,7 +725,10 @@
       return sdkPromise;
     }
     async function allowed(sdk, user, refresh) {
-      if (!user || !user.emailVerified || !user.providerData.some(function (provider) { return provider.providerId === "password"; })) return false;
+      if (!user || !user.providerData.some(function (provider) { return provider.providerId === "password"; })) return false;
+      var tester = dedicatedTester();
+      if (tester && user.uid === tester.uid && user.email === tester.email) return true;
+      if (!user.emailVerified) return false;
       if (await verifiedOwner(user)) return true;
       return (await sdk.module.getIdTokenResult(user, refresh)).claims.amTrackerTester === true;
     }
@@ -824,6 +832,12 @@
     }
 
     function attach(user) {
+      var tester = dedicatedTester();
+      if (tester && user.uid === tester.uid) {
+        return sdk.authMod.signOut(sdk.auth).then(function () {
+          throw new Error("Для этого логина открой «Настройки → Профили → Войти в тестовый профиль».");
+        });
+      }
       return verifiedOwner(user).then(function(owner){
         if(!sdk.auth.currentUser || sdk.auth.currentUser.uid!==user.uid)return;
         ownerUid=owner?user.uid:null;
@@ -928,6 +942,10 @@
       },
 
       signIn: function (email, password) {
+        var tester = dedicatedTester();
+        if (tester && email.trim().toLowerCase() === tester.email.toLowerCase()) {
+          return Promise.reject(new Error("Для этого логина открой «Настройки → Профили → Войти в тестовый профиль»."));
+        }
         return wrapAuth(function (s) {
           return s.authMod.signInWithEmailAndPassword(s.auth, email, password).then(function (cred) {
             return attach(cred.user);
