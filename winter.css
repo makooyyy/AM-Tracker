@@ -2732,3 +2732,34 @@ html.mt-winter-site .mt-shop-redesign .mt-shop-card-actions button:disabled {bac
   .mt-winter-library-header .mt-library-widget-icon{width:22px;height:22px;right:7px;top:7px;}
   .mt-winter-library-header .mt-winter-snowglobe{width:38px;opacity:.34;}
 }
+
+/* Daily action and end-of-season navigation */
+.mt-winter-hero-compact .mt-winter-hero-gift {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  max-width:100%;margin:7px 0 0;padding:6px 11px;font-size:12px;line-height:1.2;white-space:normal;
+}
+.mt-winter-hero-gift svg {width:15px;height:15px;flex:none;}
+.mt-winter-hero-compact>.mt-winter-event-wallet {grid-column:1/-1;width:100%;margin:2px 0 0;}
+.mt-winter-hero-compact .mt-winter-event-wallet>div {min-height:40px;padding:4px 7px;background:#10253bc9;}
+.mt-winter-hero-compact+.mt-winter-saving {margin-top:8px;background:#192d42;}
+.mt-winter-event .mt-winter-daily .mt-winter-next-card {border-top:0;margin-top:0;}
+.mt-winter-season-summary {
+  display:grid;gap:8px;margin:10px 0;padding:12px;border:1px solid #90bdd45c;border-radius:15px;
+  background:linear-gradient(145deg,#244561,#12263b 80%);color:#eaf6ff;
+}
+.mt-winter-season-summary h3 {margin:0;font:800 17px/1.26 Manrope,system-ui,sans-serif;}
+.mt-winter-season-summary dl {display:grid;gap:5px;margin:0;}
+.mt-winter-season-summary dl div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:5px 0;border-bottom:1px solid #90bdd432;}
+.mt-winter-season-summary dt {color:#f4d7a1;font-weight:750;}
+.mt-winter-season-summary dd,.mt-winter-season-summary p {margin:0;color:#d4e5f3;}
+.mt-winter-season-summary dl,.mt-winter-season-summary p {font-size:12px;line-height:1.4;}
+.mt-winter-season-summary button {justify-self:start;min-height:44px;margin:0;}
+.mt-winter-bundle {display:grid;gap:4px;list-style:none;padding-inline-start:0;}
+.mt-winter-bundle li {display:flex;justify-content:space-between;align-items:baseline;gap:7px;line-height:1.3;}
+.mt-winter-bundle li>strong {flex:none;font-size:11px;color:#eddaa9;}
+.mt-winter-bundle li>strong.is-owned {color:#a7dfca;}
+.mt-winter-product-info .mt-winter-bundle-price {color:#e9d7ae;}
+html.mt-winter-site .mt-winter-event .mt-winter-shop-filters button[aria-pressed=true] {
+  background:var(--winter-button-snow),linear-gradient(125deg,#d9effa,#9bcfe7 58%,#e7d3a4);
+  border-color:#d6e5e8;color:#14283a;box-shadow:none;
+}

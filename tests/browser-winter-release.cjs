@@ -39,7 +39,9 @@ async function main() {
       await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
       await page.goto('http://127.0.0.1:' + server.address().port);
       await page.locator('[data-winter-entry-close]').click();
-      await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
+      const firstGift = page.locator('.mt-winter-hero [data-winter-open-today]');
+      await firstGift.waitFor();
+      assert.ok(await firstGift.evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
       assert.ok(await page.locator('.mt-winter-event-wallet').isVisible());
       if (width <= 392) assert.ok(await page.locator('.mt-winter-snowglobe').isVisible());
       const calendar = page.locator('.mt-winter-calendar-preview');
@@ -155,11 +157,15 @@ async function main() {
       assert.equal(await page.locator('#winter-final-shop [data-winter-buy="fireworks"]').isEnabled(), true);
       await page.locator('[data-winter-buy="fireworks"]').click();
       assert.equal(await page.evaluate(() => e2e.state.winter.owned.includes('theme-winter-fireworks')), true);
+      const bundle=page.locator('.mt-winter-shop-item').filter({has:page.locator('[data-winter-buy="midnight_set"]')});
+      await bundle.locator('summary').click();
+      assert.match(await bundle.innerText(), /Уже есть/);
+      assert.match(await bundle.locator('.mt-winter-bundle-price').innerText(), /По отдельности: 100.*по отдельности дешевле на 50/s);
       assert.equal(await page.evaluate(() => e2e.finalizeWinterEvent('coins')), false);
       await page.clock.setFixedTime(new Date(2027, 0, 4, 0, 1));
       await page.locator('[data-journey-section="archive"]').click();
-      await page.locator('[data-archive-open="winter"]').click();
       await page.evaluate(() => { e2e.state.winter.flakes=600; e2e.render(); });
+      await page.locator('[data-winter-finale]').click();
       const before = await page.evaluate(() => ({coins:e2e.state.winter.coins,xp:e2e.state.totalXp}));
       await page.locator('[data-winter-convert="coins"]').waitFor();
       assert.match(await page.locator('[data-winter-convert="coins"]').innerText(), /3750/);
@@ -363,6 +369,7 @@ async function main() {
       assert.ok(Math.abs((dotsBox.y+dotsBox.height/2)-(icon.y+icon.height/2))<=1);
       assert.equal(await page.locator('.mt-title-criteria svg').count(),1);
       assert.equal(await page.locator('.mt-title-criteria .mt-bar-row').count(),5);
+      await page.getByText('Критерии · из 10', {exact:true}).waitFor();
       assert.match(await page.locator('.mt-title-reading-panel').innerText(),/Глава 47 из 120/);
       await page.locator('[data-title-rate]').click();
       assert.equal(await page.locator('#chapter-number').inputValue(),'48');
@@ -481,8 +488,17 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v138.*Зимние украшения, магазины и подарки/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v138');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v139.*Зимний финал, корзина и украшения/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v139');
+      const changelogSearch=page.locator('#changelog-search');
+      await changelogSearch.fill('v124');
+      assert.equal(await page.locator('.mt-changelog-entry').count(),1);
+      await changelogSearch.fill('несуществующая запись');
+      assert.equal(await page.locator('.mt-changelog-entry').count(),0);
+      await changelogSearch.fill('');
+      await page.locator('[data-changelog-topic="event"]').click();
+      assert.ok(await page.locator('.mt-changelog-entry').count()>0);
+      await page.locator('[data-changelog-topic="all"]').click();
       await page.locator('#changelog-back-btn').click();
       await page.getByRole('button',{name:'Достижения',exact:true}).click();
       assert.ok(await page.locator('.mt-achievement-page').isVisible());
@@ -560,7 +576,19 @@ async function main() {
       await page.locator('[data-appearance="winter"]').click();
       await page.goBack();
       await page.locator('#account-settings-open').waitFor();
+      await page.evaluate(() => {
+        const candidate=e2e.newManhwa('Ноябрьская история');
+        candidate.rated=true;
+        candidate.lastRatedAt=new Date(2026, 10, 28, 12).getTime();
+        candidate.criteria=[{name:'Рисовка',score:9}];
+        e2e.state.manhwas.push(candidate);
+      });
       await page.locator('[data-tab="awards"]').click();
+      const monthly=page.locator('.mt-award-month-progress');
+      assert.equal(await monthly.locator('progress').getAttribute('value'),'0');
+      assert.equal(await monthly.locator('progress').getAttribute('max'),'2');
+      await monthly.locator('summary').click();
+      assert.match(await monthly.locator('ul').innerText(),/Лучшая рисовка/);
       await page.locator('[data-awards-view="year"]').first().click();
       await page.locator('.mt-annual-intro').waitFor();
       await page.locator('.mt-winter-masthead .mt-winter-search').click();
@@ -588,7 +616,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v138.*Зимние украшения, магазины и подарки/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v139.*Зимний финал, корзина и украшения/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
