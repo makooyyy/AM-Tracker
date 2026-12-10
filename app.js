@@ -551,7 +551,7 @@
       });
       saveAchievements();
       if (xpGain) {
-        var mult=winterXpMultiplier();if(state.winter.doubleNext){mult*=2;state.winter.doubleNext=false;}
+        var mult=winterXpMultiplier();
         var actualAchievementXp=Math.round(xpGain*mult);state.totalXp += actualAchievementXp;
         var winterQuestIds=unlocked.filter(function(a){return Features.winterQuests.some(function(q){return q.id===a.id;});}).map(function(a){return a.id;}).sort();
         if(winterQuestIds.length)recordWinterHistory('xp','Опыт за зимние задания',{xp:actualAchievementXp},'','quest-xp:'+winterQuestIds.join(','));
@@ -1575,7 +1575,8 @@
     ['bank','convertedAmount'].forEach(function(k){out[k]=Math.max(0,Math.floor(Number(obj[k])||0));});
     var lastDayMatch=typeof obj.lastDay==='string'?/^2026-12-(0?[1-9]|[12][0-9]|3[01])$/.exec(obj.lastDay):null;
     out.lastDay=lastDayMatch?'2026-12-'+String(Number(lastDayMatch[1])).padStart(2,'0'):'';
-    ['doubleNext','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
+    ['doubleNext','doubleUsed','finalGift','converted'].forEach(function(k){out[k]=!!obj[k];});
+    if(out.doubleUsed)out.doubleNext=false;
     if(Number.isInteger(obj.pouchDay)&&obj.pouchDay>=1&&obj.pouchDay<=31)out.pouchDay=obj.pouchDay;
     if(Number.isFinite(Number(obj.pouchClaimedAt))&&Number(obj.pouchClaimedAt)>0)out.pouchClaimedAt=Math.floor(Number(obj.pouchClaimedAt));
     var randomDayMatch=typeof obj.randomDay==='string'?/^2026-12-(0?[1-9]|[12][0-9]|3[01])$/.exec(obj.randomDay):null;
@@ -1838,7 +1839,7 @@
     saveActivityLog();
     var xpGain = XP_VALUES[type] || 0;
     if (xpGain) {
-      var mult=winterXpMultiplier();if(state.winter.doubleNext){mult*=2;state.winter.doubleNext=false;saveWinter();}
+      var mult=winterXpMultiplier();
       var actualXp=Math.round(xpGain*mult);state.totalXp += actualXp;
       if(Features.winterWindow(Date.now()).active){state.winter.stats=state.winter.stats||{xp:0,coins:0};state.winter.stats.xp=(state.winter.stats.xp||0)+actualXp;recordWinterHistory('xp','Опыт за активность',{xp:actualXp});saveWinter();}
       saveXp();
@@ -4373,7 +4374,6 @@
         '<div class="mt-paper mt-empty"><div class="mt-empty-text">Статистика появится, как только добавишь и оценишь первую манхву.</div></div>';
     }
 
-    html += renderTestProfileEntry();
     html += '<button class="mt-paper mt-settings-entry" id="account-settings-open"><span aria-hidden="true">'+winterIcon("settings")+'</span><span><strong>Настройки</strong><small>Профиль, интерфейс, аккаунт и резервная копия</small></span><span aria-hidden="true">→</span></button>';
 
     html += "</div></section>";
@@ -5296,6 +5296,7 @@
     if(v.lastDay===today)return;
     var prev=v.lastDay?new Date(v.lastDay.replace(/-/g,'/')):null;
     var gap=prev?Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(prev.getFullYear(),prev.getMonth(),prev.getDate()))/86400000):0;
+    if(prev&&gap<=0)return;
     var yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1).getDate();if(v.lastDay&&yesterday>=1&&!v.opened.includes(yesterday)&&!v.freezeGrants.includes(yesterday)&&(v.freezes||0)<3){v.freezeGrants.push(yesterday);v.freezes++;}
     v.streak=gap===1?(v.streak||0)+1:1;v.maxStreak=Math.max(v.maxStreak||0,v.streak);v.lastDay=today;
     var bonus=({1:2,3:4,7:8,14:12,21:16,30:20})[v.streak]||0;
@@ -5323,11 +5324,14 @@
       state.winter.flakes-=2;
       state.winter.spent=(state.winter.spent||0)+2;
     }
-    var mult=state.winter.doubleNext?2:1;state.winter.doubleNext=false;
+    var doubled=state.winter.doubleNext&&!state.winter.doubleUsed;
+    var mult=doubled?2:1;
+    if(doubled)state.winter.doubleUsed=true;
+    state.winter.doubleNext=false;
     var xp=(r.xp||0)*mult,coins=(r.coins||0)*mult,flakes=(r.snowflakes||0)*mult;var historyCoins=coins,historyXp=xp,historyFlakes=flakes,historyItem='';
     if(r.type==='double'){state.winter.doubleNext=true;historyItem='Следующий подарок будет удвоен';}
     if(r.type==='boost'||r.type==='finale'){state.winter.boosts.push({pct:r.boost||50,expires:Date.now()+(r.duration||24)*3600000});historyItem='Бонус +'+(r.boost||50)+'% XP · '+(r.duration||24)+' ч.';}
-    if(r.type==='surprise'){var n=Math.floor(Math.random()*4);if(n===0)xp+=40;else if(n===1)coins+=60;else if(n===2)flakes+=5;else if(!grantWinterItem('badge-w26-advent-snow')){flakes+=5;historyItem='Повторный предмет · компенсация +5 ❄';}else historyItem=Features.shopItem('badge-w26-advent-snow').name;}
+    if(r.type==='surprise'){var n=Math.floor(Math.random()*4);if(n===0)xp+=40*mult;else if(n===1)coins+=60*mult;else if(n===2)flakes+=5*mult;else if(!grantWinterItem('badge-w26-advent-snow')){flakes+=5*mult;historyItem='Повторный предмет · компенсация +'+(5*mult)+' ❄';}else historyItem=Features.shopItem('badge-w26-advent-snow').name;}
     historyFlakes=flakes;historyXp=xp;historyCoins=coins;
     grantWinterXp(xp,coins);state.winter.flakes+=flakes;state.winter.collected=(state.winter.collected||0)+flakes;
     if(r.reward){grantWinterItem(r.reward);historyItem=Features.shopItem(r.reward).name;}(r.items||[]).forEach(function(id){grantWinterItem(id);var it=Features.shopItem(id);if(it)historyItem+=(historyItem?', ':'')+it.name;});
@@ -6646,6 +6650,7 @@
 
   var testPanelOpen=false, testPanelTab='time', testPanelMessage='', testDrawFocus='';
   var TEST_READY_KEY='mt-test-profile-ready';
+  var TEST_ENTRY_KEY='am-tracker:test-profile:entry';
   var TEST_TABS=[['time','Время'],['resources','Ресурсы'],['scenarios','Сценарии']];
   function testDates(){
     var winter=Features.winterWindow(0),finale=Features.winterFinalWindow(0),halloween=Features.halloweenWindow(0);
@@ -6664,13 +6669,15 @@
     return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
   }
   function renderTestProfileEntry(){
-    return '<button type="button" class="mt-ghost-btn mt-test-entry" '+(testProfile?'data-test-open':'data-test-switch="test"')+'>'+
-      '<span>'+winterIcon('settings')+'<strong>'+(testProfile?'Панель тестирования':'Тестовый профиль')+'</strong></span><span aria-hidden="true">→</span></button>';
+    var label=testProfile?'В основной профиль':'Войти в тестовый профиль';
+    return '<section class="mt-settings-card mt-profile-switcher"><h2>Профили</h2><p>'+
+      (testProfile?'Сейчас открыт тестовый профиль. При выходе потребуется снова ввести пароль.':'Тестовый профиль открывается с отдельным входом и хранит свои данные на этом устройстве.')+
+      '</p><button type="button" class="mt-ghost-btn mt-test-entry" data-test-switch="'+(testProfile?'main':'test')+'"><span>'+
+      winterIcon('settings')+'<strong>'+label+'</strong></span><span aria-hidden="true">→</span></button></section>';
   }
   function renderTestProfileBar(){
     if(!testProfile)return '';
-    return '<aside class="mt-test-bar" aria-label="Тестовый профиль"><button type="button" data-test-open>'+winterIcon('settings')+'<span>Тестовый профиль</span></button>'+
-      '<button type="button" data-test-switch="main"><span aria-hidden="true">↗</span> Основной профиль</button></aside>';
+    return '<aside class="mt-test-bar" aria-label="Тестовый профиль"><button type="button" data-test-open>'+winterIcon('settings')+'<span>Тестовый профиль · открыть панель</span></button></aside>';
   }
   function testAction(value,label,body){
     return '<button type="button" class="mt-test-preset" data-test-action="'+value+'"><strong>'+label+'</strong><small>'+body+'</small></button>';
@@ -6713,7 +6720,7 @@
       '</dd></div><div><dt>XP</dt><dd>'+state.totalXp.toLocaleString('ru-RU')+'</dd></div><div><dt>Украшения</dt><dd>'+count+'/'+Features.shopItems.length+'</dd></div></dl>'+
       '<nav aria-label="Разделы панели">'+TEST_TABS.map(function(tab){return '<button type="button" data-test-tab="'+tab[0]+'" aria-pressed="'+(testPanelTab===tab[0])+'">'+tab[1]+'</button>';}).join('')+'</nav>'+
       '<section class="mt-test-content"><p class="mt-test-result" role="status">'+escapeHtml(testPanelMessage)+'</p>'+content+'</section>'+
-      '<footer><small>Без облачной синхронизации</small><button type="button" class="mt-ghost-btn" data-test-switch="main">В основной профиль ↗</button></footer></dialog>';
+      '<footer><small>Данные тестового профиля хранятся на устройстве</small></footer></dialog>';
   }
   function restockTestProfile(){
     state.totalXp=50000;
@@ -6860,9 +6867,22 @@
       return;
     }
     var url=new URL(window.location.href);
-    url.search=button.dataset.testSwitch==='test'?'?test-profile=1':'';
     url.hash='';
-    window.location.assign(url.href);
+    if(button.dataset.testSwitch==='test'){
+      try{window.sessionStorage.setItem(TEST_ENTRY_KEY,'1');}
+      catch(error){button.disabled=false;window.alert('Браузер не разрешил начать вход в тестовый профиль.');return;}
+      url.search='?test-profile=1';
+      window.location.assign(url.href);
+      return;
+    }
+    try{await window.AMTestProfileAuth.signOut();}
+    catch(error){
+      button.disabled=false;
+      window.alert('Не удалось выйти из тестового профиля. Повтори попытку.');
+      return;
+    }
+    url.search='?settings=1';
+    window.location.replace(url.href);
   }
   function attachTestProfileHandlers(){
     document.querySelectorAll('[data-test-switch]').forEach(function(button){
@@ -8536,6 +8556,45 @@
     if(Object.keys(failedWrites).length||chapterDraftSaveFailed||pendingStorageWrites){updateMessage='Сначала сохрани данные: есть незавершённое или неудачное сохранение.';patchUpdateNotice();return;}
     updateRequested=true;waitingWorker.postMessage({type:'SKIP_WAITING'});
   }
+  function renderTestLogin(checking,message){
+    var app=document.getElementById('app'),fromSettings=false;
+    try{fromSettings=window.sessionStorage.getItem(TEST_ENTRY_KEY)==='1';}catch(error){}
+    app.innerHTML='<main class="mt-test-login" aria-labelledby="test-login-title"><header><span class="mt-test-label"><i></i> AM Tracker</span>'+
+      '<h1 id="test-login-title">Вход в тестовый профиль</h1><p>'+(fromSettings?'Введи почту и пароль аккаунта, которому выдан доступ к тестированию.':'Открыть тестовый профиль можно из настроек приложения.')+'</p></header>'+
+      (fromSettings?'<form id="mt-test-login-form"><label>Электронная почта<input class="mt-input" type="email" name="email" autocomplete="username" required></label>'+
+      '<label>Пароль<input class="mt-input" type="password" name="password" autocomplete="current-password" required></label>'+
+      '<p id="mt-test-login-status" role="status">'+escapeHtml(message||(checking?'Проверяем сохранённый вход…':''))+'</p>'+
+      '<button class="mt-primary-btn" type="submit"'+(checking?' disabled':'')+'>Войти</button></form>':'')+
+      '<a class="mt-ghost-btn" href="?settings=1">← К настройкам</a></main>';
+    var form=document.getElementById('mt-test-login-form'),status=document.getElementById('mt-test-login-status');
+    app.querySelector('a').addEventListener('click',function(){
+      try{window.sessionStorage.removeItem(TEST_ENTRY_KEY);}catch(error){}
+    });
+    if(!form)return;
+    form.onsubmit=async function(event){
+      event.preventDefault();
+      if(checking)return;
+      var button=form.querySelector('button[type="submit"]');
+      if(button.disabled)return;
+      var password=form.elements.password;
+      button.disabled=true;status.textContent='Проверяем вход…';
+      try{
+        var signedIn=await window.AMTestProfileAuth.signIn(form.elements.email.value.trim(),password.value);
+        password.value='';
+        if(signedIn){
+          try{window.sessionStorage.removeItem(TEST_ENTRY_KEY);}catch(error){}
+          startApp();return;
+        }
+        status.textContent='У этого аккаунта нет доступа к тестовому профилю.';
+      }catch(error){
+        password.value='';
+        status.textContent=error.message||'Не удалось войти. Проверь подключение и повтори попытку.';
+      }
+      button.disabled=false;
+      password.focus();
+    };
+  }
+
   /* ---------- boot ---------- */
   if(window.visualViewport){
     function updateVisibleViewport(){
@@ -8549,34 +8608,53 @@
     updateVisibleViewport();
   }
   window.addEventListener('beforeunload',function(e){if(profileIsDirty()){e.preventDefault();e.returnValue='';}});
-  loadUsability();
-  loadNotifState();
-  loadCatalogFilters();
-  document.addEventListener('am-tracker:launchend',function(){
-    if(document.getElementById('data-status'))maybeShowWinterAdventPrompt();
-  });
-  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
-    if(!testProfile&&await loadSharedDesignTitle())return;
-    var now=new Date();
-    if(uiSettings.giftStartup&&Features.winterWindow(now.getTime()).active&&!winterPromptDeferred(now)&&!(state.winter.opened||[]).includes(now.getDate())){
-      state.tab='journey';state.journeyUI.section='winter';
-    }
-    render();
-  }).catch(function () { render(); }).then(function () {
-    maybeShowWinterAdventPrompt();
-    checkChapterUpdates();
-    window.setInterval(updateReminderBadge,60000);
-    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){updateReminderBadge();checkChapterUpdates();}});
-    document.dispatchEvent(new Event('am-tracker:ready'));
-    if (!window.AMSync) return;
-    // Repaint only the status line when the sync state changes (so a form the
-    // user is typing into is never wiped); a full render when signing in/out.
-    window.AMSync.onStatus(function (st, prev) {
-      if (st.signedIn !== prev.signedIn || st.verified !== prev.verified || st.owner !== prev.owner) { render(); return; }
-      patchAcctStatus(st);
+  function startApp(){
+    loadUsability();
+    loadNotifState();
+    loadCatalogFilters();
+    document.addEventListener('am-tracker:launchend',function(){
+      if(!state.accountSettings&&document.getElementById('data-status'))maybeShowWinterAdventPrompt();
     });
-    window.AMSync.start(window.AMApp);
-  });
+    load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
+      if(!testProfile&&await loadSharedDesignTitle())return;
+      var now=new Date();
+      var settingsLink=!testProfile&&new URLSearchParams(window.location.search).get('settings')==='1';
+      if(settingsLink){
+        state.tab='profile';state.accountSettings=true;
+        var url=new URL(window.location.href);url.searchParams.delete('settings');window.history.replaceState(null,'',url.href);
+      }else if(uiSettings.giftStartup&&Features.winterWindow(now.getTime()).active&&!winterPromptDeferred(now)&&!(state.winter.opened||[]).includes(now.getDate())){
+        state.tab='journey';state.journeyUI.section='winter';
+      }
+      render();
+    }).catch(function () { render(); }).then(function () {
+      if(!state.accountSettings)maybeShowWinterAdventPrompt();
+      checkChapterUpdates();
+      window.setInterval(updateReminderBadge,60000);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){updateReminderBadge();checkChapterUpdates();}});
+      document.dispatchEvent(new Event('am-tracker:ready'));
+      if (!window.AMSync) return;
+      // Repaint only the status line when the sync state changes (so a form the
+      // user is typing into is never wiped); a full render when signing in/out.
+      window.AMSync.onStatus(function (st, prev) {
+        if (st.signedIn !== prev.signedIn || st.verified !== prev.verified || st.owner !== prev.owner) { render(); return; }
+        patchAcctStatus(st);
+      });
+      window.AMSync.start(window.AMApp);
+    });
+  }
+
+  if(testProfile){
+    window.addEventListener('pagehide',function(){document.getElementById('app').style.visibility='hidden';});
+    window.addEventListener('pageshow',function(event){if(event.persisted)window.location.reload();});
+    renderTestLogin(true);
+    document.dispatchEvent(new Event('am-tracker:ready'));
+    var auth=window.AMTestProfileAuth;
+    if(auth)auth.restore().then(function(signedIn){
+      if(signedIn)startApp();
+      else renderTestLogin(false);
+    }).catch(function(error){renderTestLogin(false,error.message);});
+    else renderTestLogin(false,'Сервис входа недоступен. Обнови приложение.');
+  }else startApp();
 
   // IndexedDB is "best effort" by default: under storage pressure the browser
   // may evict it. Ask for persistent storage; silently ignored if unsupported.

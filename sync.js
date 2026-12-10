@@ -318,7 +318,8 @@
       var latest=winterDayOrder(lw.lastDay)>=winterDayOrder(rw.lastDay)?lw:rw;
       if(latest.lastDay){var dayMatch=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(latest.lastDay));mw.lastDay=dayMatch?dayMatch[1]+'-'+String(Number(dayMatch[2])).padStart(2,'0')+'-'+String(Number(dayMatch[3])).padStart(2,'0'):'';}else mw.lastDay='';
       mw.streak=latest.streak||0;
-      mw.doubleNext=!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
+      mw.doubleUsed=!!(lw.doubleUsed||rw.doubleUsed);
+      mw.doubleNext=!mw.doubleUsed&&!!(lw.doubleNext||rw.doubleNext);mw.finalGift=!!(lw.finalGift||rw.finalGift);mw.converted=!!(lw.converted||rw.converted);
       function conversionRecord(w){
         return w.converted&&Array.isArray(w.history) ? w.history.find(function(e){return e.id==='winter-convert';}) : null;
       }
@@ -697,6 +698,72 @@
       return Array.from(new Uint8Array(bytes)).map(function(b){return b.toString(16).padStart(2,'0');}).join('')==='342f6208633b9708f2eec434d8f9c89eb36871c0c5f3f082bb6727754c73ca92';
     }).catch(function(){return false;});
   }
+  function setupTestProfileAuth() {
+    var sdkPromise;
+    function loadAuth() {
+      if (!sdkPromise) {
+        sdkPromise = Promise.all([import(CDN_BASE + "firebase-app.js"), import(CDN_BASE + "firebase-auth.js")])
+          .then(function (mods) {
+            var cfg = root.AM_FIREBASE_CONFIG;
+            if (!cfg || !cfg.apiKey) throw new Error("Сервис входа не настроен.");
+            var module = mods[1];
+            var app = mods[0].initializeApp(cfg, "am-tracker-test-profile");
+            var auth = module.initializeAuth(app, {
+              persistence: [module.browserSessionPersistence, module.inMemoryPersistence]
+            });
+            return {auth: auth, module: module};
+          }).catch(function (error) {
+            sdkPromise = null;
+            throw friendlyAuthError(error);
+          });
+      }
+      return sdkPromise;
+    }
+    async function allowed(sdk, user, refresh) {
+      if (!user || !user.emailVerified || !user.providerData.some(function (provider) { return provider.providerId === "password"; })) return false;
+      if (await verifiedOwner(user)) return true;
+      return (await sdk.module.getIdTokenResult(user, refresh)).claims.amTrackerTester === true;
+    }
+    return {
+      restore: async function () {
+        var sdk = await loadAuth();
+        await sdk.auth.authStateReady();
+        var user = sdk.auth.currentUser;
+        if (!user) return false;
+        var online = true;
+        try {
+          await sdk.module.reload(user);
+        } catch (error) {
+          online = false;
+          if (error.code !== "auth/network-request-failed" && (error.code || !isOfflineError(error))) {
+            await sdk.module.signOut(sdk.auth);
+            throw friendlyAuthError(error);
+          }
+        }
+        if (await allowed(sdk, user, online)) return true;
+        await sdk.module.signOut(sdk.auth);
+        return false;
+      },
+      signIn: async function (email, password) {
+        var sdk = await loadAuth();
+        var cred;
+        try {
+          cred = await sdk.module.signInWithEmailAndPassword(sdk.auth, email, password);
+          if (await allowed(sdk, cred.user)) return true;
+        } catch (error) {
+          if (cred) await sdk.module.signOut(sdk.auth);
+          throw friendlyAuthError(error);
+        }
+        await sdk.module.signOut(sdk.auth);
+        return false;
+      },
+      signOut: async function () {
+        var sdk = await loadAuth();
+        await sdk.module.signOut(sdk.auth);
+      }
+    };
+  }
+
   function setupBrowserApi() {
     var cfg = root.AM_FIREBASE_CONFIG || {};
     var host = null;
@@ -962,6 +1029,9 @@
 
   /* ------------------------------------------------------------------ */
 
-  if (root.AMTestProfile) return;
+  if (root.AMTestProfile) {
+    root.AMTestProfileAuth = setupTestProfileAuth();
+    return;
+  }
   root.AMSync = setupBrowserApi();
 })(window);
