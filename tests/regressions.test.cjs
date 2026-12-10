@@ -1004,7 +1004,7 @@ test('profile ornament redesigns preserve shop mappings and offline artwork', ()
   assert.match(css, /theme-slate\.svg/);
   assert.match(css, /frame-h26-spectral\.svg/);
   assert.match(css, /badge-dragon \.mt-shop-badge>img/);
-  assert.ok(sw.includes('CACHE_PREFIX + "233"'));
+  assert.ok(Number(sw.match(/CACHE_PREFIX \+ "(\d+)"/)?.[1]) >= 233);
   for (const id of ids) {
     const item = f.shopItem(id);
     if (!item.image.endsWith('.svg')) continue;
@@ -1041,7 +1041,7 @@ test('seven achievement profile rewards are mapped, earned by their original ach
     assert.ok(sw.includes('./'+item.image), 'Missing offline cache: '+id);
     assert.ok(app.includes(achievementId+':\''+id+'\''), 'Achievement reward mapping missing: '+achievementId);
   }
-  assert.ok(sw.includes('CACHE_PREFIX + "233"'));
+  assert.ok(Number(sw.match(/CACHE_PREFIX \+ "(\d+)"/)?.[1]) >= 233);
   assert.match(app,/mt-achievement-style-reward/);
   assert.match(app,/Features\.shopItem\(a\.reward\)/);
   assert.match(app,/if\(item\.eventOnly\)return !!state\.unlockedAchievements\[item\.eventOnly\]/);
