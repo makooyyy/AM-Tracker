@@ -7,7 +7,7 @@
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
   try {
-    if (localStorage.getItem('mt-reduce-motion-launch') === '1') return;
+    if ((window.AMTestProfile?.storage || localStorage).getItem('mt-reduce-motion-launch') === '1') return;
   } catch {}
 
   const root = document.documentElement;

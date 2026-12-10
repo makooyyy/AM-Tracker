@@ -1,6 +1,7 @@
 /* Pure helpers and the standalone PNG renderer used by AM Tracker. */
-(function (root) {
+(function (root, Date) {
   "use strict";
+  if (root.AMTestProfile) Date = root.AMTestProfile.Date;
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   // AniList treats explicit null filters differently from omitted variables.
   function aniListVariables(raw){var out={};Object.keys(raw).forEach(function(k){if(raw[k]!==null&&raw[k]!==undefined&&raw[k]!=='')out[k]=raw[k];});return out;}
@@ -666,4 +667,4 @@
     awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : globalThis, Date);

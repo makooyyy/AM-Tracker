@@ -962,5 +962,6 @@
 
   /* ------------------------------------------------------------------ */
 
+  if (root.AMTestProfile) return;
   root.AMSync = setupBrowserApi();
 })(window);

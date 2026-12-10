@@ -1,7 +1,7 @@
 // Local preview only. No build step or dependencies.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),port=Number(process.env.PORT||8001);
-const files=new Set(['index.html','launch.js','launch.css','app.js','features.js','sync.js','firebase-config.js','styles.css','design.css','redesign.css','halloween.css','winter.css','cover-art.css','changelog.js','manifest.json','service-worker.js']);
+const files=new Set(['index.html','test-profile.js','test-profile.css','launch.js','launch.css','app.js','features.js','sync.js','firebase-config.js','styles.css','design.css','redesign.css','halloween.css','winter.css','cover-art.css','changelog.js','manifest.json','service-worker.js']);
 http.createServer((req,res)=>{
   let name;try{name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\//,'')||'index.html';}catch{res.writeHead(400).end();return;}
   if(!files.has(name)&&!/^((assets|icons)\/[a-zA-Z0-9_/-]+\.(svg|png|webp))$/.test(name)){res.writeHead(404).end();return;}

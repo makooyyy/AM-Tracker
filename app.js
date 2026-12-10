@@ -13,8 +13,12 @@
  *   bridge for sync.js window.AMApp — the interface sync.js uses to read/write data
  *   boot               load data, start sync, register the service worker
  */
-(function () {
+(function (Date) {
   "use strict";
+
+  var testProfile=window.AMTestProfile;
+  Date=testProfile?testProfile.Date:globalThis.Date;
+  function appLocalStorage(){return testProfile?testProfile.storage:window.localStorage;}
 
   var STORAGE_KEY = "manhwa-tracker:data:v1";
   var AWARDS_STORAGE_KEY = "manhwa-tracker:awards:v1";
@@ -37,7 +41,7 @@
   // Storage backend: IndexedDB (no practical size cap, unlike localStorage's
   // ~5-10MB ceiling) with a one-time migration from the old localStorage data,
   // and a full fallback to localStorage if IndexedDB isn't available at all.
-  var IDB_NAME = "manhwa-tracker-db";
+  var IDB_NAME = testProfile ? "manhwa-tracker-test-db" : "manhwa-tracker-db";
   var IDB_STORE = "kv";
   var IDB_MIGRATED_KEY = "manhwa-tracker:idb-migrated:v1";
   var idbAvailable = true;
@@ -90,7 +94,7 @@
   function localSetPromise(key, value) {
     return new Promise(function (resolve, reject) {
       try {
-        window.localStorage.setItem(key, JSON.stringify(value));
+        appLocalStorage().setItem(key, JSON.stringify(value));
         resolve();
       } catch (e) {
         reject(e);
@@ -1594,13 +1598,13 @@
   // migration source and as the permanent fallback if IndexedDB never works.
   function loadFromLocalStorageInto(target) {
     try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
+      var raw = appLocalStorage().getItem(STORAGE_KEY);
       target.manhwas = raw ? JSON.parse(raw) : [];
     } catch (e) {
       target.manhwas = [];
     }
     try {
-      target.changelogSeenVersion = window.localStorage.getItem(CHANGELOG_SEEN_KEY);
+      target.changelogSeenVersion = appLocalStorage().getItem(CHANGELOG_SEEN_KEY);
       // Old releases stored this one key as plain text; new writes use JSON.
       if (target.changelogSeenVersion && target.changelogSeenVersion[0] === '"') {
         target.changelogSeenVersion = JSON.parse(target.changelogSeenVersion);
@@ -1609,41 +1613,41 @@
       target.changelogSeenVersion = null;
     }
     try {
-      var rawAwards = window.localStorage.getItem(AWARDS_STORAGE_KEY);
+      var rawAwards = appLocalStorage().getItem(AWARDS_STORAGE_KEY);
       target.awardWinners = rawAwards ? JSON.parse(rawAwards) : {};
     } catch (e) {
       target.awardWinners = {};
     }
     try {
-      var rawCandidates = window.localStorage.getItem(AWARD_CANDIDATES_STORAGE_KEY);
+      var rawCandidates = appLocalStorage().getItem(AWARD_CANDIDATES_STORAGE_KEY);
       target.awardCandidates = rawCandidates ? JSON.parse(rawCandidates) : {};
     } catch (e) {
       target.awardCandidates = {};
     }
     try {
-      var rawEditUsed = window.localStorage.getItem(AWARD_EDIT_USED_STORAGE_KEY);
+      var rawEditUsed = appLocalStorage().getItem(AWARD_EDIT_USED_STORAGE_KEY);
       target.awardEditUsed = rawEditUsed ? JSON.parse(rawEditUsed) : {};
     } catch (e) {
       target.awardEditUsed = {};
     }
     try {
-      var rawLog = window.localStorage.getItem(ACTIVITY_LOG_STORAGE_KEY);
+      var rawLog = appLocalStorage().getItem(ACTIVITY_LOG_STORAGE_KEY);
       target.activityLog = rawLog ? JSON.parse(rawLog) : [];
     } catch (e) {
       target.activityLog = [];
     }
     try {
-      var rawXp = window.localStorage.getItem(XP_STORAGE_KEY);
+      var rawXp = appLocalStorage().getItem(XP_STORAGE_KEY);
       target.totalXp = rawXp ? JSON.parse(rawXp) : 0;
     } catch (e) {
       target.totalXp = 0;
     }
     try {
-      var rawAchv = window.localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
+      var rawAchv = appLocalStorage().getItem(ACHIEVEMENTS_STORAGE_KEY);
       target.unlockedAchievements = rawAchv ? JSON.parse(rawAchv) : {};
     } catch (e) { target.unlockedAchievements = {}; }
     try {
-      var rawWinter = window.localStorage.getItem(WINTER_STORAGE_KEY);
+      var rawWinter = appLocalStorage().getItem(WINTER_STORAGE_KEY);
       target.winter = rawWinter ? Object.assign({}, target.winter, JSON.parse(rawWinter)) : target.winter;
     } catch (e) { /* keep defaults */ }
   }
@@ -2461,7 +2465,7 @@
   var chapterWatch={},chapterWatchRunning=false;
   function loadNotifState() {
     try {
-      var p = JSON.parse(window.localStorage.getItem(NOTIF_KEY) || "{}");
+      var p = JSON.parse(appLocalStorage().getItem(NOTIF_KEY) || "{}");
       notifState.seen = isPlainObject(p.seen) ? p.seen : {};
       notifState.dismissed = isPlainObject(p.dismissed) ? p.dismissed : {};
       notifState.lastBackupAt = Number.isFinite(p.lastBackupAt) ? p.lastBackupAt : 0;
@@ -2473,7 +2477,7 @@
       var keys = Object.keys(notifState[k]);
       if (keys.length > 200) keys.sort(function (a, b) { return notifState[k][a] - notifState[k][b]; }).slice(0, keys.length - 200).forEach(function (id) { delete notifState[k][id]; });
     });
-    try { window.localStorage.setItem(NOTIF_KEY, JSON.stringify(Object.assign({},notifState,{chapterWatch:chapterWatch}))); } catch (e) {}
+    try { appLocalStorage().setItem(NOTIF_KEY, JSON.stringify(Object.assign({},notifState,{chapterWatch:chapterWatch}))); } catch (e) {}
   }
   function notifPlural(n, forms) {
     var a = Math.abs(n) % 100, b = a % 10;
@@ -3891,7 +3895,7 @@
     var style=activeStyle(state.shopPreview),balance=shopBalance(),preview=Features.shopItem(state.shopPreview);
     var query=state.shopQuery.toLocaleLowerCase('ru-RU');
     var items=Features.shopItems.filter(function(i){
-      var winterReward=!!(i.eventOnly&&(/^(w26_|advent_)/.test(i.eventOnly)||i.eventOnly==='winter-shop'));
+      var winterReward=isWinterDecoration(i);
       var eventLocked=!!(i.exclusive||i.eventOnly);
       var visible=state.shopAvailability==='owned'?ownsStyle(i.id):state.shopAvailability==='affordable'?(!eventLocked&&!ownsStyle(i.id)&&i.price<=balance):state.shopAvailability==='unowned'?(!ownsStyle(i.id)&&(!eventLocked||winterReward)):(!eventLocked||winterReward);
       return visible&&(state.shopCategory==='all'||i.kind===state.shopCategory)&&(state.shopRarity==='all'||i.rarity===state.shopRarity)&&(!query||i.name.toLocaleLowerCase('ru-RU').includes(query));
@@ -4115,8 +4119,8 @@
   }
   function cacheLaunchMotionPreference(){
     try {
-      if(uiSettings.reduceMotion)window.localStorage.setItem('mt-reduce-motion-launch','1');
-      else window.localStorage.removeItem('mt-reduce-motion-launch');
+      if(uiSettings.reduceMotion)appLocalStorage().setItem('mt-reduce-motion-launch','1');
+      else appLocalStorage().removeItem('mt-reduce-motion-launch');
     } catch (e) {}
   }
   function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),hideSpoilers:!(raw&&raw.hideSpoilers===false),chapterAlerts:!!(raw&&raw.chapterAlerts),giftReminder:!(raw&&raw.giftReminder===false),giftStartup:!raw||(raw.giftStartup===undefined?raw.giftReminder!==false:raw.giftStartup!==false),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};applyUiSettings();cacheLaunchMotionPreference();});}
@@ -4206,7 +4210,7 @@
       [['reduceMotion','Меньше анимаций','Спокойные переходы без движения.'],['largeText','Крупнее текст','Увеличенные подписи, описания и поля ввода.'],['hideSpoilers','Скрывать спойлеры','Сворачивать помеченные заметки в дневнике.'],['eventEffects','Эффекты зимнего события','Снег, анимации и звуки наград.'],['hideWinterWidget','Скрыть виджет зимнего события','Убрать карточку «Зимняя сказка» над библиотекой.']].map(function(o){return '<label class="mt-setting-toggle"><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span><input type="checkbox" data-ui-setting="'+o[0]+'"'+(uiSettings[o[0]]?' checked':'')+' /></label>';}).join('')+'</section>'+
       renderDesignReminders()+
       '<section class="mt-settings-card mt-settings-account"><h2>Аккаунт</h2>'+(renderAccountStrip()||'<p>Подключение аккаунта сейчас недоступно. Локальные данные остаются на устройстве.</p>')+'</section>'+
-      renderErrorBanner()+renderBackupSettings()+'<button type="button" class="mt-ghost-btn" data-open-updates>Журнал обновлений →</button></section>';
+      renderTestProfileEntry()+renderErrorBanner()+renderBackupSettings()+'<button type="button" class="mt-ghost-btn" data-open-updates>Журнал обновлений →</button></section>';
   }
 
 
@@ -4369,6 +4373,7 @@
         '<div class="mt-paper mt-empty"><div class="mt-empty-text">Статистика появится, как только добавишь и оценишь первую манхву.</div></div>';
     }
 
+    html += renderTestProfileEntry();
     html += '<button class="mt-paper mt-settings-entry" id="account-settings-open"><span aria-hidden="true">'+winterIcon("settings")+'</span><span><strong>Настройки</strong><small>Профиль, интерфейс, аккаунт и резервная копия</small></span><span aria-hidden="true">→</span></button>';
 
     html += "</div></section>";
@@ -5491,17 +5496,18 @@
     var flakes=Math.max(0,Number(state.winter.flakes)||0),bank=Math.min(500,flakes),reward=bank*5,coinReward=Math.floor(bank*7.5),remainder=Math.max(0,flakes-bank);
     return '<section class="mt-winter-conversion" tabindex="-1"><span class="mt-section-eyebrow">ПОСЛЕДНИЙ ЗИМНИЙ БОНУС</span><h3>Куда направить снежинки?</h3><p>У тебя осталось <strong>'+flakes+' ❄</strong>. Обменять можно до 500 ❄. Выбор доступен один раз.</p><div class="mt-winter-conversion-options"><button type="button" class="mt-primary-btn" data-winter-convert="xp" >Получить '+reward+' XP и '+reward+' к балансу магазина</button><button type="button" class="mt-ghost-btn" data-winter-convert="coins" >Получить '+coinReward+' монет без XP</button></div>'+(remainder?'<small>'+remainder+' ❄ сверх лимита останутся в зимнем банке до следующего события.</small>':'<small>Выбор можно сделать только один раз.</small>')+'</section>';
   }
+  function isWinterDecoration(item){return /^(w26_|advent_|winter-shop$)/.test(item.eventOnly||'');}
   function renderWinterStats(){
     if(!Features.winterWindow(Date.now()).ended)return '';
-    var q=Features.winterQuests.filter(function(x){return !!state.unlockedAchievements[x.id];}),ids=state.winter.owned.slice();
-    q.forEach(function(x){if(!ids.includes(x.reward))ids.push(x.reward);});
-    var st=state.winter.stats||{},vals=[[state.winter.opened.length+'/31','Ячеек адвента'],[state.winter.collected||0,'Собрано ❄'],[state.winter.spent||0,'Потрачено ❄'],[q.length+'/7','Квестов выполнено'],[ids.length+'/16','Эксклюзивов получено'],[state.winter.maxStreak||0,'Максимальный стрик'],[st.xp||0,'XP от события'],[st.coins||0,'Монет от события']];
+    var q=Features.winterQuests.filter(function(x){return !!state.unlockedAchievements[x.id];}),decorations=Features.shopItems.filter(isWinterDecoration);
+    var owned=decorations.filter(function(item){return ownsStyle(item.id);}).length;
+    var st=state.winter.stats||{},vals=[[state.winter.opened.length+'/31','Ячеек адвента'],[state.winter.collected||0,'Собрано ❄'],[state.winter.spent||0,'Потрачено ❄'],[q.length+'/7','Квестов выполнено'],[owned+'/'+decorations.length,'Эксклюзивов получено'],[state.winter.maxStreak||0,'Максимальный стрик'],[st.xp||0,'XP от события'],[st.coins||0,'Монет от события']];
     return renderWinterConversion()+'<section class="mt-winter-stats"><h3>Итоги «Зимней сказки»</h3><div class="mt-winter-stats-grid">'+vals.map(function(v){return '<div class="mt-winter-stat"><b>'+v[0]+'</b><span>'+v[1]+'</span></div>';}).join('')+'</div></section>';
   }
   var WINTER_LATER_KEY='mt-winter-advent-later';
   var winterEntryPromptShown='';
   function winterPromptDeferred(date){
-    try{return localStorage.getItem(WINTER_LATER_KEY)===winterDayKey(date);}
+    try{return appLocalStorage().getItem(WINTER_LATER_KEY)===winterDayKey(date);}
     catch(e){return false;}
   }
   function maybeShowWinterAdventPrompt(){
@@ -5516,7 +5522,7 @@
     document.body.appendChild(dialog);
     if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
     var close=function(){if(dialog.open&&typeof dialog.close==='function')dialog.close();dialog.remove();};
-    var later=function(){try{localStorage.setItem(WINTER_LATER_KEY,dayKey);}catch(e){}close();};
+    var later=function(){try{appLocalStorage().setItem(WINTER_LATER_KEY,dayKey);}catch(e){}close();};
     dialog.querySelector('[data-winter-entry-close]').addEventListener('click',later);
     dialog.addEventListener('cancel',function(e){e.preventDefault();later();});
     dialog.querySelector('[data-winter-entry-claim]').addEventListener('click',function(){
@@ -5861,12 +5867,12 @@
   var chapterDraftSaveFailed=false;
   var CHAPTER_DRAFTS_KEY='mt-chapter-drafts-v1';
   function persistChapterDrafts(){
-    try{window.localStorage.setItem(CHAPTER_DRAFTS_KEY,JSON.stringify(chapterDrafts));chapterDraftSaveFailed=false;var el=document.getElementById('chapter-draft-status');if(el)el.textContent='Черновик сохранён на этом устройстве';return true;}
+    try{appLocalStorage().setItem(CHAPTER_DRAFTS_KEY,JSON.stringify(chapterDrafts));chapterDraftSaveFailed=false;var el=document.getElementById('chapter-draft-status');if(el)el.textContent='Черновик сохранён на этом устройстве';return true;}
     catch(e){chapterDraftSaveFailed=true;var el=document.getElementById('chapter-draft-status');if(el)el.textContent='Не удалось сохранить черновик. Не закрывай страницу до сохранения записи.';return false;}
   }
   function loadChapterDrafts(){
     chapterDrafts=Object.create(null);
-    try{var data=JSON.parse(window.localStorage.getItem(CHAPTER_DRAFTS_KEY)||'{}');if(!data||typeof data!=='object')return;
+    try{var data=JSON.parse(appLocalStorage().getItem(CHAPTER_DRAFTS_KEY)||'{}');if(!data||typeof data!=='object')return;
       Object.keys(data).slice(0,500).forEach(function(id){var m=findManhwa(id),d=data[id];if(!m||!d||typeof d!=='object'||(d.run||1)!==currentRun(m))return;
         var rating=Features.chapterRating(Number(d['chapter-rating']));
         chapterDrafts[id]={run:currentRun(m),'chapter-number':typeof d['chapter-number']==='string'?d['chapter-number'].slice(0,12):'','chapter-text':typeof d['chapter-text']==='string'?d['chapter-text'].slice(0,2000):'','chapter-rating':String(rating===null?0:rating),'chapter-spoiler':!!d['chapter-spoiler']};
@@ -6297,8 +6303,8 @@
     doc.querySelectorAll('script,style,iframe').forEach(function(el){el.remove();});
     return (doc.body.textContent||'').trim().slice(0,12000);
   }
-  function saveCatalogFilters(){try{window.sessionStorage.setItem('mt-catalog-filters',JSON.stringify({search:catalog.search,searchField:catalog.searchField,recent:catalog.recent.slice(0,6),country:catalog.country,genre:catalog.genre,status:catalog.status,sort:catalog.sort}));}catch(e){}}
-  function loadCatalogFilters(){try{var saved=JSON.parse(window.sessionStorage.getItem('mt-catalog-filters')||'{}');['search','country','genre','status','sort'].forEach(function(key){if(typeof saved[key]==='string'&&saved[key].length<=200)catalog[key]=saved[key];});catalog.searchField=saved.searchField==='author'?'author':'title';catalog.recent=Array.isArray(saved.recent)?saved.recent.filter(function(q){return typeof q==='string'&&q.trim()&&q.length<=200;}).slice(0,6):[];}catch(e){catalog.recent=[];}}
+  function saveCatalogFilters(){try{(testProfile?testProfile.session:window.sessionStorage).setItem('mt-catalog-filters',JSON.stringify({search:catalog.search,searchField:catalog.searchField,recent:catalog.recent.slice(0,6),country:catalog.country,genre:catalog.genre,status:catalog.status,sort:catalog.sort}));}catch(e){}}
+  function loadCatalogFilters(){try{var saved=JSON.parse((testProfile?testProfile.session:window.sessionStorage).getItem('mt-catalog-filters')||'{}');['search','country','genre','status','sort'].forEach(function(key){if(typeof saved[key]==='string'&&saved[key].length<=200)catalog[key]=saved[key];});catalog.searchField=saved.searchField==='author'?'author':'title';catalog.recent=Array.isArray(saved.recent)?saved.recent.filter(function(q){return typeof q==='string'&&q.trim()&&q.length<=200;}).slice(0,6):[];}catch(e){catalog.recent=[];}}
   function loadCatalog(reset){
     if(reset)saveCatalogFilters();
     if(catalog.loading&&!reset)return;
@@ -6528,10 +6534,10 @@
   var usability={list:false,hideOwned:false,journey:'achievements',detailSection:'rating',returnScroll:0,quickId:null,suppressClick:false};
   var leaveAction=null,leavingProfile=false;
   function saveUsability(){
-    try{window.localStorage.setItem('mt-usability-v1',JSON.stringify({list:usability.list,hideOwned:usability.hideOwned,journey:state.journeyUI.section}));}catch(e){}
+    try{appLocalStorage().setItem('mt-usability-v1',JSON.stringify({list:usability.list,hideOwned:usability.hideOwned,journey:state.journeyUI.section}));}catch(e){}
   }
   function loadUsability(){
-    try{var p=JSON.parse(window.localStorage.getItem('mt-usability-v1')||'{}');usability.list=!!p.list;usability.hideOwned=!!p.hideOwned;if(['goals','achievements','halloween','archive'].includes(p.journey))state.journeyUI.section=p.journey;}catch(e){}
+    try{var p=JSON.parse(appLocalStorage().getItem('mt-usability-v1')||'{}');usability.list=!!p.list;usability.hideOwned=!!p.hideOwned;if(['goals','achievements','halloween','archive'].includes(p.journey))state.journeyUI.section=p.journey;}catch(e){}
   }
   function profileIsDirty(){function normal(p){var v=sanitizeProfile(p);v.style=Features.cleanStyle(v.style);v.library=cleanLibraryData(v.library);v.outfits=v.outfits||[];return JSON.stringify([v.n,v.b,v.a,v.style,v.library,v.outfits,v.journey||null]);}return !!(state.profileEdit&&state.profileDraft&&normal(state.profileDraft)!==normal(state.profile));}
   function showToast(message){
@@ -6637,6 +6643,265 @@
     }
   }
 
+
+  var testPanelOpen=false, testPanelTab='time', testPanelMessage='', testDrawFocus='';
+  var TEST_READY_KEY='mt-test-profile-ready';
+  var TEST_TABS=[['time','Время'],['resources','Ресурсы'],['scenarios','Сценарии']];
+  function testDates(){
+    var winter=Features.winterWindow(0),finale=Features.winterFinalWindow(0),halloween=Features.halloweenWindow(0);
+    return [
+      ['winter-begin','Старт адвента',winter.start],
+      ['winter-last','Последний подарок',winter.end-60000],
+      ['final-begin','Открытие витрины',finale.start],
+      ['final-last','Минута до закрытия',finale.end-60000],
+      ['exchange','Начало обмена',finale.end],
+      ['halloween-last','Финал Хэллоуина',halloween.end-60000],
+      ['halloween-archive','Хэллоуин в архиве',halloween.end]
+    ];
+  }
+  function testDateInput(ts){
+    var d=new Date(ts);
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  function renderTestProfileEntry(){
+    return '<button type="button" class="mt-ghost-btn mt-test-entry" '+(testProfile?'data-test-open':'data-test-switch="test"')+'>'+
+      '<span>'+winterIcon('settings')+'<strong>'+(testProfile?'Панель тестирования':'Тестовый профиль')+'</strong></span><span aria-hidden="true">→</span></button>';
+  }
+  function renderTestProfileBar(){
+    if(!testProfile)return '';
+    return '<aside class="mt-test-bar" aria-label="Тестовый профиль"><button type="button" data-test-open>'+winterIcon('settings')+'<span>Тестовый профиль</span></button>'+
+      '<button type="button" data-test-switch="main"><span aria-hidden="true">↗</span> Основной профиль</button></aside>';
+  }
+  function testAction(value,label,body){
+    return '<button type="button" class="mt-test-preset" data-test-action="'+value+'"><strong>'+label+'</strong><small>'+body+'</small></button>';
+  }
+  function renderTestProfilePanel(){
+    if(!testProfile||!testPanelOpen)return '';
+    var now=Date.now(),date=new Date(now),winter=Features.winterWindow(now),finale=Features.winterFinalWindow(now);
+    var phase=winter.upcoming?'До начала зимы':finale.active?'Новогодняя витрина':winter.active?'Адвент идёт':finale.ended?'Зима в архиве':'Зима завершилась';
+    var count=Features.shopItems.filter(function(item){return ownsStyle(item.id);}).length;
+    var content;
+    if(testPanelTab==='time'){
+      content='<h3>Дата и время</h3><p>Часы приложения идут от выбранного момента. Менять дату устройства не нужно.</p>'+
+        '<form id="mt-test-clock"><label for="mt-test-date">Местное время</label><div><input required class="mt-input" id="mt-test-date" type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59" value="'+testDateInput(now)+'"><button class="mt-primary-btn">Применить</button></div></form>'+
+        '<div class="mt-test-actions"><button type="button" class="mt-ghost-btn" data-test-action="day-back">−1 день</button><button type="button" class="mt-ghost-btn" data-test-action="day-next">+1 день</button><button type="button" class="mt-ghost-btn" data-test-action="clock-real">Реальное время</button></div>'+
+        '<h3>Даты событий</h3><div class="mt-test-grid">'+testDates().map(function(item){
+          return testAction(item[0],item[1],new Date(item[2]).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}));
+        }).join('')+'</div>';
+    }else if(testPanelTab==='resources'){
+      content='<h3>Баланс и коллекция</h3><p>Чтобы проверить покупку, сначала освободи коллекцию. Чтобы сравнить внешний вид украшений, выдай все предметы.</p>'+
+        '<div class="mt-test-grid">'+testAction('restock','Пополнить баланс','50 000 XP, 100 000 монет и 10 000 снежинок')+
+        testAction('owned','Выдать всё','Все темы, рамки и значки, включая награды')+
+        testAction('empty-shop','Пустая коллекция','Сброс покупок, корзины и надетых украшений')+
+        testAction('low-funds','0 монет и снежинок','Проверка покупки с недостаточным балансом')+'</div>'+
+        '<div class="mt-test-actions"><button type="button" class="mt-ghost-btn" data-test-destination="wardrobe">Открыть коллекцию →</button></div>';
+    }else{
+      content='<h3>Подготовить данные</h3><p>Сценарии меняют только данные этого тестового профиля.</p><div class="mt-test-grid">'+
+        testAction('fresh-advent','Адвент заново','1 декабря. Подарки и зимние награды ещё впереди')+
+        testAction('ready-exchange','Готов к обмену','4 января. 600 снежинок для проверки награды и банка')+
+        testAction('library-demo','Демо-библиотека','Примеры статусов, оценок, глав и кандидатов премии')+
+        testAction('library-empty','Пустая библиотека','Убирает тайтлы, черновики и итоги премии')+'</div>'+
+        '<h3>Открыть экран</h3><div class="mt-test-actions">'+
+        [['library','Библиотека'],['diary','Дневник'],['awards','Премия'],['shop','Магазин'],['catalog','Каталог'],['achievements','Достижения'],['updates','Журнал обновлений'],['winter','Зима'],['halloween','Хэллоуин'],['archive','Архив']].map(function(pair){
+          return '<button type="button" class="mt-ghost-btn" data-test-destination="'+pair[0]+'">'+pair[1]+'</button>';
+        }).join('')+'</div>';
+    }
+    return '<dialog id="mt-test-panel" aria-labelledby="mt-test-heading"><header><span class="mt-test-label"><i></i> Локальный профиль</span><button type="button" id="mt-test-close" aria-label="Закрыть панель">×</button>'+
+      '<h2 id="mt-test-heading">Панель тестирования</h2><p>'+escapeHtml(date.toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+
+      ' · '+phase+' · '+(testProfile.hasClock()?'Тестовое время':'Реальное время')+'</p></header>'+
+      '<dl class="mt-test-metrics"><div><dt>Монеты</dt><dd>'+shopBalance().toLocaleString('ru-RU')+'</dd></div><div><dt>Снежинки</dt><dd>'+state.winter.flakes.toLocaleString('ru-RU')+
+      '</dd></div><div><dt>XP</dt><dd>'+state.totalXp.toLocaleString('ru-RU')+'</dd></div><div><dt>Украшения</dt><dd>'+count+'/'+Features.shopItems.length+'</dd></div></dl>'+
+      '<nav aria-label="Разделы панели">'+TEST_TABS.map(function(tab){return '<button type="button" data-test-tab="'+tab[0]+'" aria-pressed="'+(testPanelTab===tab[0])+'">'+tab[1]+'</button>';}).join('')+'</nav>'+
+      '<section class="mt-test-content"><p class="mt-test-result" role="status">'+escapeHtml(testPanelMessage)+'</p>'+content+'</section>'+
+      '<footer><small>Без облачной синхронизации</small><button type="button" class="mt-ghost-btn" data-test-switch="main">В основной профиль ↗</button></footer></dialog>';
+  }
+  function restockTestProfile(){
+    state.totalXp=50000;
+    state.winter.coins=100000+testShopCost()-state.totalXp;
+    state.winter.flakes=10000;
+  }
+  function testShopCost(){
+    return Object.keys(state.shop).reduce(function(total,id){return total+Features.shopItem(id).price;},0);
+  }
+  function unlockTestStyles(){
+    var time=Date.now();
+    Features.shopItems.forEach(function(item){
+      if(isShopProduct(item))state.shop[item.id]=time;
+      else if(item.eventOnly&&!/^(advent_|winter-shop$)/.test(item.eventOnly))state.unlockedAchievements[item.eventOnly]=time;
+      else if(!state.winter.owned.includes(item.id))state.winter.owned.push(item.id);
+    });
+    state.shopCart=[];
+  }
+  function clearTestStyles(){
+    state.shop={};state.shopCart=[];state.winter.owned=[];
+    state.winter.purchases={};
+    Features.shopItems.forEach(function(item){if(item.eventOnly)delete state.unlockedAchievements[item.eventOnly];});
+    state.profile.style=Features.cleanStyle(null);
+    state.profile.outfits=[];
+  }
+  function setTestLibrary(demo){
+    var now=new Date(),date=new Date(now.getFullYear(),now.getMonth()-1,15,12).getTime();
+    var samples=[
+      ['Северный ветер','reading','manhwa','Фэнтези',8,'assets/shop/theme-forest.webp'],
+      ['Ночные страницы','done','manga','Мистика',9,'assets/shop/celestial-library.webp'],
+      ['Сад на облаках','plan','manhua','Приключения',null,'assets/shop/theme-freefall.webp'],
+      ['Забытый вокзал','dropped','manhwa','Драма',5]
+    ];
+    state.manhwas=demo?samples.map(function(sample,i){
+      var title=newManhwa(sample[0],sample[2],sample[5]);
+      title.status=sample[1];title.genres=[sample[3]];title.createdAt=date;title.rated=sample[4]!==null;
+      title.criteria.forEach(function(criterion,j){criterion.score=title.rated?Math.min(10,sample[4]+j%2):null;});
+      if(title.rated)title.lastRatedAt=date+i*3600000;
+      if(title.status==='done')title.completedAt=date+86400000;
+      if(i===0){
+        title.catalogInfo={chapters:80,author:'Автор тестового тайтла',averageScore:85};
+        title.reading={chapter:5,url:'',updatedAt:Date.now()};
+        title.journal=[6.5,8,7.5,9,10].map(function(score,j){return {id:uid(),chapter:j+1,rating:score,ts:date+j*3600000,text:['Начало истории','Раскрытие прошлого ГГ','Ничего не произошло','Сильная концовка','Поворот сюжета'][j],spoiler:j===4};});
+      }
+      return title;
+    }):[];
+    state.awardWinners={};state.awardCandidates={};state.awardEditUsed={};state.awardsMonth=null;
+    state.activityLog=[];state.ratingDrafts={};state.recentOpened={};chapterDrafts={};
+    state.profile.library={};state.profile.journey={};
+    state.searchQuery='';state.filterStatus='all';state.selectedId=null;
+    saveRatingDrafts();saveRecentOpened();persistChapterDrafts();
+  }
+  function saveTestProfileData(){
+    var fields=[
+      [STORAGE_KEY,state.manhwas],[XP_STORAGE_KEY,state.totalXp],[WINTER_STORAGE_KEY,state.winter],
+      [ACHIEVEMENTS_STORAGE_KEY,state.unlockedAchievements],[SHOP_STORAGE_KEY,state.shop],[SHOP_CART_STORAGE_KEY,state.shopCart],
+      [PROFILE_STORAGE_KEY,state.profile],[AWARDS_STORAGE_KEY,state.awardWinners],[AWARD_CANDIDATES_STORAGE_KEY,state.awardCandidates],
+      [AWARD_EDIT_USED_STORAGE_KEY,state.awardEditUsed],[ACTIVITY_LOG_STORAGE_KEY,state.activityLog],[UI_SETTINGS_KEY,uiSettings]
+    ];
+    return Promise.all(fields.map(function(field){return persistKey(field[0],field[1]);}));
+  }
+  async function initTestProfile(){
+    if(!testProfile||await readKey(TEST_READY_KEY))return;
+    state.profile=sanitizeProfile({n:'Тестовый читатель',b:'Профиль для проверки AM Tracker'});
+    restockTestProfile();unlockTestStyles();
+    state.winter.coins+=testShopCost();
+    setTestLibrary(true);uiSettings.giftStartup=false;uiSettings.giftReminder=false;
+    await saveTestProfileData();
+    await persistKey(TEST_READY_KEY,true);
+  }
+  function resetTestWinter(){
+    Features.winterQuests.forEach(function(quest){delete state.unlockedAchievements[quest.id];});
+    var retained=state.winter.owned.filter(function(id){var item=Features.shopItem(id);return item&&!isWinterDecoration(item);});
+    state.winter=sanitizeImportedWinter({coins:state.winter.coins,flakes:100,freezes:2,owned:retained});
+    state.activityLog=state.activityLog.filter(function(entry){return entry.ts<Features.winterWindow(0).start;});
+    try{testProfile.storage.removeItem(WINTER_LATER_KEY);}catch(e){}
+    winterEntryPromptShown='';
+  }
+  function routeTestProfile(destination){
+    var now=Date.now();
+    testPanelOpen=false;state.selectedId=null;state.showChangelog=false;state.accountSettings=false;state.shopOpen=false;
+    state.shopPreview=null;state.shopSet=null;state.shopCartOpen=false;state.profileEdit=false;state.profileDraft=null;
+    winterSubview='';winterDay=0;
+    state.tab=destination;state.journeyUI.archiveEvent=null;
+    if(destination==='diary'){
+      state.tab='library';
+      var title=state.manhwas.find(function(item){return item.journal&&item.journal.length;})||state.manhwas[0];
+      if(title){openTitle(title.id,'journal');return;}
+    }
+    if(destination==='shop'||destination==='wardrobe'){
+      state.tab='profile';state.shopOpen=true;state.shopCategory='all';state.shopRarity='all';state.shopQuery='';
+      state.shopAvailability=destination==='wardrobe'?'owned':'all';
+    }
+    if(destination==='updates'){state.tab='profile';state.showChangelog=true;}
+    if(['winter','halloween','archive','achievements'].includes(destination)){
+      state.tab='journey';state.journeyUI.section=destination;
+      var ended=destination==='winter'?Features.winterFinalWindow(now).ended:destination==='halloween'&&now>=Features.halloweenWindow(now).end;
+      if(ended){state.journeyUI.section='archive';state.journeyUI.archiveEvent=destination;}
+    }
+    if(destination==='awards'){state.awardsView='month';state.awardsMonth=null;}
+    render();window.scrollTo(0,0);
+  }
+  function applyTestProfileClock(time){
+    testProfile.setClock(time);testPanelMessage='Дата и время изменены.';render();
+  }
+  async function applyTestProfileAction(action){
+    var date=testDates().find(function(item){return item[0]===action;});
+    if(date)return applyTestProfileClock(date[2]);
+    if(action==='clock-real')return applyTestProfileClock(null);
+    if(action==='day-back'||action==='day-next'){
+      var day=new Date();
+      day.setDate(day.getDate()+(action==='day-next'?1:-1));
+      return applyTestProfileClock(day.getTime());
+    }
+    if(action==='fresh-advent'||action==='ready-exchange'){
+      if(!window.confirm('Начать заново зимний прогресс тестового профиля?'))return;
+      resetTestWinter();
+      if(action==='fresh-advent')testProfile.setClock(Features.winterWindow(0).start);
+      else{testProfile.setClock(Features.winterFinalWindow(0).end);state.winter.flakes=600;}
+    }else if(action==='library-demo'||action==='library-empty'){
+      if(!window.confirm('Заменить библиотеку, черновики и историю премии тестового профиля?'))return;
+      setTestLibrary(action==='library-demo');
+    }else if(action==='restock')restockTestProfile();
+    else if(action==='owned'){
+      var balance=shopBalance();unlockTestStyles();
+      state.winter.coins=Math.max(0,balance+testShopCost()-state.totalXp);
+    }else if(action==='empty-shop'){
+      if(!window.confirm('Очистить покупки и украшения тестового профиля?'))return;
+      clearTestStyles();
+    }else if(action==='low-funds'){
+      state.totalXp=0;state.winter.coins=testShopCost();state.winter.flakes=0;
+    }
+    testPanelMessage='Применено к тестовому профилю.';
+    try{await saveTestProfileData();}catch(e){testPanelMessage='Изменения применены, но не удалось сохранить их на устройстве.';}
+    render();
+  }
+  async function switchTestProfile(button){
+    if((profileIsDirty()||state.addingManhwa)&&!window.confirm('Сменить профиль? Несохранённые изменения формы будут сброшены.'))return;
+    button.disabled=true;
+    await Promise.all(Object.keys(storageWrites).map(function(key){return storageWrites[key].catch(function(){});}));
+    if(Object.keys(failedWrites).length||chapterDraftSaveFailed){
+      button.disabled=false;
+      window.alert('Сначала повтори сохранение. В этом профиле есть несохранённые данные.');
+      return;
+    }
+    var url=new URL(window.location.href);
+    url.search=button.dataset.testSwitch==='test'?'?test-profile=1':'';
+    url.hash='';
+    window.location.assign(url.href);
+  }
+  function attachTestProfileHandlers(){
+    document.querySelectorAll('[data-test-switch]').forEach(function(button){
+      button.onclick=function(){switchTestProfile(button);};
+    });
+    if(!testProfile)return;
+    document.querySelectorAll('[data-test-open]').forEach(function(button){
+      button.onclick=function(){testPanelOpen=true;testPanelMessage='';render();};
+    });
+    var dialog=document.getElementById('mt-test-panel');
+    if(!dialog)return;
+    dialog.addEventListener('close',function(){
+      if(!dialog.isConnected)return;
+      testPanelOpen=false;dialog.remove();
+      var trigger=document.querySelector('[data-test-open]');
+      if(trigger)trigger.focus({preventScroll:true});
+    });
+    dialog.querySelector('#mt-test-close').onclick=function(){dialog.close();};
+    dialog.querySelectorAll('[data-test-tab]').forEach(function(button){
+      button.onclick=function(){testPanelTab=button.dataset.testTab;testPanelMessage='';testDrawFocus='[data-test-tab="'+testPanelTab+'"]';render();};
+    });
+    dialog.querySelectorAll('[data-test-action]').forEach(function(button){
+      button.onclick=function(){testDrawFocus='[data-test-action="'+button.dataset.testAction+'"]';applyTestProfileAction(button.dataset.testAction);};
+    });
+    dialog.querySelectorAll('[data-test-destination]').forEach(function(button){
+      button.onclick=function(){routeTestProfile(button.dataset.testDestination);};
+    });
+    var clockForm=dialog.querySelector('#mt-test-clock');
+    if(clockForm)clockForm.onsubmit=function(event){
+      event.preventDefault();
+      var time=new Date(dialog.querySelector('#mt-test-date').value).getTime();
+      if(!Number.isFinite(time))return;
+      testDrawFocus='#mt-test-date';applyTestProfileClock(time);
+    };
+    dialog.showModal();
+    var focus=testDrawFocus&&dialog.querySelector(testDrawFocus);
+    testDrawFocus='';
+    if(focus)focus.focus({preventScroll:true});
+  }
 
   /* ---------- main render ---------- */
   function syncWinterAtmosphere(){
@@ -6764,9 +7029,9 @@
     var seasonHeader=showTabs&&halloweenAppearance()?'<aside class="mt-season-header"><button id="season-event-open"><span aria-hidden="true">☾</span><span><small>AM TRACKER · ОСОБЫЙ ОБЛИК</small><strong>Ночь историй</strong></span></button><div class="mt-season-actions"><button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL + (bellHasBadge()?'<span class="mt-notify-dot"></span>':'') + '</button><button id="season-settings-open" aria-label="Настройки оформления" title="Изменить оформление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2-2 1.2-2-.6-2 3.4 1.5 1.4v3.2L2.5 15l2 3.4 2-.6 2 1.2.5 2h6l.5-2 2-1.2 2 .6 2-3.4-1.5-1.4v-3.2L21.5 9l-2-3.4-2 .6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></aside>':'';
     var winterMasthead=showTabs&&winterAppearance()&&(winterTitle||state.tab!=="catalog")?renderWinterMasthead(!selected&&state.tab==='journey'&&state.journeyUI.section==='winter',!selected&&state.tab==='library'):'';
     var view=state.showChangelog?'updates':selected?'title':state.tab;
-    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '" data-view="'+view+'"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + seasonHeader + winterMasthead + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
+    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '" data-view="'+view+'"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + renderTestProfileBar() + seasonHeader + winterMasthead + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
       (selected?'<dialog id="chapter-quick-dialog" class="mt-chapter-sheet" aria-labelledby="chapter-sheet-title"><header><div><span class="mt-composer-eyebrow">МАЛЕНЬКАЯ ИСТОРИЯ · ТВОЯ ОЦЕНКА</span><h2 id="chapter-sheet-title">Оценить главу</h2></div><button class="mt-ghost-btn" id="chapter-sheet-close" aria-label="Закрыть">×</button></header><div id="chapter-sheet-body"></div></dialog>':'')+
-      (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs();
+      (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs() + renderTestProfilePanel();
     patchStorageNotice();
     patchUpdateNotice();
     attachHandlers(selected);
@@ -6780,6 +7045,7 @@
     attachPolishHandlers(selected);
     attachUsability(selected);
     activateDesignSheets();
+    attachTestProfileHandlers();
 
     var viewKey = state.showChangelog ? "changelog" :
       (selected ? "detail:" + selected.id : "tab:" + state.tab);
@@ -7800,9 +8066,10 @@
         winter: state.winter,
         profile: state.profile
       };
+      if(testProfile)backup.testProfile=true;
       var json = JSON.stringify(backup, null, 2);
       var date = new Date().toISOString().slice(0, 10);
-      var filename = "manhwa-tracker-backup-" + date + ".json";
+      var filename = (testProfile?"am-tracker-test-backup-":"manhwa-tracker-backup-") + date + ".json";
 
       if (window.AndroidBridge && window.AndroidBridge.saveFile) {
         try {
@@ -7946,6 +8213,9 @@
         reader.onload = async function () {
           try {
             var parsed = JSON.parse(reader.result);
+            if(!testProfile&&parsed&&parsed.testProfile===true){
+              state.error="Эту резервную копию можно открыть только в тестовом профиле.";render();return;
+            }
             var manhwas, awardWinners, awardCandidates, awardEditUsed, hasAwards;
             var activityLog = null, hasLog = false;
             var totalXp = null, unlockedAchievements = null, hasProgress = false;
@@ -8134,7 +8404,7 @@
   function readKey(key) {
     if (idbAvailable) return idbGet(key).catch(function () { return undefined; });
     return new Promise(function (resolve) {
-      try { var raw = window.localStorage.getItem(key); resolve(raw ? JSON.parse(raw) : undefined); }
+      try { var raw = appLocalStorage().getItem(key); resolve(raw ? JSON.parse(raw) : undefined); }
       catch (e) { resolve(undefined); }
     });
   }
@@ -8285,8 +8555,8 @@
   document.addEventListener('am-tracker:launchend',function(){
     if(document.getElementById('data-status'))maybeShowWinterAdventPrompt();
   });
-  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
-    if(await loadSharedDesignTitle())return;
+  load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
+    if(!testProfile&&await loadSharedDesignTitle())return;
     var now=new Date();
     if(uiSettings.giftStartup&&Features.winterWindow(now.getTime()).active&&!winterPromptDeferred(now)&&!(state.winter.opened||[]).includes(now.getDate())){
       state.tab='journey';state.journeyUI.section='winter';
@@ -8327,6 +8597,3 @@
     });
   }
 })();
-
-
-
