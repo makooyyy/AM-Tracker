@@ -573,7 +573,13 @@ async function main() {
       await page.locator('[data-appearance="classic"]').click();
       assert.equal(await page.locator('#mt-winter-snow').count(),0);
       assert.equal(await page.locator('.mt-winter-masthead').count(),0);
-      await page.locator('[data-appearance="winter"]').click();
+      const winterAppearance=page.locator('[data-appearance="winter"]');
+      await winterAppearance.click();
+      assert.deepEqual(await winterAppearance.locator('img').evaluate(async image=>{
+        await image.decode();
+        const box=image.getBoundingClientRect(),frame=image.parentElement.getBoundingClientRect();
+        return [box.width-frame.width,box.height-frame.height,box.top-frame.top,getComputedStyle(image.parentElement).overflow];
+      }),[0,0,0,'hidden']);
       await page.goBack();
       await page.locator('#account-settings-open').waitFor();
       await page.evaluate(() => {
