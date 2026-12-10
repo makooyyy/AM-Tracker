@@ -2287,7 +2287,6 @@
       return html;
     }
 
-    var decidedCategories = availableCategories.filter(function (ck) { return !!getWinner(monthKey, ck); });
     // The anti-award is opt-in: it never blocks the regular monthly ceremony.
     var requiredCategories = availableCategories.filter(function (ck) { return ck !== "worst"; });
     var remainingCategories=requiredCategories.filter(function(ck){return !getWinner(monthKey,ck);});
@@ -6539,12 +6538,20 @@
     var el=document.getElementById('usability-toast');if(!el)return;el.textContent=message;el.hidden=false;
     setTimeout(function(){if(el.isConnected)el.hidden=true;},2600);
   }
+  function confirmDiscardTitleDraft(){
+    var hasDraft=state.pendingTitleDraft.trim()||state.pendingCoverDraft.trim()||state.pendingGenresDraft.length||state.pendingAltTitlesDraft;
+    return !hasDraft||window.confirm('Закрыть форму добавления? Введённые данные будут удалены.');
+  }
   function activateDesignSheets(){
     [['catalog-sheet','catalog-back'],['library-add-sheet','cancel-add-manhwa'],['winter-day-sheet','winter-day-close']].forEach(function(ids){
       var sheet=document.getElementById(ids[0]),close=document.getElementById(ids[1]);
       if(!sheet||!close)return;
       var done=sheet.querySelector('[data-winter-day-done]');if(done)done.addEventListener('click',function(){close.click();});
-      sheet.addEventListener('cancel',function(event){event.preventDefault();close.click();});
+      sheet.addEventListener('cancel',function(event){
+        event.preventDefault();
+        if(close.id==='cancel-add-manhwa'&&!confirmDiscardTitleDraft())return;
+        close.click();
+      });
       sheet.addEventListener('click',function(event){if(event.target===sheet)close.click();});
       if(!sheet.open)sheet.showModal();
     });
@@ -8112,9 +8119,7 @@
       if(state.tab==='library'){
         var close=document.querySelector('#compare-close, #cancel-add-manhwa, #bulk-done');
         if(close){
-          if(close.id==='cancel-add-manhwa' &&
-            (state.pendingTitleDraft.trim() || state.pendingCoverDraft.trim() || state.pendingGenresDraft.length || state.pendingAltTitlesDraft) &&
-            !window.confirm('Закрыть форму добавления? Введённые данные будут удалены.'))return true;
+          if(close.id==='cancel-add-manhwa'&&!confirmDiscardTitleDraft())return true;
           close.click();
           return true;
         }
