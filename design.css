@@ -2177,3 +2177,32 @@ html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
 .mt-changelog-controls button {min-height:44px;margin:0;padding:5px 8px;font-size:12px;}
 .mt-changelog-controls button[aria-pressed=true] {border-color:var(--amber);color:var(--text-primary);background:color-mix(in srgb,var(--amber) 14%,transparent);}
 .mt-changelog-empty {margin:0;padding:14px;color:var(--text-muted);}
+.mt-catalog-entry {min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.mt-catalog-entry .mt-catalog-card {width:100%}
+.mt-catalog-personal {display:block;margin:5px 0;color:var(--text-primary);font-size:11px;overflow-wrap:anywhere}
+.mt-catalog-entry .mt-catalog-rating-link {min-height:44px;width:100%;margin:2px 0 0;padding:4px;font-size:11px;line-height:1.2;white-space:normal}
+.mt-month-ratings,.mt-profile-reviews {margin:0 0 12px;padding:14px}
+.mt-month-ratings header,.mt-profile-reviews header {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mt-month-ratings h2,.mt-profile-reviews h2 {margin:0;font-size:18px}
+.mt-month-ratings h3 {margin:14px 0 6px;font-size:14px}
+.mt-month-ratings p,.mt-profile-reviews p,.mt-profile-reviews label {color:var(--text-muted);font-size:12px}
+.mt-month-ratings header p {margin:0}
+.mt-rating-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 0}
+.mt-rating-metrics div {display:flex;flex-direction:column-reverse;justify-content:center;gap:5px;min-width:0;padding:7px 4px;text-align:center;border:1px solid var(--card-border);border-radius:11px;background:var(--input-bg)}
+.mt-rating-metrics dt {color:var(--text-muted);font-size:10px;overflow-wrap:anywhere}
+.mt-rating-metrics dd {margin:0;color:var(--text-primary);font-size:clamp(14px,4vw,20px);font-weight:800;font-variant-numeric:tabular-nums}
+.mt-personal-rating-list {display:grid;gap:5px}
+.mt-personal-rating-list button {display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;min-width:0;width:100%;margin:0;padding:7px;text-align:left;white-space:normal}
+.mt-personal-rating-list button span {min-width:0;overflow-wrap:anywhere}
+.mt-personal-rating-list button small {display:block;color:var(--text-muted);font-size:11px;white-space:pre-line}
+.mt-personal-rating-list button b,.mt-profile-reviews header strong {flex:none;color:var(--pink);font-variant-numeric:tabular-nums}
+.mt-review-preview {margin-top:8px}
+.mt-review-preview small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mt-profile-reviews details {margin-top:8px}
+.mt-profile-reviews summary {min-height:44px;padding:11px 0;cursor:pointer}
+.mt-profile-reviews label {display:block;margin:5px 0}
+.mt-profile-reviews input {margin:0 0 7px}
+.mt-award-month-progress [data-award-next] {min-height:44px;justify-self:start;margin:5px 0}
+.mt-category-chip.active {scroll-margin-top:16px}
+
+.mt-profile-reviews:has(details[open]) .mt-review-preview {display:none}
