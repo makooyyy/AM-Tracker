@@ -6424,7 +6424,7 @@
     var score=ratedScore(title);
     return score===null?'Моя оценка: —':'Моя оценка: '+Math.round(score)+'/100';
   }
-  function catalogRatingAction(title){return ratedScore(title)===null?'Оценить тайтл':'Моя оценка';}
+  function catalogRatingAction(title){return ratedScore(title)===null?'Оценить тайтл':'Открыть оценку';}
   function renderCatalogCard(entry){
     var m=entry.media,owned=entry.owned,title=escapeHtml(catalogTitle(m));
     var type=typeById(typeFromCountryOfOrigin(m.countryOfOrigin)).label;

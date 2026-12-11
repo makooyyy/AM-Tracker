@@ -598,7 +598,11 @@ async function main() {
         candidate.rated=true;
         candidate.lastRatedAt=new Date(2026, 10, 28, 12).getTime();
         candidate.criteria=[{name:'Рисовка',score:9}];
-        e2e.state.manhwas.push(candidate);
+        const current=e2e.newManhwa('Декабрьская оценка');
+        current.rated=true;current.lastRatedAt=Date.now();
+        current.criteria.forEach(criterion=>criterion.score=9.5);
+        current.journal=[{id:'current-month-rating',chapter:2,rating:8,ts:Date.now(),text:'Проверка месячной сводки'}];
+        e2e.state.manhwas.push(candidate,current);
       });
       await page.locator('[data-tab="journey"]').click();
       await page.locator('[data-journey-section="achievements"]').click();
