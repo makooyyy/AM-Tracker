@@ -31,7 +31,7 @@ async function main() {
       page.on('pageerror', error => errors.push(error.message));
       await page.route('https://**/*', route => route.abort());
       await page.route('https://graphql.anilist.co/',route=>{
-        const item={id:123,title:{romaji:'Ледяная история'},chapters:54,countryOfOrigin:'KR',genres:['Fantasy'],status:'FINISHED'};
+        const item={id:123,title:{romaji:'Ледяная история'},chapters:54,countryOfOrigin:'KR',genres:['Fantasy'],status:'FINISHED',averageScore:84};
         const query=route.request().postDataJSON().query;
         const data=query.includes('query Author')?{Page:{staff:[{name:{full:'Автор QA'},staffMedia:{nodes:[item],pageInfo:{hasNextPage:false}}}]}}:{Page:{media:[item],pageInfo:{hasNextPage:false}}};
         return route.fulfill({json:{data}});
@@ -350,6 +350,7 @@ async function main() {
       await page.evaluate(()=>{
         const title=e2e.state.manhwas.find(m=>m.title==='Альбом 1');
         title.rated=true;title.criteria.forEach(criterion=>criterion.score=9.5);
+        title.lastRatedAt=Date.now();title.ratingReview='Точный ритм и выразительные персонажи.';
         title.catalogInfo={chapters:120,year:2024,author:'Автор QA',status:'RELEASING',description:'Описание для проверки.',averageScore:84};
         title.genres=['Фэнтези'];
         title.reading={chapter:47};
@@ -477,6 +478,16 @@ async function main() {
       await outfit.locator('.mt-shop-badge img').evaluate(image=>image.decode());
       assert.match(await outfit.locator('.mt-shop-badge img').getAttribute('src'),/profile\/badge-night\.svg/);
       await page.evaluate(previous=>{e2e.state.shop=previous.shop;e2e.state.profile.style=previous.style;e2e.render();},oldLook);
+      const reviews=page.locator('.mt-profile-reviews');
+      assert.match(await reviews.innerText(),/Мои рецензии.*Точный ритм/s);
+      await reviews.locator('summary').click();
+      const reviewQuery=reviews.locator('#profile-review-search');
+      await reviewQuery.fill('ПЕРСОНАЖИ');
+      assert.equal(await reviews.locator('#profile-review-results button').count(),1);
+      await reviewQuery.fill('несуществующая рецензия');
+      assert.equal(await reviews.locator('#profile-review-results button').count(),0);
+      await reviewQuery.fill('');
+      await reviews.locator('summary').click();
       const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct button');
       assert.equal(await profileLinks.count(),6);
       assert.equal(await profileLinks.locator('.mt-profile-link-icon svg').count(),6);
@@ -589,10 +600,18 @@ async function main() {
         candidate.criteria=[{name:'Рисовка',score:9}];
         e2e.state.manhwas.push(candidate);
       });
+      await page.locator('[data-tab="journey"]').click();
+      await page.locator('[data-journey-section="achievements"]').click();
+      const recap=page.locator('.mt-month-ratings');
+      assert.match(await recap.innerText(),/Мои оценки за месяц.*95\/100/s);
+      assert.ok(await recap.locator('[data-month-chapter]').count()>0);
       await page.locator('[data-tab="awards"]').click();
       const monthly=page.locator('.mt-award-month-progress');
       assert.equal(await monthly.locator('progress').getAttribute('value'),'0');
       assert.equal(await monthly.locator('progress').getAttribute('max'),'2');
+      await page.locator('[data-award-category="Рисовка"]').click();
+      await monthly.locator('[data-award-next]').click();
+      assert.equal(await page.locator('.mt-category-chip.active').getAttribute('data-award-category'),'overall');
       await monthly.locator('summary').click();
       assert.match(await monthly.locator('ul').innerText(),/Лучшая рисовка/);
       await page.locator('[data-awards-view="year"]').first().click();
@@ -604,6 +623,7 @@ async function main() {
       await catalogFilters.click();
       assert.match(await catalogFilters.evaluate(el=>getComputedStyle(el).backgroundImage),/^radial-gradient.*linear-gradient/);
       assert.ok(await page.locator('#catalog-filter-panel').isVisible());
+      assert.equal(await page.locator('[data-catalog-detail="123"] .mt-catalog-score').innerText(),'84/100');
       await page.locator('[data-catalog-detail="123"]').click();
       assert.ok(await page.locator('#catalog-sheet[open]').isVisible());
       assert.equal(await page.locator('.mt-catalog-grid [data-catalog-detail="123"]').count(),1);
@@ -612,6 +632,10 @@ async function main() {
       assert.equal(await page.evaluate(()=>e2e.state.manhwas.find(m=>m.anilistId===123).status),'reading');
       await page.locator('#catalog-back').click();
       assert.equal(await page.locator('#catalog-sheet').count(),0);
+      const catalogEntry=page.locator('.mt-catalog-entry').filter({has:page.locator('[data-catalog-detail="123"]')});
+      assert.match(await catalogEntry.innerText(),/Моя оценка: —.*Оценить тайтл/s);
+      await page.evaluate(()=>{const title=e2e.state.manhwas.find(m=>m.anilistId===123);title.rated=true;title.criteria.forEach(c=>c.score=8);e2e.render();});
+      assert.match(await catalogEntry.innerText(),/Моя оценка: 80\/100/);
       await page.locator('#catalog-search-toggle').click();
       await page.locator('#catalog-search-field').selectOption('author');
       await page.locator('#catalog-search').fill('Автор QA');

@@ -2286,8 +2286,8 @@
 
     if (!availableCategories.length) {
       html +=
-        '<div class="mt-paper mt-empty"><div class="mt-empty-title">Пока нечего вручать</div>' +
-        '<div class="mt-empty-text">Награды появятся, когда закончится месяц с хотя бы одним оценённым тайтлом.</div></div>' +
+        '<div class="mt-paper mt-empty"><div class="mt-empty-title">Оценённых тайтлов для премии '+escapeHtml(monthLabel(monthKey))+' пока нет</div>' +
+        '<div class="mt-empty-text">Тайтлы участвуют по дате сохранения оценки или переоценки. Оценки текущего месяца попадут в следующую премию.</div></div>' +
         awardHelp + "</div>";
       return html;
     }
@@ -2301,7 +2301,8 @@
       html+='<section class="mt-paper mt-award-month-progress"><div><h2>Победители месяца</h2><strong>'+
         decidedCount+' / '+requiredCategories.length+'</strong></div>'+
         '<progress max="'+requiredCategories.length+'" value="'+decidedCount+'" aria-label="Назначено победителей"></progress>'+
-        (remainingCategories.length?'<details><summary>Осталось номинаций: '+remainingCategories.length+'</summary><ul>'+
+        (remainingCategories.length?'<button type="button" class="mt-primary-btn" data-award-next="'+attrEsc(remainingCategories[0])+'">'+
+          (decidedCount?'Осталось номинаций: '+remainingCategories.length:'Выбрать победителей')+' →</button><details><summary>Открытые номинации</summary><ul>'+
           remainingCategories.map(function(ck){return '<li>'+escapeHtml(AWARD_LABELS[ck]||ck)+'</li>';}).join('')+'</ul></details>':
           '<p>Все основные номинации закрыты</p>')+'</section>';
     }
@@ -4275,6 +4276,54 @@
     return '<section class="mt-shop-preview mt-winter-profile-style'+styleClasses({theme:active.theme})+'"><div><span class="mt-section-eyebrow">ОФОРМЛЕНИЕ ПРОФИЛЯ</span><h2>'+escapeHtml(theme?theme.name:'Базовое оформление')+'</h2></div>'+renderShopEntry()+'</section>';
   }
 
+  function renderMonthlyRatings(){
+    var now=Date.now(),month=monthKeyOf(now),titles=[],chapters=[];
+    state.manhwas.forEach(function(m){
+      var rating=Features.ratingInMonth(m,month,average);
+      var score=rating&&average(rating.criteria);
+      if(Number.isFinite(score)&&rating.lastRatedAt<=now)titles.push({id:m.id,score:score,ts:rating.lastRatedAt});
+      Features.journal(m.journal).forEach(function(entry){
+        if(entry.rating&&entry.ts<=now&&monthKeyOf(entry.ts)===month)chapters.push({id:m.id,score:entry.rating,ts:entry.ts,chapter:entry.chapter,run:entry.run||1});
+      });
+    });
+    var mean=titles.length?Math.round(titles.reduce(function(sum,item){return sum+item.score;},0)/titles.length)+'/100':'—';
+    var recent=titles.concat(chapters).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+    return '<section class="mt-paper mt-month-ratings"><header><h2>Мои оценки за месяц</h2><p>'+escapeHtml(new Date(now).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}))+'</p></header>'+
+      '<dl class="mt-rating-metrics"><div><dt>Тайтлы</dt><dd>'+titles.length+'</dd></div><div><dt>Главы</dt><dd>'+chapters.length+'</dd></div><div><dt>Средняя по тайтлам</dt><dd>'+mean+'</dd></div></dl>'+
+      (recent.length?'<h3>Последние оценки</h3><div class="mt-personal-rating-list">'+recent.map(function(item){
+        var chapter=item.chapter!==undefined,score=chapter?composerRatingText(item.score)+'/10':Math.round(item.score)+'/100';
+        return '<button type="button" class="mt-ghost-btn" data-month-rating="'+attrEsc(item.id)+'"'+(chapter?' data-month-chapter="'+item.chapter+'" data-month-run="'+item.run+'"':'')+
+          '><span>'+escapeHtml(displayTitle(findManhwa(item.id)))+(chapter?'<small>Глава '+item.chapter+'</small>':'')+'</span><b>'+score+'</b></button>';
+      }).join('')+'</div>':'<p>Оценки тайтлов и глав за этот месяц появятся здесь.</p>')+'</section>';
+  }
+
+  var reviewSearch='',reviewsExpanded=false;
+  function profileReviews(){
+    return state.manhwas.filter(function(m){return ratedScore(m)!==null&&typeof m.ratingReview==='string'&&m.ratingReview.trim();})
+      .sort(function(a,b){return ratingTs(b)-ratingTs(a);});
+  }
+  function reviewTile(m){
+    return '<button type="button" class="mt-ghost-btn mt-profile-review" data-profile-review="'+attrEsc(m.id)+'"><span><strong>'+escapeHtml(displayTitle(m))+'</strong>'+
+      '<small>'+escapeHtml(m.ratingReview.trim())+'</small></span><b>'+Math.round(ratedScore(m))+'/100</b></button>';
+  }
+  function reviewResults(reviews){
+    var query=reviewSearch.trim().toLocaleLowerCase('ru-RU');
+    var matches=reviews.filter(function(m){
+      return (displayTitle(m)+' '+m.ratingReview).toLocaleLowerCase('ru-RU').includes(query);
+    });
+    return matches.length?matches.map(reviewTile).join(''):'<p>По этому запросу рецензий нет.</p>';
+  }
+  function renderProfileReviews(){
+    var reviews=profileReviews(),featured=reviews.filter(function(m){return m.favorite;});
+    if(!featured.length)featured=reviews;
+    return '<section class="mt-paper mt-profile-reviews"><header><h2>Мои рецензии</h2><strong>'+reviews.length+'</strong></header>'+
+      (reviews.length?'<div class="mt-personal-rating-list mt-review-preview">'+featured.slice(0,2).map(reviewTile).join('')+'</div>'+
+        '<details id="profile-review-list"'+(reviewsExpanded?' open':'')+'><summary>Все рецензии</summary>'+
+        '<label for="profile-review-search">Поиск по тайтлу или тексту</label><input id="profile-review-search" class="mt-input" type="search" maxlength="100" value="'+attrEsc(reviewSearch)+'">'+
+        '<div class="mt-personal-rating-list" id="profile-review-results">'+reviewResults(reviews)+'</div></details>':
+        '<p>Здесь появятся рецензии, сохранённые вместе с оценками тайтлов.</p>')+'</section>';
+  }
+
   function renderProfile() {
     if(state.accountSettings)return renderSettings();
     if(state.shopOpen) return renderShop();
@@ -4287,12 +4336,12 @@
     var html =
       '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">'+(winterAppearance()?'Профиль':'Профиль читателя')+'</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
       '<div class="mt-list" style="padding-top:16px">' +
-      (winterAppearance()?renderWinterProfileStats()+renderWinterProfileStyle()+renderProfileWinterLinks():renderShopEntry()) +
       '<div class="mt-chip-row">' +
       '<div class="mt-chip"><div class="mt-chip-value">' + state.manhwas.length + '</div><div class="mt-chip-label">тайтлов в списке</div></div>' +
       '<div class="mt-chip"><div class="mt-chip-value" style="color:#C9BFA8">' +
       (overallAvg === null ? "—" : Math.round(overallAvg)) + '</div><div class="mt-chip-label">средняя оценка</div></div>' +
-      "</div>";
+      "</div>"+renderProfileReviews()+
+      (winterAppearance()?renderWinterProfileStats()+renderWinterProfileStyle()+renderProfileWinterLinks():renderShopEntry());
 
     // status bar
     var total = state.manhwas.length || 1;
@@ -5836,6 +5885,7 @@
     }).join('');
     var html='<div class="mt-journey-page'+(winterView?' mt-journey-winter':'')+(winterSubview&&(winterTab||ui.archiveEvent==='winter')?' mt-journey-winter-subview':'')+'">'+heading+
       '<nav class="mt-journey-nav" aria-label="Разделы прогресса">'+tabs+'</nav><div class="mt-journey-stage">';
+    if(ui.section==='achievements')html+=renderMonthlyRatings();
     if(ui.section==='achievements'||ui.section==='goals'){
       if(live&&live.id==='winter')html+='<button type="button" class="mt-winter-library-event" data-winter-go><span>'+winterIcon('snow')+'</span><span><strong>Зимняя сказка</strong><small>Подарки, задания и награды</small></span><span aria-hidden="true">→</span></button>';
     }
@@ -6354,7 +6404,7 @@
   function catalogOptions(items,value){return items.map(function(x){return '<option value="'+escapeHtml(x[0])+'"'+(x[0]===value?' selected':'')+'>'+escapeHtml(x[1])+'</option>';}).join('');}
   function renderCatalogDetails(m){
     var owned=catalogMatch(m),release=CATALOG_STATUSES.find(function(x){return x[0]===m.status;});
-      return '<article class="mt-catalog-detail"><div class="mt-catalog-detail-top">'+journeyCover({coverUrl:m.coverImage&&m.coverImage.large})+'<div><span class="mt-section-eyebrow">'+escapeHtml(typeById(typeFromCountryOfOrigin(m.countryOfOrigin)).label)+'</span><h1 id="catalog-detail-title">'+escapeHtml(catalogTitle(m))+'</h1><p>'+escapeHtml(m.catalogAuthor||m.title.native||m.title.romaji||'')+'</p><strong>★ '+(m.averageScore==null?'Нет оценки':Number(m.averageScore)+' / 100')+' · AniList</strong></div></div><div class="mt-catalog-facts"><span>'+escapeHtml(release?release[1]:'Статус неизвестен')+'</span><span>Глав: '+(m.chapters==null?'неизвестно':Number(m.chapters))+'</span><span>Томов: '+(m.volumes==null?'неизвестно':Number(m.volumes))+'</span></div><div class="mt-catalog-genres">'+(m.genres||[]).map(function(g){return '<span>'+escapeHtml(translateAniListGenre(g))+'</span>';}).join('')+'</div><div class="mt-catalog-add">'+(owned?'<p role="status">✓ В библиотеке · '+escapeHtml(statusById(owned.status).label)+'</p><label>Статус в библиотеке<select id="catalog-owned-status" class="mt-input">'+catalogOptions(STATUSES.map(function(s){return [s.id,s.label];}),owned.status)+'</select></label><button class="mt-primary-btn" id="catalog-open-library">Открыть в библиотеке</button>':'<label>Добавить со статусом<select id="catalog-add-status" class="mt-input">'+catalogOptions(STATUSES.map(function(s){return [s.id,s.label];}),catalog.addStatus)+'</select></label><label>Коллекция<select id="catalog-add-collection" class="mt-input"><option value="">Без коллекции</option>'+libraryData().collections.map(function(c){return '<option value="'+escapeHtml(c.id)+'"'+(catalog.addCollection===c.id?' selected':'')+'>'+escapeHtml(c.name)+'</option>';}).join('')+'</select></label><button class="mt-primary-btn" id="catalog-add">+ Добавить в библиотеку</button>')+'</div><h2>Об истории</h2><p class="mt-catalog-description">'+escapeHtml(catalogDescription(m)||'Описание пока отсутствует.')+'</p><a class="mt-ghost-btn" href="https://anilist.co/manga/'+m.id+'" target="_blank" rel="noopener noreferrer">Открыть на AniList ↗</a></article>';
+      return '<article class="mt-catalog-detail"><div class="mt-catalog-detail-top">'+journeyCover({coverUrl:m.coverImage&&m.coverImage.large})+'<div><span class="mt-section-eyebrow">'+escapeHtml(typeById(typeFromCountryOfOrigin(m.countryOfOrigin)).label)+'</span><h1 id="catalog-detail-title">'+escapeHtml(catalogTitle(m))+'</h1><p>'+escapeHtml(m.catalogAuthor||m.title.native||m.title.romaji||'')+'</p><strong>★ '+(m.averageScore==null?'Нет оценки':Number(m.averageScore)+' / 100')+' · AniList</strong>'+(owned?'<p class="mt-catalog-personal">'+catalogPersonalScore(owned)+'</p>':'')+'</div></div><div class="mt-catalog-facts"><span>'+escapeHtml(release?release[1]:'Статус неизвестен')+'</span><span>Глав: '+(m.chapters==null?'неизвестно':Number(m.chapters))+'</span><span>Томов: '+(m.volumes==null?'неизвестно':Number(m.volumes))+'</span></div><div class="mt-catalog-genres">'+(m.genres||[]).map(function(g){return '<span>'+escapeHtml(translateAniListGenre(g))+'</span>';}).join('')+'</div><div class="mt-catalog-add">'+(owned?'<p role="status">✓ В библиотеке · '+escapeHtml(statusById(owned.status).label)+'</p><label>Статус в библиотеке<select id="catalog-owned-status" class="mt-input">'+catalogOptions(STATUSES.map(function(s){return [s.id,s.label];}),owned.status)+'</select></label><button class="mt-primary-btn" id="catalog-open-library">'+catalogRatingAction(owned)+'</button>':'<label>Добавить со статусом<select id="catalog-add-status" class="mt-input">'+catalogOptions(STATUSES.map(function(s){return [s.id,s.label];}),catalog.addStatus)+'</select></label><label>Коллекция<select id="catalog-add-collection" class="mt-input"><option value="">Без коллекции</option>'+libraryData().collections.map(function(c){return '<option value="'+escapeHtml(c.id)+'"'+(catalog.addCollection===c.id?' selected':'')+'>'+escapeHtml(c.name)+'</option>';}).join('')+'</select></label><button class="mt-primary-btn" id="catalog-add">+ Добавить в библиотеку</button>')+'</div><h2>Об истории</h2><p class="mt-catalog-description">'+escapeHtml(catalogDescription(m)||'Описание пока отсутствует.')+'</p><a class="mt-ghost-btn" href="https://anilist.co/manga/'+m.id+'" target="_blank" rel="noopener noreferrer">Открыть на AniList ↗</a></article>';
   }
   var CATALOG_SORTS=[['POPULARITY_DESC','Популярные'],['SCORE_DESC','По рейтингу'],['TRENDING_DESC','В тренде'],['START_DATE_DESC','Сначала новые'],['CHAPTERS_DESC','По числу глав']];
   function renderCatalogToolbar(filterCount){
@@ -6370,15 +6420,21 @@
       '<button type="button" class="mt-catalog-tool mt-catalog-filter-toggle" id="catalog-filter-toggle" aria-controls="catalog-filter-panel" aria-expanded="'+catalog.filtersOpen+'"><span>Фильтры</span>'+winterNavIcon('M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4')+(filterCount?'<b aria-label="Активных фильтров: '+filterCount+'">'+filterCount+'</b>':'')+'</button>'+
       '</div></header>';
   }
+  function catalogPersonalScore(title){
+    var score=ratedScore(title);
+    return score===null?'Моя оценка: —':'Моя оценка: '+Math.round(score)+'/100';
+  }
+  function catalogRatingAction(title){return ratedScore(title)===null?'Оценить тайтл':'Моя оценка';}
   function renderCatalogCard(entry){
     var m=entry.media,owned=entry.owned,title=escapeHtml(catalogTitle(m));
     var type=typeById(typeFromCountryOfOrigin(m.countryOfOrigin)).label;
-    var score=Number.isFinite(m.averageScore)?(m.averageScore/10).toFixed(1):'';
-    return '<button class="mt-catalog-card" type="button" data-catalog-detail="'+m.id+'" title="'+title+'"><span class="mt-catalog-cover">'+
-      journeyCover({coverUrl:m.coverImage&&m.coverImage.large})+
-      (owned?'<span class="mt-catalog-owned" aria-label="В библиотеке" title="В библиотеке">✓</span>':'')+'</span>'+
-      '<span class="mt-catalog-meta"><span>'+escapeHtml(type)+'</span><span class="mt-catalog-score" aria-label="Рейтинг AniList: '+(score?score+' из 10':'нет')+'">'+(score||'—')+'</span></span>'+
-      '<strong>'+title+'</strong>'+(owned?'<small class="mt-sr-only">В библиотеке · '+escapeHtml(statusById(owned.status).label)+'</small>':'')+'</button>';
+    var score=Number.isFinite(m.averageScore)?m.averageScore+'/100':'—';
+    return '<article class="mt-catalog-entry"><button class="mt-catalog-card" type="button" data-catalog-detail="'+m.id+'" title="'+title+'"><span class="mt-catalog-cover">'+
+      journeyCover({coverUrl:m.coverImage&&m.coverImage.large})+'</span>'+
+      '<span class="mt-catalog-meta"><span>'+escapeHtml(type)+'</span><span class="mt-catalog-score" aria-label="Рейтинг AniList: '+score+'">'+score+'</span></span>'+
+      '<strong>'+title+'</strong></button>'+
+      (owned?'<span class="mt-catalog-personal">'+catalogPersonalScore(owned)+'</span>'+
+        '<button type="button" class="mt-ghost-btn mt-catalog-rating-link" data-catalog-rating="'+attrEsc(owned.id)+'">'+catalogRatingAction(owned)+'</button>':'')+'</article>';
   }
   function renderCatalog(){
     if(!catalog.started)loadCatalog(true);
@@ -6503,6 +6559,7 @@
     bind('catalog-add-collection','change',function(e){catalog.addCollection=e.target.value;});
     bind('catalog-hide-owned','change',function(e){usability.hideOwned=e.target.checked;saveUsability();render();});
     bind('catalog-add-status','change',function(e){catalog.addStatus=e.target.value;});
+    document.querySelectorAll('[data-catalog-rating]').forEach(function(button){button.onclick=function(){openTitle(button.dataset.catalogRating);};});
     bind('catalog-open-library','click',function(){var found=catalogMatch(catalog.detail);if(found)openTitle(found.id);});
     bind('catalog-add','click',function(){var media=catalog.detail;if(!media||catalogMatch(media))return;
       var m=newManhwa(catalogTitle(media),typeFromCountryOfOrigin(media.countryOfOrigin),media.coverImage&&media.coverImage.large);m.coverColor=/^#[0-9a-f]{6}$/i.test(media.coverImage&&media.coverImage.color||'')?media.coverImage.color.toLowerCase():'';
@@ -6588,6 +6645,31 @@
   function attachUsability(selected){
     var app=document.getElementById('app');
     if(selected)selectDetailSection(usability.detailSection);
+    app.querySelectorAll('[data-month-rating]').forEach(function(button){
+      button.onclick=function(){
+        var title=findManhwa(button.dataset.monthRating);
+        if(!title)return;
+        var chapter=button.dataset.monthChapter;
+        if(chapter)Object.assign(journalSettings(title),{query:chapter,run:Number(button.dataset.monthRun),entriesOpen:true,mapOpen:false,tag:'',quickOnly:false});
+        openTitle(title.id,chapter?'journal':'rating');
+      };
+    });
+    var reviewPanel=document.getElementById('profile-review-list');
+    if(reviewPanel){
+      reviewPanel.addEventListener('toggle',function(){if(reviewPanel.isConnected)reviewsExpanded=reviewPanel.open;});
+      var reviewInput=document.getElementById('profile-review-search');
+      reviewInput.oninput=function(){
+        reviewSearch=reviewInput.value;
+        document.getElementById('profile-review-results').innerHTML=reviewResults(profileReviews());
+      };
+      reviewPanel.closest('.mt-profile-reviews').onclick=function(event){
+        var action=event.target.closest('[data-profile-review]');
+        if(!action)return;
+        openTitle(action.dataset.profileReview);
+        var review=app.querySelector('.mt-rating-review-field');
+        if(review){review.tabIndex=-1;review.focus({preventScroll:true});review.scrollIntoView({block:'center'});}
+      };
+    }
     var libraryReturn=document.getElementById('journal-library-return');
     if(libraryReturn)libraryReturn.onclick=function(){goBack(true);};
     if(selected){
@@ -7710,14 +7792,19 @@
       });
     });
 
-    app.querySelectorAll("[data-award-category]").forEach(function (btn) {
+    app.querySelectorAll("[data-award-category],[data-award-next]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.awardsCategory = btn.getAttribute("data-award-category");
+        var next=btn.hasAttribute("data-award-next");
+        state.awardsCategory = next?btn.dataset.awardNext:btn.dataset.awardCategory;
         state.confirmWinnerPick = null;
         state.awardsCandidatesConfirmed = false;
         state.awardCandidateQuery = "";
         state.awardCandidateFilter = "all";
         render();
+        if(next){
+          var nomination=app.querySelector(".mt-category-chip.active");
+          if(nomination){nomination.focus({preventScroll:true});nomination.scrollIntoView({block:"start"});}
+        }
       });
     });
 
