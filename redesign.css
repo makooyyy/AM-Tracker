@@ -1,4 +1,4 @@
-/* AM Tracker — «Сияние» skin: applies only under html.mt-skin-glow. Loaded after design.css, before halloween.css (the seasonal skin still wins). */
+/* AM Tracker — «Сияние» skin: applies only under html.mt-skin-glow. Loaded after design.css. */
 :root.mt-skin-glow{--bg:#0e0c13;--card-bg:#1b1624;--card-border:#ffffff1f;--text-primary:#f1eaf8;--text-muted:#a59db3;--text-faint:#9b92aa;--pink:#dac4f0;--amber:#e3cfae;--cyan:#8ec5e6;--red:#f08fa0;--green:#8fd6ae;--input-bg:#120f19;--serif:"Source Serif 4",Georgia,serif;--glow:#b074ff}
 .mt-skin-glow,.mt-skin-glow body{background:var(--bg)}
 .mt-skin-glow body{background:radial-gradient(circle at 50% -8%,color-mix(in srgb,#7b5cff 30%,var(--bg)) 0,var(--bg) 56%) fixed var(--bg)}

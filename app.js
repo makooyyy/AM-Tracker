@@ -4098,25 +4098,29 @@
     state.tab=previous.tab;render();window.scrollTo(0,previous.scroll);
   }
   var uiSettings={reduceMotion:false,largeText:false,eventEffects:true,hideWinterWidget:false,hideSpoilers:true,chapterAlerts:false,giftReminder:true,giftStartup:true,appearance:'auto'};
-  // Skins: Glow is the shared layout foundation; winter and Halloween recolour every app surface.
-  function glowAppearance(){return !halloweenAppearance()&&uiSettings.appearance!=='classic';}
-  function halloweenAppearance(){return uiSettings.appearance==='halloween'||(uiSettings.appearance==='auto'&&Features.halloweenWindow(Date.now()).active);}
-  function winterAppearance(){
-    if(uiSettings.appearance==='winter')return true;
-    if(uiSettings.appearance!=='auto')return false;
-    var now=new Date(),month=now.getMonth(),eventWindow=Features.winterWindow(now.getTime());
-    /* Auto mode uses one complete winter skin for the pre-event season and the winter months.
-       The event countdown itself remains governed by winterWindow(). */
-    return !!eventWindow.active||month===10||month===11||month===0||month===1;
+  function activeAppearance(){
+    if(uiSettings.appearance!=='auto')return uiSettings.appearance;
+    var now=new Date(),time=now.getTime(),month=now.getMonth();
+    if(Features.halloweenWindow(time).active)return 'halloween';
+    if(Features.winterWindow(time).active||month>=10||month<=1)return 'winter';
+    return 'glow';
   }
+  function halloweenAppearance(){return activeAppearance()==='halloween';}
+  function winterAppearance(){return activeAppearance()==='winter';}
   function applyUiSettings(){
-    if(document.documentElement){
-      document.documentElement.classList.toggle('mt-reduce-motion',uiSettings.reduceMotion);
-      document.documentElement.classList.toggle('mt-large-text',uiSettings.largeText);
-      document.documentElement.classList.toggle('mt-halloween-site',halloweenAppearance());
-      document.documentElement.classList.toggle('mt-winter-site',winterAppearance());
-      document.documentElement.classList.toggle('mt-skin-glow',glowAppearance());
-    }
+    var root=document.documentElement;
+    if(!root)return;
+    var appearance=activeAppearance();
+    root.classList.toggle('mt-reduce-motion',uiSettings.reduceMotion);
+    root.classList.toggle('mt-large-text',uiSettings.largeText);
+    root.classList.toggle('mt-halloween-site',appearance==='halloween');
+    root.classList.toggle('mt-winter-site',appearance==='winter');
+    root.classList.toggle('mt-skin-glow',appearance==='glow');
+    var themeColor=document.querySelector('meta[name="theme-color"]');
+    if(themeColor)themeColor.setAttribute('content',{classic:'#131216',glow:'#0e0c13',halloween:'#12151b',winter:'#101a28'}[appearance]);
+    var icon=document.querySelector('link[rel="icon"]');
+    var iconPath=appearance==='winter'?'icons/icon-winter-temp.svg':'icons/mark.svg';
+    if(icon&&icon.getAttribute('href')!==iconPath)icon.setAttribute('href',iconPath);
   }
   function cacheLaunchMotionPreference(){
     try {
@@ -5677,7 +5681,7 @@
     var result=!compact&&state.winter.converted?'<p>Открыто подарков: '+overall.opened+'/31 · Выполнено заданий: '+overall.quests+'/6</p>'+
       '<p>Обменено '+winterFlakes(state.winter.convertedAmount||0)+(state.winter.bank?' · В зимнем банке '+winterFlakes(state.winter.bank):'')+'</p>'+
       '<button class="mt-ghost-btn" type="button" data-winter-wardrobe>Мои зимние украшения</button>':'';
-    return '<section class="mt-winter-season-summary" id="winter-season-summary" tabindex="-1"><h3>'+title+'</h3>'+
+    return '<section class="mt-winter-season-summary'+(compact?' mt-winter-season-compact':'')+'" id="winter-season-summary" tabindex="-1"><h3>'+title+'</h3>'+
       (compact?'':'<dl><div><dt>31 декабря</dt><dd>Последний день адвента и заданий</dd></div>'+
         '<div><dt>29 декабря — 3 января</dt><dd>Новогодняя витрина</dd></div>'+
         '<div><dt>С 4 января</dt><dd>Обмен остатка снежинок</dd></div></dl>')+link+result+'</section>';
@@ -5818,10 +5822,10 @@
     if((ui.section==='halloween'||ui.section==='winter')&&!live)ui.section='archive';
     if(!['achievements','goals','halloween','winter','archive'].includes(ui.section))ui.section='achievements';
     var genres=Array.from(new Set(state.manhwas.filter(function(m){return m.rated;}).flatMap(function(m){return m.genres||[];}))).sort();
-    var winterTab=ui.section==='winter',seasonSkin=winterAppearance(),winterView=winterTab||seasonSkin;
+    var winterTab=ui.section==='winter',winterView=winterAppearance();
     var heading=winterView
-      ? '<header'+(winterTab&&!seasonSkin?' id="winter-top" tabindex="-1"':'')+' class="mt-journey-heading"><h1>Прогресс</h1><span class="mt-winter-chip gold">'+winterIcon('flame')+' '+(state.winter.streak||0)+' дн.</span></header>'
-      : '<header class="mt-journey-heading"><div class="mt-journey-orbit" aria-hidden="true">✦</div><span class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО ЧТЕНИЯ</span><h1>Прогресс<span aria-hidden="true"> ✦</span></h1><p>Твои достижения, цели и события.</p></header>';
+      ? '<header class="mt-journey-heading"><h1>Прогресс</h1><span class="mt-winter-chip gold">'+winterIcon('flame')+' '+(state.winter.streak||0)+' дн.</span></header>'
+      : '<header'+(winterTab?' id="winter-top" tabindex="-1"':'')+' class="mt-journey-heading"><div class="mt-journey-orbit" aria-hidden="true">✦</div><span class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО ЧТЕНИЯ</span><h1>Прогресс<span aria-hidden="true"> ✦</span></h1><p>Твои достижения, цели и события.</p></header>';
     var eventSymbol=live&&live.id==='winter'?'❄':live?'☾':'◇';
     var sections=[['achievements','01','Достижения','trophy'],['goals','02','Цели','target'],
       [live?live.id:'archive',live?eventSymbol:'03',live?'Ивент':'Архив',live&&live.id==='winter'?'snow':'']];
@@ -5830,8 +5834,7 @@
       var icon=winterView?(item[3]?winterIcon(item[3]):'<span aria-hidden="true">'+eventSymbol+'</span>'):'<small>'+item[1]+'</small>';
       return '<button data-journey-section="'+item[0]+'" aria-pressed="'+on+'">'+icon+item[2]+'</button>';
     }).join('');
-    var masthead=winterTab&&!seasonSkin&&!halloweenAppearance()?renderWinterMasthead():'';
-    var html='<div class="mt-journey-page'+(winterView?' mt-journey-winter':'')+(winterSubview&&(winterTab||ui.archiveEvent==='winter')?' mt-journey-winter-subview':'')+'">'+masthead+heading+
+    var html='<div class="mt-journey-page'+(winterView?' mt-journey-winter':'')+(winterSubview&&(winterTab||ui.archiveEvent==='winter')?' mt-journey-winter-subview':'')+'">'+heading+
       '<nav class="mt-journey-nav" aria-label="Разделы прогресса">'+tabs+'</nav><div class="mt-journey-stage">';
     if(ui.section==='achievements'||ui.section==='goals'){
       if(live&&live.id==='winter')html+='<button type="button" class="mt-winter-library-event" data-winter-go><span>'+winterIcon('snow')+'</span><span><strong>Зимняя сказка</strong><small>Подарки, задания и награды</small></span><span aria-hidden="true">→</span></button>';
@@ -6925,10 +6928,8 @@
 
   /* ---------- main render ---------- */
   function syncWinterAtmosphere(){
-    var windowState=Features.winterWindow(Date.now()),active=windowState.active||windowState.upcoming;
     var winterSkin=document.documentElement.classList.contains('mt-winter-site');
     var motionAllowed=uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    document.documentElement.classList.toggle('mt-winter-active',!!active);
     var layer=document.getElementById('mt-winter-snow');
     if(!winterSkin||!motionAllowed){if(layer)layer.remove();return;}
     if(layer)return;
