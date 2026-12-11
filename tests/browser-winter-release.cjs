@@ -488,8 +488,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v140.*Тестовый профиль и исправления адвента/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v140');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v141.*Исправления оформления и тестового входа/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v141');
       const changelogSearch=page.locator('#changelog-search');
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
@@ -622,7 +622,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v140.*Тестовый профиль и исправления адвента/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v141.*Исправления оформления и тестового входа/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();

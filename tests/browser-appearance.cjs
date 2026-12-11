@@ -76,7 +76,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.clock.setFixedTime(new Date(2026,11,15,12));
     await page.reload();
     assert.equal(await page.locator('html.mt-winter-site').count(),1,'auto appearance selects the unified winter skin in winter season');
-    assert.equal(await page.locator('html.mt-skin-glow').count(),1,'winter keeps the shared Glow layout foundation');
+    assert.equal(await page.locator('html.mt-skin-glow').count(),0,'winter uses its own styles');
+    await page.locator('#winter-entry-advent[open] [data-winter-entry-close]').click();
     for(const tab of ['library','catalog','journey','awards','profile']){
       await page.locator('[data-tab="'+tab+'"]').click();
       assert.equal(await page.locator('html.mt-winter-site').count(),1,'winter skin remains active on '+tab);
@@ -93,7 +94,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.notEqual(controlStyles.buttonBackground,'none','generic buttons receive winter glass treatment');
     assert.notEqual(controlStyles.dialogBackground,'none','dynamically-created dialogs receive winter glass treatment');
     assert.notEqual(controlStyles.dialogBackdrop,'rgba(0, 0, 0, 0)','dialog backdrop is themed');
-    assert.deepEqual(errors,[]);console.log('PASS seasonal skin: five tabs, winter auto mode, shared Glow foundation, dynamic buttons and dialogs');
+    assert.deepEqual(errors,[]);console.log('PASS seasonal skin: five tabs, winter auto mode, exclusive skin classes, dynamic buttons and dialogs');
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

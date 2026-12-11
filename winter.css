@@ -126,17 +126,6 @@ html.mt-winter-site .mt-bg{background-color:#131b28;background-image:radial-grad
 @keyframes mtWinterFireworks{0%,100%{filter:drop-shadow(0 0 2px #e8c98a)}50%{filter:drop-shadow(0 0 14px #e8c98a) drop-shadow(0 0 22px #7fb8d8)}}
 html.mt-reduce-motion .mt-winter *,html.mt-reduce-motion #winter-floating-flake{animation:none!important;transition:none!important}
 
-/* Full-screen seasonal scene, matching the desktop event concept on phones too. */
-html.mt-winter-active,
-html.mt-winter-active body{background:#131b28}
-html.mt-winter-active .mt-bg{
-  min-height:100vh;
-  background:
-    linear-gradient(180deg,rgba(19,27,40,.38) 0,rgba(19,27,40,.82) 390px,rgba(19,27,40,.97) 760px,#131b28 100%),
-    url('assets/shop/winter-valley.svg') top center / max(1200px,100vw) 600px no-repeat,
-    #131b28;
-  background-color:#131b28;
-}
 #mt-winter-snow{
   position:fixed;inset:0;z-index:9998;overflow:hidden;
   pointer-events:none;contain:strict;
@@ -155,21 +144,11 @@ html.mt-winter-active .mt-bg{
   50%{transform:translate3d(var(--flake-drift),52vh,0)}
   100%{transform:translate3d(calc(var(--flake-drift)*-.45),105vh,0)}
 }
-@media(max-width:600px){
-  html.mt-winter-active .mt-bg{
-    background:
-      linear-gradient(180deg,rgba(19,27,40,.28) 0,rgba(19,27,40,.78) 330px,rgba(19,27,40,.97) 700px,#131b28 100%),
-      url('assets/shop/winter-valley.svg') top center / 1200px 600px no-repeat,
-      #131b28;
-  }
-}
 @media(prefers-reduced-motion:reduce){
   #mt-winter-snow{display:none!important}
-  html.mt-winter-active .mt-winter-hero:after{animation:none!important}
+  .mt-winter-hero:after{animation:none!important}
 }
 
-html.mt-winter-active{--pink:#7fb8d8;--amber:#e8c98a;--cyan:#9fd8c0;color-scheme:dark}
-html.mt-winter-active body{color:#e8eef6}
 
 
 /* Daily advent welcome: reveal the reward only after the user claims it. */
@@ -430,8 +409,8 @@ html.mt-winter-active body{color:#e8eef6}
 @media(max-width:600px){.mt-winter-history{padding:15px 12px;border-radius:18px}.mt-winter-history-row{gap:8px}.mt-winter-history-icon{flex-basis:34px;width:34px;height:34px}.mt-winter-history-copy strong{font-size:11px}.mt-winter-history-row>b{font-size:10px}}
 
 
-/* Winter Tale × Glow skin: keep the Glow lighting system, recoloured for ice and aurora. */
-:root.mt-winter-site.mt-skin-glow{
+/* Winter Tale palette */
+:root.mt-winter-site{
   --bg:#101a28;--card-bg:#19283a;--card-border:rgba(151,205,235,.22);
   --text-primary:#eef7ff;--text-muted:#b2c7d8;--text-faint:#8fa9bd;
   --pink:#a9d8f0;--amber:#efd49a;--cyan:#9fe2d2;
@@ -1065,22 +1044,12 @@ html.mt-winter-site body .mt-reveal-footer button{
     background-attachment: scroll !important;
     background-color: #101a28 !important;
   }
-  html.mt-winter-active .mt-bg {
-    background:
-      linear-gradient(180deg,rgba(19,27,40,.28) 0,rgba(19,27,40,.78) 330px,rgba(19,27,40,.97) 700px,#131b28 100%),
-      url('assets/shop/winter-valley.svg') top center / 1457px 850px repeat-y,
-      #131b28 !important;
-    background-repeat: no-repeat, repeat-y, repeat !important;
-    background-attachment: scroll !important;
-    background-color: #131b28 !important;
-  }
 }
 
 
 /* Winter detail card: replace the default lilac overview wash with an icy
    aurora treatment so the title's top summary belongs to Winter Tale too. */
-html.mt-winter-site .mt-detail-overview,
-html.mt-winter-active .mt-detail-overview {
+html.mt-winter-site .mt-detail-overview {
   border-color: rgba(127,184,216,.42) !important;
   background:
     radial-gradient(ellipse at 12% 0%, rgba(127,184,216,.22), transparent 62%),
@@ -1088,8 +1057,7 @@ html.mt-winter-active .mt-detail-overview {
     linear-gradient(135deg, rgba(34,55,77,.96), rgba(20,35,52,.98)) !important;
   box-shadow: inset 0 1px 0 rgba(232,244,255,.08), 0 10px 28px rgba(3,12,24,.18) !important;
 }
-html.mt-winter-site .mt-detail-overview img,
-html.mt-winter-active .mt-detail-overview img {
+html.mt-winter-site .mt-detail-overview img {
   box-shadow: 0 8px 22px rgba(3,12,24,.48), 0 0 0 1px rgba(184,216,232,.16) !important;
 }
 
@@ -2762,4 +2730,24 @@ html.mt-winter-site .mt-shop-redesign .mt-shop-card-actions button:disabled {bac
 html.mt-winter-site .mt-winter-event .mt-winter-shop-filters button[aria-pressed=true] {
   background:var(--winter-button-snow),linear-gradient(125deg,#d9effa,#9bcfe7 58%,#e7d3a4);
   border-color:#d6e5e8;color:#14283a;box-shadow:none;
+}
+
+/* Winter event shortcuts on shared screens follow the current app theme. */
+html:not(.mt-winter-site) :is(.mt-winter-widget,.mt-journey-stage > .mt-winter-library-event,.mt-winter-season-compact,
+  .mt-profile-page .mt-winter-stats,.mt-profile-page .mt-winter-conversion) {
+  background:var(--card-bg);
+  border-color:var(--card-border);
+  color:var(--text-primary);
+  box-shadow:none;
+}
+html:not(.mt-winter-site) :is(.mt-winter-widget .mt-winter-widget-body,.mt-journey-stage > .mt-winter-library-event small,
+  .mt-profile-page .mt-winter-stat span,.mt-profile-page .mt-winter-conversion p,.mt-profile-page .mt-winter-conversion > small) {
+  color:var(--text-muted);
+}
+html:not(.mt-winter-site) :is(.mt-winter-widget summary span,.mt-profile-page .mt-winter-stat) {
+  background:var(--input-bg);
+  border-color:var(--card-border);
+}
+html:not(.mt-winter-site) :is(.mt-profile-page .mt-winter-stats h3,.mt-profile-page .mt-winter-conversion h3,.mt-profile-page .mt-winter-stat b) {
+  color:var(--text-primary);
 }
