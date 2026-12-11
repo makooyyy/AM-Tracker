@@ -77,6 +77,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.reload();
     assert.equal(await page.locator('html.mt-winter-site').count(),1,'auto appearance selects the unified winter skin in winter season');
     assert.equal(await page.locator('html.mt-skin-glow').count(),0,'winter uses its own styles');
+    await page.locator('#winter-entry-advent[open] [data-winter-entry-close]').click();
     for(const tab of ['library','catalog','journey','awards','profile']){
       await page.locator('[data-tab="'+tab+'"]').click();
       assert.equal(await page.locator('html.mt-winter-site').count(),1,'winter skin remains active on '+tab);
