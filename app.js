@@ -1183,7 +1183,7 @@
 
   function editableManhwa(id) {
     var m = findManhwa(id), draft = state.ratingDrafts[id];
-    if (!m || !draft) return m;
+    if (!m || usability.infoEditingId === id || !draft) return m;
     Object.keys(m).forEach(function (key) {
       if (RATING_FIELDS.indexOf(key) === -1) draft.value[key] = m[key];
     });
@@ -1292,7 +1292,8 @@
     if (!m) return;
     libraryChapterOrigin=null;
     if(!state.selectedId) usability.returnScroll=window.scrollY||0;
-    usability.detailSection=section==='journal'?'journal':'rating';
+    usability.detailSection=['journal','info'].includes(section)?section:'rating';
+    usability.infoEditingId=null;
     libraryUI.menuOpen=false;
     state.recentOpened[id] = Date.now();
     saveRecentOpened();
@@ -3391,6 +3392,7 @@
   var TITLE_ICONS={
     heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z',
     more:'M5 12h.05m6.95 0h.05m6.95 0h.05',
+    info:'M12 16v-4m0-4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z',
     play:'m8 5 12 7-12 7z', next:'m9 6 6 6-6 6', trend:'m3 17 6-6 4 4 8-8m-6 0h6v6'
   };
   function titleIcon(name){return TITLE_ICONS[name]?winterNavIcon(TITLE_ICONS[name]):winterIcon(name);}
@@ -3400,7 +3402,7 @@
     return '<section class="mt-winter-title-hero mt-title-card-hero"><header class="mt-title-card-toolbar"><span class="mt-section-eyebrow">КАРТОЧКА ТАЙТЛА</span>'+
       '<div class="mt-title-card-actions"><button type="button" class="mt-ghost-btn" data-title-favorite aria-label="Избранное" aria-pressed="'+(m.favorite===true)+'">'+titleIcon('heart')+'</button>'+
       '<details class="mt-title-actions-menu"><summary aria-label="Ещё">'+titleIcon('more')+'</summary><div>'+
-      '<button type="button" class="mt-ghost-btn" data-detail-section="info">О тайтле</button><button type="button" class="mt-ghost-btn" data-title-share>Скопировать ссылку</button>'+
+      '<button type="button" class="mt-ghost-btn" data-title-share>Скопировать ссылку</button>'+
       '<button type="button" class="mt-ghost-btn" data-title-csv>Экспорт дневника в CSV</button>'+
       '<button type="button" class="mt-ghost-btn" data-title-spoilers aria-pressed="'+uiSettings.hideSpoilers+'">Скрывать спойлеры</button></div></details></div></header>'+
       '<div class="mt-title-card-cover">'+(m.coverUrl?journeyCover(m):coverArtPlaceholder(m)+'<span aria-hidden="true">'+title+'</span>')+'</div>'+
@@ -3468,7 +3470,7 @@
     html+=renderErrorBanner()+'<div class="mt-detail-body'+(winter?' mt-title-card-v2':'')+'">'+
       (winter?renderWinterTitleHero(m,currentStatus):'<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'<span class="mt-score-none">Без оценки</span>':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div><h1 class="mt-hero-title" aria-hidden="true">'+escapeHtml(displayTitle(m))+'</h1></div>')+
       '<nav class="mt-detail-nav'+(winter?' mt-title-v2-tabs':'')+'" aria-label="Разделы тайтла">'+
-      (winter?[['rating','Оценка','star'],['journal','Дневник','book']]:[['rating','Оценка'],['journal','Дневник'],['info','О тайтле']]).map(function(x){
+      (winter?[['rating','Оценка','star'],['journal','Дневник','book'],['info','О тайтле','info']]:[['rating','Оценка'],['journal','Дневник'],['info','О тайтле']]).map(function(x){
         return '<button type="button" data-detail-section="'+x[0]+'" aria-pressed="'+(usability.detailSection===x[0])+'">'+(winter?titleIcon(x[2]):'')+x[1]+'</button>';
       }).join('')+'</nav><section data-detail-panel="rating">';
 
@@ -3542,8 +3544,9 @@
       (state.tab==='library'?'<button type="button" class="mt-ghost-btn mt-journal-library-return" id="journal-library-return">← К библиотеке</button>':'')+
       (winter?'':titleChapterButton(m))+renderChapterJournal(m);
     html += renderActivityFeedForManhwa(m)+'</section>';
-    html += '<section data-detail-panel="info">'+renderTitleTools(m)+
-      (editable ? renderTagsPanel(m)+renderGenresPanel(m)+renderAltTitlesPanel(m)+renderCoverPanel(m)+renderNotesPanel(m) :
+    var infoEditable = editable || usability.infoEditingId === m.id;
+    html += '<section data-detail-panel="info"><div class="mt-form-row mt-info-edit-toolbar" style="align-items:center;justify-content:space-between;margin:0 0 12px"><div><strong>Информация о тайтле</strong><small style="display:block;color:var(--text-muted)">'+(infoEditable?'Изменения сохраняются автоматически':'Описание, жанры и другие сведения')+'</small></div><button type="button" class="mt-ghost-btn" id="info-edit-toggle">'+(usability.infoEditingId===m.id?'Готово':'✎ Изменить')+'</button></div>'+renderTitleTools(m)+
+      (infoEditable ? renderTagsPanel(m)+renderGenresPanel(m)+renderAltTitlesPanel(m)+renderCoverPanel(m)+renderNotesPanel(m) :
         renderTagsReadOnly(m)+renderGenresReadOnly(m)+renderAltTitlesReadOnly(m)+renderNotesReadOnly(m));
 
     var confirmingDelete = state.confirmDeleteId === m.id;
@@ -6603,7 +6606,7 @@
   }
 
   /* Daily navigation and compact controls. */
-  var usability={list:false,hideOwned:false,journey:'achievements',detailSection:'rating',returnScroll:0,quickId:null,suppressClick:false};
+  var usability={list:false,hideOwned:false,journey:'achievements',detailSection:'rating',infoEditingId:null,returnScroll:0,quickId:null,suppressClick:false};
   var leaveAction=null,leavingProfile=false;
   function saveUsability(){
     try{appLocalStorage().setItem('mt-usability-v1',JSON.stringify({list:usability.list,hideOwned:usability.hideOwned,journey:state.journeyUI.section}));}catch(e){}
@@ -6678,6 +6681,13 @@
         if(review){review.tabIndex=-1;review.focus({preventScroll:true});review.scrollIntoView({block:'center'});}
       };
     }
+    var infoEditToggle=document.getElementById('info-edit-toggle');
+    if(infoEditToggle)infoEditToggle.onclick=function(){
+      usability.infoEditingId=usability.infoEditingId===selected.id?null:selected.id;
+      render();
+      var next=document.getElementById('info-edit-toggle');
+      if(next)next.focus({preventScroll:true});
+    };
     var libraryReturn=document.getElementById('journal-library-return');
     if(libraryReturn)libraryReturn.onclick=function(){goBack(true);};
     if(selected){
