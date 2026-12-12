@@ -3501,9 +3501,17 @@
       html += '<label for="rating-review"><strong>Рецензия</strong> <small>необязательно</small></label>' +
         '<textarea id="rating-review" class="mt-input" maxlength="500" rows="3" placeholder="Что запомнилось в этой истории?">' +
         escapeHtml(m.ratingReview || '') + '</textarea>';
+    } else if (editable) {
+      html += '<label for="rating-review"><strong>Рецензия</strong></label>' +
+        '<textarea id="rating-review" class="mt-input" maxlength="500" rows="3" placeholder="Что запомнилось в этой истории?">' +
+        escapeHtml(m.ratingReview || '') + '</textarea>';
     } else {
       html += '<strong>Рецензия</strong><p class="mt-rating-review-text">' +
         escapeHtml(m.ratingReview || 'Рецензия пока не написана.') + '</p>';
+      if (!m.ratingReview || !m.ratingReview.trim()) {
+        html += '<button type="button" class="mt-ghost-btn mt-review-write-btn" id="write-rating-review-btn" data-manhwa-id="' + m.id +
+          '" style="width:100%;margin-top:10px">✎ Написать рецензию</button>';
+      }
     }
     html += '</section>';
 
@@ -7951,6 +7959,19 @@
       if(m&&DEFAULT_CRITERIA.some(function(name){return !m.criteria.some(function(c){return c.name===name;});}))beginRerating(id);
       state.unlockedIds[id] = true;
       render();
+    });
+
+    var writeReviewBtn = document.getElementById("write-rating-review-btn");
+    if (writeReviewBtn) writeReviewBtn.addEventListener("click", function () {
+      var id = writeReviewBtn.getAttribute("data-manhwa-id");
+      delete state.ratingView[id];
+      state.unlockedIds[id] = true;
+      render();
+      var reviewInput = document.getElementById("rating-review");
+      if (reviewInput) {
+        reviewInput.focus();
+        reviewInput.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
     });
 
     app.querySelectorAll("[data-rating-view]").forEach(function (btn) {

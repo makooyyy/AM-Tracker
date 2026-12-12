@@ -74,6 +74,19 @@ function addRated(api, score = 8) {
   return m;
 }
 
+test('empty review has a direct action that opens its editor without starting a rerating draft', () => {
+  const h = harness(), a = h.api, m = addRated(a, 8);
+  a.state.selectedId = m.id;
+  a.render();
+  assert.match(h.app.innerHTML, /Рецензия пока не написана/);
+  assert.match(h.app.innerHTML, /id="write-rating-review-btn"[^>]*>✎ Написать рецензию/);
+  h.elements.get('write-rating-review-btn').handlers.click();
+  assert.ok(h.elements.get('rating-review'), 'review editor should open');
+  assert.equal(h.elements.get('rating-review').value, '');
+  assert.equal(Object.keys(a.state.ratingDrafts).length, 0, 'writing a review must not create a rerating draft');
+  assert.equal(m.criteria.every(c => c.score === 8), true, 'saved criteria must remain unchanged');
+});
+
 test('legacy titles recover missing main criteria without changing their saved rating',async()=>{
   const h=harness(),a=h.api,m=addRated(a);
   m.criteria.shift();
