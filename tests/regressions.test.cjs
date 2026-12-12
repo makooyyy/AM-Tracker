@@ -87,6 +87,26 @@ test('empty review has a direct action that opens its editor without starting a 
   assert.equal(m.criteria.every(c => c.score === 8), true, 'saved criteria must remain unchanged');
 });
 
+test('title details have a dedicated tab and an independent information editor', () => {
+  const h = harness(), a = h.api, m = addRated(a, 8);
+  m.genres = ['Фэнтези'];
+  a.state.manhwas.push ? null : null;
+  a.openTitle(m.id, 'info');
+  assert.match(h.app.innerHTML, /data-detail-section="rating"[^>]*>Оценка/);
+  assert.match(h.app.innerHTML, /data-detail-section="journal"[^>]*>Дневник/);
+  assert.match(h.app.innerHTML, /data-detail-section="info"[^>]*>О тайтле/);
+  assert.doesNotMatch(h.app.innerHTML, /data-detail-section="info">О тайтле<\/button><button[^>]*data-title-share/);
+  assert.match(h.app.innerHTML, /id="info-edit-toggle"[^>]*>✎ Изменить/);
+  h.elements.get('info-edit-toggle').handlers.click();
+  assert.ok(h.elements.get('cover-url-input'), 'cover editor should be available');
+  assert.ok(h.elements.get('notes-textarea'), 'notes editor should be available');
+  assert.ok(h.elements.get('new-genre-input'), 'genre editor should be available');
+  assert.match(h.app.innerHTML, /id="info-edit-toggle"[^>]*>Готово/);
+  assert.equal(m.criteria.every(c => c.score === 8), true, 'editing title information must not alter rating criteria');
+  h.elements.get('info-edit-toggle').handlers.click();
+  assert.doesNotMatch(h.app.innerHTML, /id="cover-url-input"/);
+});
+
 test('legacy titles recover missing main criteria without changing their saved rating',async()=>{
   const h=harness(),a=h.api,m=addRated(a);
   m.criteria.shift();
