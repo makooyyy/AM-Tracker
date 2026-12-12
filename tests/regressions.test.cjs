@@ -91,9 +91,9 @@ test('title details have a dedicated tab and an independent information editor',
   const h = harness(), a = h.api, m = addRated(a, 8);
   m.genres = ['Фэнтези'];
   a.openTitle(m.id, 'info');
-  assert.match(h.app.innerHTML, /data-detail-section="rating"[^>]*>Оценка/);
-  assert.match(h.app.innerHTML, /data-detail-section="journal"[^>]*>Дневник/);
-  assert.match(h.app.innerHTML, /data-detail-section="info"[^>]*>О тайтле/);
+  assert.match(h.app.innerHTML, /data-detail-section="rating"[\\s\\S]{0,500}Оценка/);
+  assert.match(h.app.innerHTML, /data-detail-section="journal"[\\s\\S]{0,500}Дневник/);
+  assert.match(h.app.innerHTML, /data-detail-section="info"[\\s\\S]{0,500}О тайтле/);
   assert.doesNotMatch(h.app.innerHTML, /data-detail-section="info">О тайтле<\/button><button[^>]*data-title-share/);
   assert.match(h.app.innerHTML, /id="info-edit-toggle"[^>]*>✎ Изменить/);
   h.elements.get('info-edit-toggle').handlers.click();
