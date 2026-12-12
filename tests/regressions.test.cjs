@@ -90,7 +90,6 @@ test('empty review has a direct action that opens its editor without starting a 
 test('title details have a dedicated tab and an independent information editor', () => {
   const h = harness(), a = h.api, m = addRated(a, 8);
   m.genres = ['Фэнтези'];
-  a.state.manhwas.push ? null : null;
   a.openTitle(m.id, 'info');
   assert.match(h.app.innerHTML, /data-detail-section="rating"[^>]*>Оценка/);
   assert.match(h.app.innerHTML, /data-detail-section="journal"[^>]*>Дневник/);
