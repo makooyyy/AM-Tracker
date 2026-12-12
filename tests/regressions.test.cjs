@@ -96,13 +96,13 @@ test('title details have a dedicated tab and an independent information editor',
   assert.match(h.app.innerHTML, /data-detail-section="info"[\s\S]{0,500}О тайтле/);
   assert.doesNotMatch(h.app.innerHTML, /data-detail-section="info">О тайтле<\/button><button[^>]*data-title-share/);
   assert.match(h.app.innerHTML, /id="info-edit-toggle"[^>]*>✎ Изменить/);
-  h.elements.get('info-edit-toggle').handlers.click();
+  h.elements.get('info-edit-toggle').onclick();
   assert.ok(h.elements.get('cover-url-input'), 'cover editor should be available');
   assert.ok(h.elements.get('notes-textarea'), 'notes editor should be available');
   assert.ok(h.elements.get('new-genre-input'), 'genre editor should be available');
   assert.match(h.app.innerHTML, /id="info-edit-toggle"[^>]*>Готово/);
   assert.equal(m.criteria.every(c => c.score === 8), true, 'editing title information must not alter rating criteria');
-  h.elements.get('info-edit-toggle').handlers.click();
+  h.elements.get('info-edit-toggle').onclick();
   assert.doesNotMatch(h.app.innerHTML, /id="cover-url-input"/);
 });
 
