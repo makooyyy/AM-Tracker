@@ -4351,7 +4351,7 @@
       '<div class="mt-chip"><div class="mt-chip-value">' + state.manhwas.length + '</div><div class="mt-chip-label">тайтлов в списке</div></div>' +
       '<div class="mt-chip"><div class="mt-chip-value" style="color:#C9BFA8">' +
       (overallAvg === null ? "—" : Math.round(overallAvg)) + '</div><div class="mt-chip-label">средняя оценка</div></div>' +
-      "</div>"+renderProfileReviews()+
+      "</div>"+
       (winterAppearance()?renderWinterProfileStats()+renderWinterProfileStyle()+renderProfileWinterLinks():renderShopEntry());
 
     // status bar
@@ -4369,7 +4369,7 @@
     html +=
       '<div class="mt-paper"><div class="mt-panel-title">Твоя коллекция</div><p class="mt-profile-caption">Как продвигается чтение</p>' +
       '<div class="mt-status-track">' + track + "</div>" +
-      '<div class="mt-status-legend">' + legend + "</div></div>" + renderReadingInsights();
+      '<div class="mt-status-legend">' + legend + "</div></div>" + renderProfileReviews() + renderReadingInsights();
 
     var agg = aggregateCriteria();
     if (agg.length >= 3) {
