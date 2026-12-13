@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#081936"/><stop offset=".58" stop-color="#367ba2"/><stop offset="1" stop-color="#adcfe1"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+    </radialGradient>
+    <g id="fir">
+      <path fill="#102f49" d="M0 0-12 24-7 23-19 42-11 40-24 61Q0 68 24 61L11 40 19 42 7 23 12 24Z"/>
+      <path fill="#c6ecff" d="M0 0-12 24-2 17 10 22ZM-7 23-19 42-6 34 3 35ZM-11 40-24 61-9 52 4 54Z"/>
+    </g>
+    <path id="star" d="M0-7 1.6-1.6 6 0 1.6 1.6 0 7-1.6 1.6-6 0-1.6-1.6Z"/>
+  </defs>
+  <rect width="160" height="160" fill="url(#sky)"/>
+  <circle cx="102" cy="36" r="44" fill="url(#halo)" opacity=".55"/>
+  <circle cx="102" cy="36" r="14" fill="#fff3cd"/>
+  <g fill="#fff6d3"><use href="#star" x="48" y="29"/><use href="#star" x="130" y="50"/><use href="#star" x="76" y="54"/></g>
+  <path fill="#6593b2" d="M0 81 36 49 69 83 105 59 160 89V160H0Z"/>
+  <path fill="#396480" d="M0 80 46 94 72 73 105 93 160 68V160H0Z"/>
+  <use href="#fir" transform="translate(48 67) scale(.67)"/>
+  <use href="#fir" transform="translate(126 59) scale(.89)"/>
+  <path fill="#a5d6ef" d="M0 104Q52 94 90 106T160 97V160H0Z"/>
+  <path fill="#50394a" d="M54 91 76 72 109 88V111H54Z"/>
+  <path fill="#302b41" d="M76 72H98L116 92H94ZM93 66H100V80H93Z"/>
+  <path fill="#f3fbff" d="M47 93 72 69Q86 66 101 70L118 91H94L74 76 52 95Z"/>
+  <circle cx="76" cy="99" r="32" fill="url(#halo)" opacity=".67"/>
+  <path fill="#ffda79" d="M62 93H71V103H62ZM78 91H87V111H78ZM96 95H103V103H96Z"/>
+  <path fill="#e1f5ff" d="M0 121Q39 104 79 110T160 108V160H0Z"/>
+  <path fill="#93bfdc" d="M79 110Q105 118 79 128T86 160H123Q62 142 91 130T79 110"/>
+  <use href="#fir" transform="translate(26 47) scale(1.34)"/>
+  <use href="#fir" transform="translate(138 85) scale(.91)"/>
+  <use href="#star" x="26" y="47" fill="#ffdf84"/>
+  <g fill="#ffe097"><circle cx="24" cy="80" r="3"/><circle cx="36" cy="95" r="3"/><circle cx="15" cy="110" r="3"/><circle cx="42" cy="118" r="3"/></g>
+  <path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M64 16h0M41 54h0M15 66h0M55 77h0M119 69h0M146 82h0M49 101h0M74 34h0M34 38h0M113 126h0"/>
+</svg>
