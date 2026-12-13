@@ -187,6 +187,15 @@ test('unrated titles are excluded from averages, radar and rankings and display 
   assert.ok(!profile.includes('Unrated title'));
 });
 
+test('profile reviews panel is rendered immediately below the collection panel', () => {
+  const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'app.js'), 'utf8');
+  const profile = app.slice(app.indexOf('  function renderProfile()'), app.indexOf('  function ', app.indexOf('  function renderProfile()') + 10));
+  const collectionIndex = profile.indexOf('Твоя коллекция');
+  const reviewsIndex = profile.indexOf('renderProfileReviews()');
+  assert.ok(collectionIndex >= 0, 'collection panel should be present');
+  assert.ok(reviewsIndex > collectionIndex, 'reviews panel should follow the collection panel');
+});
+
 test('errors for every user dataset remain visible until successfully retried', async () => {
   const h = harness(), a = h.api;
   for (const key of Object.values(a.keys)) {
