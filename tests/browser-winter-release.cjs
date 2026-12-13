@@ -44,6 +44,11 @@ async function main() {
       assert.ok(await firstGift.evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
       assert.ok(await page.locator('.mt-winter-event-wallet').isVisible());
       if (width <= 392) assert.ok(await page.locator('.mt-winter-snowglobe').isVisible());
+      await page.locator('.mt-winter-hero .mt-winter-snowglobe img').evaluate(img => img.decode());
+      if (width <= 392) {
+        const label = page.locator('[data-tab="library"] .mt-tab-label');
+        assert.ok(await label.evaluate(el => el.offsetHeight < 2 * parseFloat(getComputedStyle(el).fontSize)));
+      }
       const calendar = page.locator('.mt-winter-calendar-preview');
       assert.equal(await calendar.locator('[data-advent-day]').count(), 5);
       assert.equal(await calendar.locator('[aria-current="date"]').getAttribute('data-advent-day'), '3');
@@ -499,8 +504,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v141.*Исправления оформления и тестового входа/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v141');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v142.*Зимняя сказка, оценки и рецензии/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v142');
       const changelogSearch=page.locator('#changelog-search');
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
@@ -650,7 +655,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v141.*Исправления оформления и тестового входа/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v142.*Зимняя сказка, оценки и рецензии/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();

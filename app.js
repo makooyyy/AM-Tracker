@@ -2825,6 +2825,12 @@
     return filters.length?'<div class="mt-active-filters" aria-label="Активные фильтры">'+filters.map(function(f){return '<button class="mt-ghost-btn" data-library-clear="'+f[0]+'" aria-label="Убрать фильтр: '+escapeHtml(f[1])+'">'+escapeHtml(f[1])+' ×</button>';}).join('')+'<button class="mt-ghost-btn" data-library-clear="all">Сбросить всё</button></div>':'';
   }
 
+  function winterDays(n){
+    return n+' '+notifPlural(n,['день','дня','дней']);
+  }
+  function winterFlakes(n){
+    return n.toLocaleString('ru-RU')+' '+notifPlural(n,['снежинка','снежинки','снежинок']);
+  }
   function renderWinterLibraryEvent(){
     var now=Date.now(),season=Features.winterWindow(now);
     if(uiSettings.hideWinterWidget||(!season.active&&!season.upcoming))return '';
@@ -2834,19 +2840,17 @@
     var days=season.active?0:Math.max(1,Math.ceil((season.start-now)/86400000));
     var streak=Math.max(0,Number(state.winter.streak)||0);
     var flakes=Math.max(0,Number(state.winter.flakes)||0);
-    var status=season.active?(gift?'Подарок дня ждёт':reward?'Подарок дня забран':'Зимнее событие активно'):'Старт через '+days+' '+(days===1?'день':days<5?'дня':'дней');
+    var status=season.active?(gift?'Подарок дня ждёт':reward?'Подарок дня забран':'Зимнее событие активно'):'Старт через '+winterDays(days);
     var detail=season.active?'Адвент · день '+day+' из '+Features.adventRewards.length:'Готовься к зимнему событию';
-    var label='Зимняя сказка. '+status+'. '+flakes+' снежинок. Серия активности: '+streak+' дней.';
+    var label='Зимняя сказка. '+status+'. '+detail+'. '+winterFlakes(flakes)+'. Серия активности: '+winterDays(streak)+'.';
     return '<button type="button" class="mt-winter-library-event'+(gift?' has-daily-gift':'')+'" data-winter-go aria-label="'+attrEsc(label)+'">'+
       '<span class="mt-library-widget-copy">'+
-        '<span class="mt-library-widget-eyebrow">ЗИМНЕЕ СОБЫТИЕ</span>'+
         '<strong>Зимняя сказка</strong>'+
         '<small class="mt-library-widget-status">'+(gift?winterIcon('gift')+' ':season.active?'✓ ':'❄ ')+status+'</small>'+
         '<span class="mt-library-widget-detail">'+detail+'</span>'+
-        '<span class="mt-library-widget-stats"><span>'+winterIcon('snow')+' '+flakes.toLocaleString('ru-RU')+' <i>снежинок</i></span><b aria-hidden="true">·</b><span>🔥 '+streak+' <i>дн. серия</i></span></span>'+
+        '<span class="mt-library-widget-stats"><span>'+winterIcon('snow')+' '+flakes.toLocaleString('ru-RU')+'</span><b aria-hidden="true">·</b><span>Серия '+winterDays(streak)+'</span></span>'+
       '</span>'+
-      '<span class="mt-library-widget-icon" aria-hidden="true">'+winterIcon('snow')+'</span>'+
-      '<span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/shop/winter-mobile-forest.svg" alt=""></span>'+
+      '<span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/winter-globe.svg" alt=""></span>'+
       '<span class="mt-library-widget-arrow">'+winterNavIcon('M6 18 18 6M9 6h9v9')+'</span>'+
     '</button>';
   }
@@ -2855,7 +2859,7 @@
     if(uiSettings.hideWinterWidget||(!w.active&&!w.upcoming))return '';
     var day=w.active?new Date(now).getDate():0,reward=Features.adventRewards.find(function(r){return r.day===day;});
     var todayAvailable=!!(reward&&!state.winter.opened.includes(day)),days=w.active?Math.max(0,Math.ceil((w.end-now)/86400000)):Math.max(1,Math.ceil((w.start-now)/86400000));
-    return '<details class="mt-winter-widget"><summary><span>❄ Зимняя сказка · '+state.winter.flakes+' снежинок</span><span>🔥 '+(state.winter.streak||0)+' дн. · '+(w.active?'до конца '+days+' дн.':'старт через '+days+' дн.')+'</span></summary><div class="mt-winter-widget-body"><span>🧊 Заморозки: '+(state.winter.freezes||0)+'/3</span>'+(todayAvailable?'<button class="mt-ghost-btn" data-winter-open-today>🎁 Открыть ячейку '+day+'</button>':'<span>'+(w.active?'Сегодняшняя ячейка уже открыта':'Календарь откроется 1 декабря')+'</span>')+'<button class="mt-ghost-btn" data-winter-go>Открыть событие →</button></div></details>';
+    return '<details class="mt-winter-widget"><summary><span>❄ Зимняя сказка<small>'+winterFlakes(state.winter.flakes||0)+'</small></span><span>Серия '+winterDays(state.winter.streak||0)+'<small>'+(w.active?'До конца ':'Старт через ')+winterDays(days)+'</small></span></summary><div class="mt-winter-widget-body"><span>🧊 Заморозки: '+(state.winter.freezes||0)+'/3</span>'+(todayAvailable?'<button class="mt-ghost-btn" data-winter-open-today>🎁 Открыть ячейку '+day+'</button>':'<span>'+(w.active?'Сегодняшняя ячейка уже открыта':'Календарь откроется 1 декабря')+'</span>')+'<button class="mt-ghost-btn" data-winter-go>Открыть событие →</button></div></details>';
   }
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
@@ -5728,8 +5732,8 @@
       '<div class="mt-winter-hero-copy"><span class="mt-section-eyebrow">'+date+'</span><h2>Зимняя <em>сказка</em></h2>'+
       '<p>31 окно с подарками и шесть заданий за чтение.</p>'+
       (day?'<button type="button" class="'+(claimed?'mt-ghost-btn':'mt-primary-btn')+' mt-winter-hero-gift" data-winter-open-today'+
-        (claimed?'':' aria-label="Открыть подарок за сегодня"')+'>'+winterIcon('gift')+(claimed?'Посмотреть награду':'Открыть подарок')+'</button>':'')+
-      '</div><span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/shop/winter-mobile-forest.svg" alt=""></span>'+
+        (claimed?'':' aria-label="Открыть подарок за сегодня"')+'>'+winterIcon('gift')+(claimed?'Моя награда':'Открыть подарок')+'</button>':'')+
+      '</div><span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/winter-globe.svg" alt=""></span>'+
       renderWinterWallet()+'</header>';
   }
   function renderWinterSeason(now,overall,compact){

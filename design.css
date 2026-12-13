@@ -2206,3 +2206,10 @@ html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
 .mt-category-chip.active {scroll-margin-top:16px}
 
 .mt-profile-reviews:has(details[open]) .mt-review-preview {display:none}
+
+/* Reserve space for the longest mobile tab without shrinking its label. */
+@media(max-width:480px){
+  .mt-tabbar .mt-tabbar-inner {gap:0;padding-inline:3px;}
+  .mt-tabbar-inner .mt-tab-v2 {padding-inline:0;}
+  .mt-tabbar-inner [data-tab="library"] {flex:1.35;}
+}

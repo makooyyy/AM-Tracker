@@ -1141,14 +1141,14 @@ test('winter library widget keeps its fixed slot and presents a richer seasonal 
   assert.match(app,/Адвент · день/);
   assert.match(app,/Серия активности:/);
   assert.match(app,/flakes\.toLocaleString\('ru-RU'\)/);
-  assert.match(app,/streak\+' <i>дн\. серия/);
+  assert.match(app,/Серия \'\+winterDays\(streak\)/);
   assert.match(app,/mt-library-widget-stats/);
   assert.match(app,/mt-winter-snowglobe/);
   assert.match(css,/grid-row:span 2/);
   assert.match(css,/min-height:51px;width:100%;padding:7px 10px/);
   assert.match(css,/information hierarchy and rebalanced composition/);
-  assert.match(css,/mt-library-widget-icon/);
-  assert.match(css,/mt-library-widget-eyebrow/);
+  assert.match(css,/mt-library-widget-status/);
+  assert.match(app,/assets\/winter-globe\.svg/);
   assert.match(css,/mt-library-widget-stats/);
   assert.match(css,/@media\(max-width:370px\)/);
 });
