@@ -531,7 +531,9 @@ async function main() {
       assert.ok(await lastCategory.evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
       await page.locator('[data-achievement-category]').first().click();
       await page.locator('[data-journey-section="goals"]').click();
-      await page.locator('[data-goal-add]').first().click();
+      const goalButtons = page.locator('[data-goal-add]');
+      assert.equal(await goalButtons.evaluateAll(buttons=>new Set(buttons.map(b=>getComputedStyle(b).color)).size),1);
+      await goalButtons.first().click();
       assert.equal(await page.locator('.mt-goal-pip.on').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(156, 223, 255)');
       assert.equal(await page.locator('.mt-goal-count strong').first().innerText(),'0%');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
