@@ -74,6 +74,7 @@ async function main() {
     await page.locator('#account-settings-open').click();
     await page.locator('[data-ui-setting="giftStartup"]').uncheck();
     assert.ok(await page.locator('[data-ui-setting="giftReminder"]').isChecked());
+    await page.locator('#data-status').filter({hasText:'Сохранено на устройстве'}).waitFor({state:'attached'});
     await page.clock.setFixedTime(new Date(2026, 11, 5, 12));
     await page.reload();
     await page.locator('#data-status').waitFor();
@@ -89,7 +90,8 @@ async function main() {
     await page.locator('#confirm-add-manhwa').click();
     const title = page.getByRole('button', {name:'Открыть: Дневник офлайн', exact:true});
     await title.click();
-    await page.locator('[data-title-rate]').click();
+    await page.locator('[data-detail-section="journal"]').click();
+    await page.locator('#journal-quick').click();
     await page.locator('#chapter-text').fill('Заметка без сети');
     await page.locator('#chapter-form button[type=submit]').first().click();
     await page.locator('.mt-journal-saved').waitFor();
@@ -188,6 +190,8 @@ async function main() {
     await native.page.locator('#bulk-done').waitFor();
     assert.equal(await back(), true);
     await native.page.locator('#bulk-done').waitFor({state:'hidden'});
+    assert.equal(await back(), true, 'back collapses the library search panel');
+    await native.page.locator('#search-input').waitFor({state:'hidden'});
     assert.equal(await back(), false, 'root screen can show native exit confirmation');
     await native.context.close();
     console.log('PASS web launch: Android, iPhone, desktop, standalone, offline, reduced motion and retry in the same splash');
