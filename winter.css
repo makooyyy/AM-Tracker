@@ -2781,5 +2781,35 @@ html.mt-winter-site .mt-goal-groups button {border-color:var(--ice-edge);color:#
 html.mt-winter-site .mt-goal-groups button[aria-pressed=true] {background:var(--ice-fill);color:#10283a;}
 html.mt-winter-site .mt-goal-groups button small {color:inherit;opacity:.85;}
 html.mt-winter-site .mt-empty-art {background:#18344c;border-color:#96d6ff55;box-shadow:0 0 0 8px #96d6ff0b;}
-html.mt-winter-site :is(.mt-data-status,.mt-tab-v2:not(.active) .mt-tab-label,.mt-award-help p,.mt-shop-entry small) {color:#afcadd;}
+html.mt-winter-site :is(.mt-data-status,.mt-tab-v2:not(.active) :is(.mt-tab-label,.mt-tab-icon-wrap),.mt-award-help p,.mt-shop-entry small) {color:#afcadd;}
 html.mt-winter-site .mt-catalog-page .mt-catalog-cover {background:linear-gradient(145deg,#24435c,#112337);}
+
+/* Monthly ceremony and annual archive */
+html.mt-winter-site [data-view="awards"] .mt-awards-head .mt-filter-chip.active,
+html.mt-winter-site .mt-annual .mt-annual-year.active,
+html.mt-winter-site .mt-month-awards .mt-category-chip.active {
+  background:var(--winter-button-snow),linear-gradient(120deg,#dbf3ff,#a6daf3);color:#112b3f;border-color:#c3eaff;
+}
+html.mt-winter-site .mt-month-awards :is(.mt-award-months,.mt-category-chip-row) {scrollbar-color:#77adcb #102436;}
+html.mt-winter-site .mt-month-awards .mt-award-month.active {border-color:#f0d195;background:linear-gradient(120deg,#514535,#162b40);}
+html.mt-winter-site .mt-month-awards .mt-award-month-progress,
+html.mt-winter-site .mt-annual .mt-month-recap,html.mt-winter-site .mt-annual .mt-annual-winner {
+  background:radial-gradient(ellipse at 98% 0,#eec27026,transparent 58%),linear-gradient(145deg,#24435c,#102134) !important;
+  border:1px solid #dfbf864f;border-radius:18px;
+}
+html.mt-winter-site .mt-award-month-progress progress {appearance:none;border:0;border-radius:12px;overflow:hidden;background:#365166;}
+html.mt-winter-site .mt-award-month-progress progress::-webkit-progress-bar {background:#365166;}
+html.mt-winter-site .mt-award-month-progress progress::-webkit-progress-value {background:linear-gradient(90deg,#84d8ff,#ffdc94);}
+html.mt-winter-site .mt-award-month-progress progress::-moz-progress-bar {background:linear-gradient(90deg,#84d8ff,#ffdc94);}
+html.mt-winter-site .mt-award-picker .mt-award-candidate-filters button.active {background:#aadef6;color:#10273b;}
+html.mt-winter-site .mt-award-picker .mt-nominee-card.picked .mt-nominee-checkbox {background:#b3e3fc;color:#10263b;}
+html.mt-winter-site .mt-month-awards .mt-award-confirm-panel {background:#203d55;border-color:#ecc58099;}
+html.mt-winter-site .mt-annual .mt-annual-cover-empty,html.mt-winter-site .mt-winner-cover-empty {background:linear-gradient(150deg,#356585,#13273c);color:#ffdc94;}
+html.mt-winter-site .mt-annual .mt-annual-month.awarded {background:linear-gradient(145deg,#294b65,#152c43);border-color:#8fcdf166;color:#ffdd9e;}
+html.mt-winter-site .mt-annual :is(.mt-recap-stats span,.mt-recap-highlight span,.mt-annual-winner-copy small,.mt-annual-month small) {color:#c1ddef;}
+html.mt-winter-site .mt-annual .mt-recap-highlight small {color:#ffd991;}
+html.mt-winter-site .mt-annual .mt-month-recap h2 {font:800 22px/1.3 var(--w-type);}
+html.mt-winter-site .mt-annual :is(.mt-recap-stats>div,.mt-recap-highlight) {background:#11293f;border-color:#98d6fa40;}
+html.mt-winter-site .mt-annual .mt-annual-intro {padding:16px;}
+html.mt-winter-site .mt-feature-dialog:has(#close-award-preview) {overflow-wrap:anywhere;max-height:88dvh;overflow-y:auto;}
+html.mt-winter-site .mt-feature-dialog:has(#close-award-preview) .mt-archive-cover {max-height:24dvh;width:auto;max-width:100%;}
