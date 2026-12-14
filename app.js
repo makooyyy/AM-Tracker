@@ -2333,8 +2333,7 @@
       return html;
     }
 
-    html += (months.length > 2 ? '<button class="mt-ghost-btn mt-month-expand" aria-expanded="false" aria-controls="award-months">Все месяцы · '+months.length+' ▾</button>' : '') +
-      '<div id="award-months" class="mt-award-months" role="group" aria-label="Месяц премии">' +
+    html += '<div id="award-months" class="mt-award-months" role="group" aria-label="Месяц премии">' +
       months.map(function (key) { return '<button class="mt-award-month' + (key === monthKey ? ' active' : '') +
         '" data-awards-month="' + key + '" aria-pressed="' + (key === monthKey ? 'true' : 'false') + '"><strong>' +
         escapeHtml(awardMonthLabel(key)) + '</strong><span>' + (key === lastCompletedMonthKey() ? 'Подводим итоги' : 'Архив') + '</span></button>'; }).join('') + '</div>';
@@ -7490,13 +7489,6 @@
     if (monthRail) {
       centerAwardOption(monthRail.querySelector('.active'));
       centerAwardOption(app.querySelector('.mt-month-awards .mt-category-chip.active'));
-      var expandMonths = app.querySelector('.mt-month-expand');
-      if (expandMonths) expandMonths.addEventListener('click',function(){
-        var expanded = monthRail.classList.toggle('expanded');
-        expandMonths.setAttribute('aria-expanded', String(expanded));
-        expandMonths.textContent = expanded ? 'Свернуть месяцы ▴' : 'Все месяцы · '+monthRail.childElementCount+' ▾';
-        if (!expanded) centerAwardOption(monthRail.querySelector('.active'));
-      });
     }
     app.querySelectorAll('[data-year-month],[data-awards-month]').forEach(function (btn) {
       btn.addEventListener('click',function(){

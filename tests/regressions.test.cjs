@@ -327,6 +327,8 @@ test('historic rating remains eligible in its original month and archive is read
   a.state.awardsMonth = '2020-01';
   const html = a.renderAwardsTab();
   assert.match(html,/АРХИВ ПРЕМИИ/); assert.ok(!html.includes('data-pick-winner'));
+  assert.ok(!html.includes('Все месяцы')); assert.ok(!html.includes('mt-month-expand'));
+  assert.match(html,/class="mt-award-months"/); assert.match(html,/data-awards-month="2020-01"/);
   assert.equal(a.setWinner('2020-01','overall',m.id),false);
   assert.equal(a.getWinner('2020-01','overall').legacy,true);
   await a.flush();
