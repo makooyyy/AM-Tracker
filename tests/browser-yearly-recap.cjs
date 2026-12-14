@@ -89,6 +89,9 @@ async function checkCeremony(browser, url) {
   assert.equal(await page.locator('[data-toggle-candidate]:visible').count(),1);
   await tap('#confirm-candidates-btn');
   assert.equal(await page.locator('[data-pick-winner]:visible').count(),2);
+  await tap('.mt-award-compare summary');
+  assert.deepEqual(await page.locator('.mt-award-compare tbody tr:last-child td').allTextContents(),['9.0','8.0']);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await tap('[data-pick-winner=entry1]');
   await tap('#cancel-award-winner');
   await tap('#edit-candidates-btn');

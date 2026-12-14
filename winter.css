@@ -2994,3 +2994,73 @@ html.mt-winter-site .mt-settings-page .mt-appearance-options>button[aria-pressed
 .mt-mini-screen>span>i:first-child {background-image:url("assets/shop/theme-forest.webp")}
 .mt-mini-screen>span>i:nth-child(2) {background-image:url("assets/shop/celestial-library.webp")}
 .mt-mini-screen>span>i:last-child {background-image:url("assets/shop/theme-freefall.webp")}
+
+/* Winter awards */
+html.mt-winter-site .mt-month-awards .mt-award-month-progress,
+html.mt-winter-site .mt-annual .mt-annual-intro,
+.mt-award-archive {
+  position:relative;isolation:isolate;overflow:hidden;border:1px solid #efcc8673;border-radius:18px;
+  background:radial-gradient(ellipse at 10% 12%,#f9d99330,transparent 39%),
+    linear-gradient(105deg,#0b2037ee 10%,#102b44d9 61%,#16405c55),url("assets/shop/winter-valley.svg") center 48%/cover!important;
+}
+.mt-award-cup {width:64px;height:64px;filter:drop-shadow(0 3px 10px #ffc96140);pointer-events:none}
+html.mt-winter-site .mt-month-awards .mt-award-month-progress {
+  grid-template-columns:52px minmax(0,1fr);align-items:center;gap:4px 10px;padding:10px 12px 6px;
+}
+.mt-award-month-progress .mt-award-cup {grid-area:1/1/3/2;width:52px;height:52px}
+.mt-award-month-progress:has(.mt-award-cup)>div {align-self:end}
+.mt-award-month-progress:has(.mt-award-cup) progress {align-self:start;margin-top:3px}
+.mt-award-month-progress:has(.mt-award-cup)>:is(button,details,p) {grid-column:1/-1}
+html.mt-winter-site .mt-award-month-progress>div strong {font:800 17px var(--w-type);color:#ffdfa3}
+html.mt-winter-site .mt-award-month-progress h2 {font:750 15px/1.2 var(--w-type)}
+html.mt-winter-site .mt-award-month-progress details {color:#dcf2ff}
+html.mt-winter-site .mt-award-month-progress [data-award-next] {margin:0;box-shadow:none;background:linear-gradient(112deg,#ffeac0,#eec478);color:#232c38}
+html.mt-winter-site .mt-month-awards .mt-category-chip {display:inline-flex;align-items:center;gap:6px;min-height:44px}
+html.mt-winter-site .mt-month-awards .mt-category-chip svg {flex:none;width:17px;height:17px}
+html.mt-winter-site .mt-month-awards .mt-category-chip.active {background:#bbe7fb;color:#10273b}
+html.mt-winter-site .mt-month-awards .mt-category-chip-row {scroll-snap-type:x proximity}
+html.mt-winter-site .mt-month-awards .mt-category-chip {scroll-snap-align:center}
+html.mt-winter-site .mt-month-awards .mt-award-picker {padding:12px;background:linear-gradient(#19374f,#0e2134)}
+html.mt-winter-site .mt-award-picker .mt-award-search-wrap:focus-within {border-color:#9fdfff;box-shadow:0 0 0 3px #98dcff2b}
+html.mt-winter-site .mt-award-picker #award-candidate-search:focus {outline:none!important}
+html.mt-winter-site .mt-award-picker .mt-nominee-card.picked {border-color:#94dbfa;background:linear-gradient(110deg,#224d68,#133148)}
+html.mt-winter-site .mt-award-picker .mt-nominee-card.confirming {border-color:#f6ce83;background:linear-gradient(115deg,#51422d,#172f43);box-shadow:inset 3px 0 #f6ce83}
+html.mt-winter-site .mt-award-picker .confirming .mt-nominee-trophy {background:#ffe5a7}
+html.mt-winter-site .mt-nominee-card .mt-nominee-score {font:800 14px/1.3 var(--w-type);color:var(--award-score,#c2eaff)!important;font-variant-numeric:tabular-nums}
+.mt-nominee-score[data-tone=gold] {--award-score:#ffdc8d}
+.mt-nominee-score[data-tone=mint] {--award-score:#95eed5}
+.mt-nominee-score[data-tone=amber] {--award-score:#ffc38d}
+.mt-nominee-score[data-tone=coral] {--award-score:#ffa9ae}
+html.mt-winter-site .mt-nominee-score::before {content:"★ ";font-size:11px}
+html.mt-winter-site .mt-month-awards .mt-cover-ballot .mt-nominee-card {grid-template-columns:clamp(78px,24vw,132px) minmax(0,1fr) auto}
+html.mt-winter-site .mt-month-awards .mt-cover-ballot .mt-nominee-cover {width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;background:#0b1c2b}
+.mt-award-compare {min-width:0;border:1px solid #86c3df59;border-radius:13px;background:#10273c;margin:0 0 10px;overflow:hidden}
+.mt-award-compare summary {cursor:pointer;padding:13px 10px;min-height:44px;font:700 13px/1.4 var(--w-type);color:#bee7fd}
+.mt-award-compare>div {overflow:auto;scrollbar-color:#84bcd5 #112238}
+.mt-award-compare table {width:100%;border-spacing:0;table-layout:auto;font:600 12px/1.35 var(--w-type);color:#e0f3ff;font-variant-numeric:tabular-nums}
+.mt-award-compare :is(th,td) {padding:9px 5px;text-align:center;min-width:72px;max-width:170px;overflow-wrap:anywhere;border-top:1px solid #9edbff21}
+.mt-award-compare th:first-child {position:sticky;left:0;min-width:89px;text-align:left;background:#19364d;max-width:98px;color:#bedbee}
+.mt-award-compare th img {display:block;width:32px;height:44px;object-fit:cover;margin:0 auto 5px;border-radius:4px}
+.mt-award-compare th span {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mt-award-compare thead th {vertical-align:bottom}
+.mt-award-compare summary::marker {color:#ffd994}
+.mt-award-compare tr.featured>* {background:#3a3933;color:#ffdd97;font-weight:800}
+.mt-award-archive,html.mt-winter-site .mt-annual .mt-annual-intro {padding:16px 14px 16px 30%;text-align:left}
+.mt-award-archive .mt-award-cup,.mt-annual-intro .mt-award-cup {position:absolute;left:14%;top:50%;transform:translate(-50%,-50%);width:24%;height:80%}
+.mt-award-archive h2 {margin:0 0 4px;font:800 20px var(--w-type)}
+.mt-award-archive span {font:650 13px var(--w-type);color:#ffdc97}
+html.mt-winter-site .mt-annual .mt-annual-intro h2 {margin:4px 0 8px;font-size:clamp(24px,6.8vw,34px)}
+html.mt-winter-site .mt-annual .mt-annual-await {padding:16px;background:#11263b;border:1px solid #93c9e24d}
+html.mt-winter-site .mt-annual .mt-annual-await>span {display:none}
+html.mt-winter-site .mt-annual .mt-annual-await h3 {margin:0;font:750 18px var(--w-type)}
+html.mt-winter-site .mt-annual .mt-annual-numbers {padding:15px 4px;background:#152f46;border:1px solid #9ad8f635;border-radius:16px}
+html.mt-winter-site .mt-annual .mt-annual-numbers strong {font:800 24px var(--w-type);color:#ffdf9e}
+html.mt-winter-site .mt-annual .mt-annual-month.awarded {border-color:#e4bd76a6;background:linear-gradient(145deg,#49402e,#172e42)}
+html.mt-winter-site .mt-annual .mt-annual-month.awarded strong {color:#ffe0a2}
+html.mt-winter-site .mt-annual .mt-annual-place {display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;font:800 15px var(--w-type);background:#29435c;color:#def3ff}
+html.mt-winter-site .mt-annual [data-place="1"] {background:#ffde98;color:#422906}
+html.mt-winter-site .mt-annual [data-place="2"] {background:#d1eafe;color:#15304b}
+html.mt-winter-site .mt-annual [data-place="3"] {background:#edb18a;color:#402413}
+html.mt-winter-site .mt-winner-card .mt-winner-cover {border:1px solid #ffdc9966;box-shadow:0 4px 14px #06182688}
+html.mt-winter-site .mt-feature-dialog:has(#close-award-preview) {background:linear-gradient(155deg,#22435b,#0d2033);border:1px solid #ebc78188}
+html.mt-winter-site .mt-feature-dialog .mt-archive-score {color:#ffda90;font:800 23px var(--w-type)}
