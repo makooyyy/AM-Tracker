@@ -183,7 +183,7 @@ test('unrated titles are excluded from averages, radar and rankings and display 
   assert.equal(a.sortedManhwas()[0].id, rated.id);
   assert.match(a.renderLibrary(), /Не оценено/);
   const profile = a.renderProfile();
-  assert.match(profile, />40<\/div><div class="mt-chip-label">средняя оценка/);
+  assert.match(profile, /data-profile-average[^>]*>40</);
   assert.ok(!profile.includes('Unrated title'));
 });
 
@@ -218,7 +218,7 @@ test('legacy imported ratings still count; a completely unrated library has no r
   assert.equal(a.ratedScore(a.sanitizeImportedManhwa(legacy, {})), 50);
   a.state.manhwas.push(a.newManhwa('Not rated'));
   assert.equal(a.aggregateCriteria().length, 0);
-  assert.match(a.renderProfile(), />—<\/div><div class="mt-chip-label">средняя оценка/);
+  assert.match(a.renderProfile(), /data-profile-average[^>]*>—</);
   assert.ok(!a.renderProfile().includes('ТОП ПО ОЦЕНКЕ'));
 });
 
