@@ -49,6 +49,7 @@ async function run() {
         assert.equal(await page.locator('#mt-winter-snow i').count(),skin==='winter'?(width<=600?12:20):0,label);
         assert.doesNotMatch(await page.locator('#library-titles').innerText(),/12,5|Гл\./);
         assert.equal(await page.locator('#library-titles .mt-cover-score').count(),4);
+        assert.equal(await page.locator('#library-titles .mt-cover-score[data-tone=gold]').count(),skin==='winter'?4:0,label);
         if(width<600)assert.equal(await page.locator('#library-titles').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3);
         if(skin!=='winter')assert.match(await page.locator('.mt-winter-widget summary').innerText(),/снежин/);
         assert.equal(await page.locator('#library-layout').count(),1);
@@ -63,6 +64,7 @@ async function run() {
         if(width<600){
           await click('#start-add-manhwa');
           await page.locator('#library-add-sheet[open]').waitFor();
+          const addFont = await page.locator('#library-add-title').evaluate(el=>getComputedStyle(el).fontFamily);
           await shot('add'+skin+width);
           await page.locator('#new-title-input').fill('Новая история');
           await click('[data-pick-type="manga"]');
@@ -71,6 +73,7 @@ async function run() {
           await page.locator('#new-title-input').fill('');
           await click('#cancel-add-manhwa');
           await click('#toggle-search');
+          if(skin==='winter')assert.equal(await page.locator('.mt-search-head h2').evaluate(el=>getComputedStyle(el).fontFamily),addFont);
           await shot('search'+skin+width);
           await page.locator('#search-input').fill('Север');
           assert.equal(await page.locator('#library-titles .mt-cover').count(),1);
