@@ -787,7 +787,8 @@ html.mt-winter-site body :where(button,[role="button"]){
 }
 html.mt-winter-site body :where(button,[role="button"]):not(:disabled):hover{
   border-color:rgba(174,222,244,.58);
-  background:linear-gradient(135deg,rgba(139,207,238,.20),rgba(232,201,138,.10));
+  /* Preserve each button’s own fill and foreground contrast on hover. */
+  filter:brightness(1.07);
   box-shadow:0 0 18px rgba(112,193,232,.12),inset 0 1px rgba(255,255,255,.10);
 }
 html.mt-winter-site body :where(button,[role="button"]):not(:disabled):active{transform:translateY(1px) scale(.985)}
