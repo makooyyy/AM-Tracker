@@ -1357,7 +1357,7 @@
       '<h2>' + escapeHtml(displayTitle(w)) + '</h2>' +
       (w.coverUrl ? '<img class="mt-archive-cover" src="' + escapeHtml(w.coverUrl) + '" alt="Обложка победителя" />' : '') +
       '<div class="mt-archive-score">' + (w.avg === null ? '—' : Math.round(w.avg) + '/100') + '</div>' +
-      radarSvg(w.criteria, {}) + '<p class="mt-feature-hint">' + (w.legacy ?
+      radarSvg(w.criteria, winterAppearance()?{inTitle:true,size:220,fillColor:'#a5d7ee',dotColor:'#edd39b'}:{}) + '<p class="mt-feature-hint">' + (w.legacy ?
         'Старая награда: снимок восстановлен из доступных данных. Оригинальное оформление могло отличаться.' :
         'Сохранено при вручении награды. Последующие изменения тайтла не меняют этот снимок.') + '</p>' +
       (findManhwa(w.id) ? '<button class="mt-primary-btn" id="open-archive-title">Открыть тайтл в библиотеке</button>' : '') + '</section></div>';
@@ -2142,7 +2142,7 @@
     var avg = annualRatings.length ? Math.round(annualRatings.reduce(function (sum,r) { return sum+r.avg; },0)/annualRatings.length) : null;
     var html = '<section class="mt-annual"><div class="mt-annual-years" role="group" aria-label="Год премии">' + years.map(function (y) {
       return '<button data-awards-year="' + y + '" class="mt-annual-year' + (y === year ? ' active' : '') + '" aria-pressed="' + (y === year) + '">' + y + '</button>';
-    }).join('') + '</div><header class="mt-annual-intro"><span class="mt-section-eyebrow">ПРЕМИЯ ГОДА</span><h2>Итоги <em>' + year + '</em></h2><span class="mt-annual-season">' + (ongoing ? 'Сезон продолжается' : 'Сезон завершён') + '</span></header>';
+    }).join('') + '</div><header class="mt-annual-intro">'+winterAwardCup()+'<span class="mt-section-eyebrow">ПРЕМИЯ ГОДА</span><h2>Итоги <em>' + year + '</em></h2><span class="mt-annual-season">' + (ongoing ? 'Сезон продолжается' : 'Сезон завершён') + '</span></header>';
 
     if (data.leaders.length) {
       html += '<div class="mt-annual-heading"><h3>' + (ongoing ? (data.leaders.length > 1 ? 'Лидеры сезона' : 'Лидер сезона') : (data.leaders.length > 1 ? 'Тайтлы года' : 'Тайтл года')) + '</h3><p>' + (data.leaders.length > 1 ? 'Одинаковое число наград — разделённое первое место' : 'Больше всего побед в премиях месяца') + '</p></div>';
@@ -2151,7 +2151,7 @@
           '<span class="mt-annual-winner-copy"><span class="mt-section-eyebrow">ПЕРВОЕ МЕСТО</span><strong>' + escapeHtml(displayTitle(r.winner)) + '</strong><span class="mt-annual-wins">' + r.count + ' ' + winWord(r.count) + '</span><small>Месяцев с наградами: ' + r.months.length + ' · Номинаций: ' + r.categories.length + '</small><span class="mt-annual-open">Карточка победителя ↗</span></span></button>';
       }).join('') + '</div>';
     } else {
-      html += '<div class="mt-annual-await"><span aria-hidden="true">✦</span><h3>Место для твоего фаворита</h3><p>Выбери победителей премии месяца — и здесь начнётся гонка за тайтл года.</p><button class="mt-primary-btn" data-awards-view="month">К премии месяца</button></div>';
+      html += !ongoing&&winterAppearance()?'<div class="mt-annual-await"><h3>В этом году нет победителей</h3><p>За '+year+' год не сохранено наград в основных номинациях.</p></div>':'<div class="mt-annual-await"><span aria-hidden="true">✦</span><h3>Место для твоего фаворита</h3><p>Выбери победителей премии месяца — и здесь начнётся гонка за тайтл года.</p><button class="mt-primary-btn" data-awards-view="month">К премии месяца</button></div>';
     }
 
     html += '<div class="mt-annual-numbers"><div><strong>' + data.awardCount + '</strong><span>наград вручено</span></div><div><strong>' + Object.keys(data.months).length + '<small> / 12</small></strong><span>месяцев с наградами</span></div><div><strong>' + (avg === null ? '—' : avg) + '</strong><span>средняя оценка года</span></div></div>';
@@ -2166,7 +2166,7 @@
 
     if (data.ranking.length > 1) {
       html += '<div class="mt-annual-heading"><span class="mt-section-eyebrow">ГОНКА ЗА ПРИЗНАНИЕМ</span><h3>Пьедестал года</h3></div><div class="mt-annual-podium">' + data.ranking.filter(function (r) { return r.place <= 3; }).map(function (r) {
-        return '<button class="mt-annual-runner" ' + awardPreviewAttrs(r.winner) + '><span class="mt-annual-place">' + String(r.place).padStart(2,'0') + '</span>' + annualCover(r.winner,'mt-annual-small-cover') + '<span class="mt-annual-runner-title">' + escapeHtml(displayTitle(r.winner)) + '<small>' + r.count + ' ' + winWord(r.count) + '</small></span></button>';
+        return '<button class="mt-annual-runner" ' + awardPreviewAttrs(r.winner) + '><span class="mt-annual-place" data-place="' + r.place + '">' + String(r.place).padStart(2,'0') + '</span>' + annualCover(r.winner,'mt-annual-small-cover') + '<span class="mt-annual-runner-title">' + escapeHtml(displayTitle(r.winner)) + '<small>' + r.count + ' ' + winWord(r.count) + '</small></span></button>';
       }).join('') + '</div>';
       var rest = data.ranking.filter(function (r) { return r.place > 3; });
       if (rest.length) html += '<details class="mt-annual-rest"><summary>Все участники · ' + data.ranking.length + '</summary>' + rest.map(function (r) { return '<button class="mt-annual-runner" ' + awardPreviewAttrs(r.winner) + '><span class="mt-annual-place">' + r.place + '</span><span class="mt-annual-runner-title">' + escapeHtml(displayTitle(r.winner)) + '<small>' + r.count + ' ' + winWord(r.count) + '</small></span></button>'; }).join('') + '</details>';
@@ -2260,6 +2260,57 @@
     );
   }
 
+  function winterAwardCup(){
+    if(!winterAppearance())return '';
+    return '<svg class="mt-award-cup" aria-hidden="true" viewBox="0 0 100 100">'+
+      '<path fill="none" stroke="#efbc66" stroke-width="5" d="M30 26H12Q12 50 38 51M70 26H88Q88 50 62 51"/>'+
+      '<path fill="#c3853f" d="M45 51h10v20l12 6H33l12-6zM28 78h44v8H28z"/>'+
+      '<path fill="#ffe1a0" d="M24 19h52Q74 58 50 63Q26 58 24 19M33 76h34v4H33zM27 84h46v4H27z"/>'+
+      '<path fill="#e5a84c" d="M50 63Q68 48 65 19h11Q74 58 50 63"/>'+
+      '<path fill="#fff5ce" d="M22 16h56v6H22zM33 24h6l2 20zM50 26l4 10 10 3-10 4-4 11-4-11-10-4 10-3z"/>'+
+      '<path fill="#e4faff" d="m12 54 2 7 6 2-6 2-2 7-2-7-6-2 6-2zm71-52 2 7 6 2-6 2-2 7-2-7-6-2 6-2zm-6 56 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>';
+  }
+
+  function winterAwardSymbol(key){
+    var icons={
+      'Рисовка':'M4 17 17 4l3 3-13 13H4zM14 7l3 3',
+      'Сюжет':'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+      'Персонажи':'M12 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm-8 8a8 7 0 0 1 16 0',
+      'Темп/Ритм':'M2 12h5l3-8 4 16 3-8h5',
+      'Атмосфера':'M12 3 15 9 21 12 15 15 12 21 9 15 3 12 9 9Z',
+      cover:'M4 3h16v18H4zM4 17l6-6 4 4 3-3 3 3M15 7h1',
+      worst:'M3 5h18l-9 15zM12 8v5m0 3h.1'
+    };
+    return key==='overall'?winterIcon('trophy'):winterNavIcon(icons[key]);
+  }
+
+  // Compare the same monthly snapshots used to rank the finalists.
+  function awardComparison(entries,category){
+    if(!winterAppearance()||entries.length<2)return '';
+    var names=new Set();
+    entries.forEach(function(entry){entry.manhwa.criteria.forEach(function(c){names.add(c.name);});});
+    var focus=category==='cover'?'Рисовка':category;
+    var labels=Array.from(names).sort(function(a,b){return Number(b===focus)-Number(a===focus);});
+    var titles=entries.map(function(entry){
+      var cover=entry.manhwa.coverUrl;
+      return '<th scope="col">'+(cover?'<img loading="lazy" alt="" src="'+attrEsc(cover)+'">':'')+
+        '<span>'+escapeHtml(displayTitle(entry.manhwa))+'</span></th>';
+    }).join('');
+    function row(name,values,highlight){
+      return '<tr'+(highlight?' class="featured"':'')+'><th scope="row">'+escapeHtml(name)+'</th>'+
+        values.map(function(value){return '<td>'+value+'</td>';}).join('')+'</tr>';
+    }
+    return '<details class="mt-award-compare"><summary>Сравнить финалистов · '+entries.length+'</summary>'+
+      '<div tabindex="0" role="region" aria-label="Сравнение оценок"><table><thead><tr><th scope="col">Баллы</th>'+titles+'</tr></thead><tbody>'+
+      row('Итог / 100',entries.map(function(e){var n=average(e.manhwa.criteria);return n===null?'—':Math.round(n);}),isOverallScaleCategory(category))+
+      labels.map(function(name){
+        return row(name,entries.map(function(e){
+          var c=e.manhwa.criteria.find(function(item){return item.name===name;});
+          return c&&Number.isFinite(c.score)?c.score.toFixed(1):'—';
+        }),name===focus);
+      }).join('')+'</tbody></table></div></details>';
+  }
+
   function renderAwardsTab() {
     var months = awardMonths();
     if (months.indexOf(state.awardsMonth) < 0) state.awardsMonth = lastCompletedMonthKey();
@@ -2289,7 +2340,7 @@
     var awardHelp = '<details class="mt-award-help"><summary>'+ (monthKey===lastCompletedMonthKey()?(state.awardEditUsed[monthKey]?'Правка победителей уже использована':'Доступна одна правка победителей'):'Архив · только просмотр')+'</summary><p>Выбор победителей доступен за последний завершённый месяц: '+escapeHtml(awardMonthLabel(lastCompletedMonthKey()))+'. После выбора всех победителей их можно сбросить и выбрать заново один раз.</p><p>Участвуют тайтлы с сохранённой оценкой или переоценкой за выбранный месяц. В номинации критерия нужен соответствующий критерий; для обложки — изображение. Сначала отметь кандидатов, затем выбери победителя.</p></details>';
     if (monthKey < lastCompletedMonthKey()) {
       var archived = AWARD_CATEGORY_KEYS.filter(function (ck) { return !!getWinner(monthKey, ck); });
-      html += '<div class="mt-section-eyebrow">АРХИВ ПРЕМИИ</div>' +
+      html += (winterAppearance()?'<header class="mt-award-archive">'+winterAwardCup()+'<h2>АРХИВ ПРЕМИИ</h2><span>'+escapeHtml(awardMonthLabel(monthKey))+'</span></header>':'<div class="mt-section-eyebrow">АРХИВ ПРЕМИИ</div>') +
         (archived.length ? '<div class="mt-winner-carousel">' + archived.map(function (ck) { return winnerCardHtml(ck, getWinner(monthKey, ck)); }).join('') + '</div>' :
           '<div class="mt-paper mt-empty"><div class="mt-empty-title">Победители не выбраны</div><p class="mt-feature-hint">За этот месяц нет сохранённых победителей.</p></div>');
       return html + awardHelp + '</div>';
@@ -2311,7 +2362,7 @@
     var decidedCount=requiredCategories.length-remainingCategories.length;
     var allDecided=requiredCategories.length>0&&!remainingCategories.length;
     if(requiredCategories.length){
-      html+='<section class="mt-paper mt-award-month-progress"><div><h2>Победители месяца</h2><strong>'+
+      html+='<section class="mt-paper mt-award-month-progress">'+winterAwardCup()+'<div><h2>Победители месяца</h2><strong>'+
         decidedCount+' / '+requiredCategories.length+'</strong></div>'+
         '<progress max="'+requiredCategories.length+'" value="'+decidedCount+'" aria-label="Назначено победителей"></progress>'+
         (remainingCategories.length?'<button type="button" class="mt-primary-btn" data-award-next="'+attrEsc(remainingCategories[0])+'">'+
@@ -2367,7 +2418,7 @@
       var decided = !!getWinner(monthKey, ck);
       return (
         '<button class="mt-category-chip' + (active ? " active" : "") + '" aria-pressed="' + active + '" data-award-category="' + escapeHtml(ck) + '">' +
-        (decided ? awardIcon(ck) + " " : "") + escapeHtml(AWARD_LABELS[ck] || ck) +
+         (winterAppearance()?(decided?winterIcon('check'):winterAwardSymbol(ck)):(decided ? awardIcon(ck) + " " : "")) + escapeHtml(AWARD_LABELS[ck] || ck) +
         "</button>"
       );
     }).join("");
@@ -2408,7 +2459,7 @@
           cover + '<span class="mt-nominee-checkbox" aria-hidden="true">' + (checked ? "✓" : "+") + "</span>" +
           '<span class="mt-nominee-info"><span class="mt-nominee-title">' + escapeHtml(title) + "</span>" +
           '<span class="mt-nominee-meta">' + escapeHtml(typeById(p.manhwa.type).label) + (checked ? " · Выбрано" : "") + "</span></span>" +
-          '<span class="mt-nominee-score" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(p.score) : criterionColor(p.score)) + '">' +
+          '<span class="mt-nominee-score" data-tone="'+winterScoreTone(isOverallScaleCategory(ck)?p.score:p.score*10)+'" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(p.score) : criterionColor(p.score)) + '">' +
           (isOverallScaleCategory(ck) ? Math.round(p.score) + "/100" : p.score.toFixed(1) + "/10") + "</span></button>";
       }).join("");
       html += '<div class="mt-paper mt-award-picker">' +
@@ -2424,7 +2475,7 @@
         '<button type="button" data-award-candidate-filter="picked" class="' + (candidateFilter === "picked" ? "active" : "") + '">Выбраны <span>' + candidateIds.length + '</span></button>' +
         '<button type="button" data-award-candidate-filter="unpicked" class="' + (candidateFilter === "unpicked" ? "active" : "") + '">Не выбраны <span>' + Math.max(0, pool.length - candidateIds.length) + '</span></button></div>' +
         '<div class="mt-award-list-meta" id="award-candidate-list-meta">Показано ' + pool.length + " из " + pool.length + " тайтлов · сначала лучшие оценки</div>" +
-        '<div class="mt-award-nominee-list">' + pickRows + '</div>' +
+        '<div class="mt-award-nominee-list'+(ck==='cover'?' mt-cover-ballot':'')+'">' + pickRows + '</div>' +
         '<div class="mt-award-empty-filter" id="award-candidate-empty" hidden>По этому запросу ничего не найдено. Попробуй другое название или фильтр.</div>' +
         '<button class="mt-primary-btn mt-award-continue" id="confirm-candidates-btn"' + (candidateIds.length === 0 ? " disabled" : "") +
         ' style="width:100%;margin-top:16px">К выбору победителя' + (candidateIds.length ? ' · ' + candidateIds.length : '') + ' <span>→</span></button>' +
@@ -2444,7 +2495,7 @@
           cover + '<span class="mt-nominee-trophy">' + (confirming ? awardIcon(ck) : "○") + "</span>" +
           '<span class="mt-nominee-info"><span class="mt-nominee-title">' + escapeHtml(title) + "</span>" +
           '<span class="mt-nominee-meta">' + (confirming ? "Выбран для награды" : escapeHtml(typeById(c.manhwa.type).label)) + "</span></span>" +
-          '<span class="mt-nominee-score" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(c.score) : criterionColor(c.score)) + '">' +
+          '<span class="mt-nominee-score" data-tone="'+winterScoreTone(isOverallScaleCategory(ck)?c.score:c.score*10)+'" style="color:' + (isOverallScaleCategory(ck) ? scoreColor(c.score) : criterionColor(c.score)) + '">' +
           (isOverallScaleCategory(ck) ? Math.round(c.score) + "/100" : c.score.toFixed(1) + "/10") + "</span></button>";
       }).join("");
       var confirmingEntry = candidates.filter(function (c) {
@@ -2462,7 +2513,7 @@
         '<label class="mt-award-search-wrap"><span aria-hidden="true">⌕</span><input id="award-candidate-search" type="search" value="' + escapeHtml(state.awardCandidateQuery || "") +
         '" placeholder="Поиск в финале" autocomplete="off" aria-label="Поиск среди финалистов"></label>' +
         '<div class="mt-award-list-meta" id="award-candidate-list-meta">Финалисты отсортированы по оценке</div>' +
-        '<div class="mt-award-nominee-list">' + rows + '</div>' +
+        awardComparison(candidates,ck) + '<div class="mt-award-nominee-list'+(ck==='cover'?' mt-cover-ballot':'')+'">' + rows + '</div>' +
         '<div class="mt-award-empty-filter" id="award-candidate-empty"' + (candidates.length ? " hidden" : "") + '>В этой номинации пока нет выбранных кандидатов.</div>' +
         confirmPanel + '<button class="mt-ghost-btn mt-award-back" id="edit-candidates-btn" style="width:100%;margin-top:14px">← Изменить список</button></div>';
     }
@@ -7916,7 +7967,7 @@
       });
       var meta = document.getElementById("award-candidate-list-meta");
       if (meta) meta.textContent = "Показано " + visible + " из " + app.querySelectorAll("[data-nominee-search]").length +
-        (state.awardsCategory === "worst" ? " · сначала низкие оценки" : " · сначала высокие оценки");
+        (state.awardsCategory === "worst" ? " · сначала низкие оценки" : state.awardsCategory === "cover" ? " · по оценке рисовки" : " · сначала высокие оценки");
       if (winnerPanel) winnerPanel.hidden = !!pickedFinalist && pickedFinalist.hidden;
       var empty = document.getElementById("award-candidate-empty");
       if (empty) {
