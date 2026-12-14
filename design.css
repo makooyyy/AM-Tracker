@@ -2487,8 +2487,7 @@ html.mt-halloween-site #library-inline-search {--search-accent:#ffc885;}
 .mt-awards-head .mt-filter-chip {min-height:44px;font-size:13px;padding:8px 16px;}
 .mt-awards-head .mt-filter-chip.active {background:var(--amber);color:#15202a;}
 .mt-shell .mt-month-awards {gap:12px;}
-.mt-month-awards .mt-month-expand {align-self:flex-end;font-size:12px;padding:6px 12px;min-height:44px;}
-.mt-month-awards .mt-award-months:not(.expanded),.mt-month-awards .mt-category-chip-row {
+.mt-month-awards .mt-award-months,.mt-month-awards .mt-category-chip-row {
   display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--amber) transparent;gap:8px;padding-bottom:5px;
 }
 .mt-month-awards .mt-award-month {flex:0 0 auto;min-height:56px;padding:8px 13px;gap:0;border-radius:13px;}
