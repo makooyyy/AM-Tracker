@@ -700,6 +700,7 @@
     totalXp: 0,
     unlockedAchievements: {},
     winter: {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[],history:[],pouchClaimedAt:0},
+    achievementSearch: '',
     achievementFilter: 'all',
     achievementCategory: 'Все категории',
     confirmEditWinnersMonth: null,
@@ -3860,7 +3861,7 @@
     if (!next.length) next = rows.filter(function (r) { return !r.p.unlocked; }).slice(0,3);
     var earnedXp = unlocked.reduce(function (sum,r) { return sum+r.a.xp; },0);
     var html = '<section class="mt-achievement-page"><div class="mt-list">' +
-      '<section class="mt-achievement-passport"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ НАГРАД</span><h2>' + unlocked.length + ' <span>из ' + rows.length + '</span></h2><p>+' + earnedXp + ' XP за достижения</p></div><div class="mt-achievement-ring" style="--progress:' + percent + '%"><strong>' + percent + '<small>%</small></strong><span>коллекции</span></div></section>' + renderRankPanel();
+      '<section class="mt-achievement-passport"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ НАГРАД</span><h2>' + unlocked.length + ' <span>из ' + rows.length + '</span></h2><p>+' + earnedXp + ' XP за достижения</p>'+(winterAppearance()?'<button type="button" id="medal-jump">Все награды ↓</button>':'')+'</div><div class="mt-achievement-ring" style="--progress:' + percent + '%"><strong>' + percent + '<small>%</small></strong><span>коллекции</span></div></section>' + renderRankPanel();
     if (unlocked.length) {
       html += '<div class="mt-achievement-heading"><h2>Последние награды</h2></div><div class="mt-achievement-showcase">' + unlocked.slice().sort(function (a,b) { return Number(state.unlockedAchievements[b.a.id])-Number(state.unlockedAchievements[a.a.id]); }).slice(0,3).map(function (r) {
         return '<div><span class="mt-achievement-medal" aria-hidden="true">' + r.a.icon + '</span><strong>' + escapeHtml(r.a.name) + '</strong><small>✓ ' + (achievementDate(state.unlockedAchievements[r.a.id]) || 'Получено') + '</small></div>';
@@ -3868,6 +3869,7 @@
     }
     if (next.length) html += '<div class="mt-achievement-heading"><h2>Следующие цели</h2></div><div class="mt-achievement-next">' + next.map(function (r) { return achievementCard(r.a,r.p,true); }).join('') + '</div>';
     html += '<div class="mt-achievement-heading"><h2>Все достижения</h2><span>Всего: ' + rows.length + '</span></div>' +
+      (winterAppearance()?'<div class="mt-medal-search"><input type="search" class="mt-input" id="medal-search" aria-label="Поиск достижений" placeholder="Название или условие" value="'+attrEsc(state.achievementSearch||'')+'"><button type="button" id="medal-reset">Сбросить</button></div>':'')+
       '<div class="mt-achievement-filters" role="group" aria-label="Статус достижения">' + [['all','Все'],['locked','Впереди'],['earned','Получены']].map(function (f) {
         return '<button data-achievement-filter="' + f[0] + '" aria-pressed="' + (state.achievementFilter === f[0]) + '">' + f[1] + '</button>';
       }).join('') + '</div><div class="mt-achievement-categories" role="group" aria-label="Категория достижения">' + ['Все категории'].concat(ACHIEVEMENT_CATEGORIES, state.unlockedAchievements.golden_winter_tracker ? ['Секретные находки'] : []).map(function (c) {
@@ -3875,6 +3877,7 @@
       }).join('') + '</div>';
     var visible = rows.filter(function (r) { return (state.achievementCategory === 'Все категории' || r.a.category === state.achievementCategory) && (state.achievementFilter === 'all' || (state.achievementFilter === 'earned' ? r.p.unlocked : !r.p.unlocked)); });
     html += '<div class="mt-achievement-result-count" role="status">Показано: ' + visible.length + '</div><div class="mt-achievement-grid">' + visible.map(function (r) { return achievementCard(r.a,r.p,false); }).join('') + '</div>';
+    if(winterAppearance()&&visible.length)html+='<p id="medal-empty" hidden>Совпадений нет. Измени запрос или сбрось фильтры.</p>';
     if (!visible.length) html += '<div class="mt-paper mt-empty"><div class="mt-empty-title">Здесь пока тихо</div><p class="mt-feature-hint">В этой категории пока нет наград с выбранным статусом. Попробуй другой фильтр.</p></div>';
     return html + '<p class="mt-achievement-note">Полученные награды остаются с тобой навсегда. Прогресс незавершённых целей считается по текущей библиотеке и сохранённой истории активности. XP начисляется автоматически при действиях в приложении.</p></div></section>';
   }
@@ -4411,14 +4414,19 @@
       });
     });
     var mean=titles.length?Math.round(titles.reduce(function(sum,item){return sum+item.score;},0)/titles.length)+'/100':'—';
-    var recent=titles.concat(chapters).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
+    var best=winterAppearance()&&titles.reduce(function(top,item){
+      return !top||item.score>top.score||(item.score===top.score&&item.ts>top.ts)?item:top;
+    },null);
+    var recent=titles.filter(function(item){return item!==best;}).concat(chapters).sort(function(a,b){return b.ts-a.ts;}).slice(0,3);
     return '<section class="mt-paper mt-month-ratings"><header><h2>Мои оценки за месяц</h2><p>'+escapeHtml(new Date(now).toLocaleDateString('ru-RU',{month:'long',year:'numeric'}))+'</p></header>'+
       '<dl class="mt-rating-metrics"><div><dt>Тайтлы</dt><dd>'+titles.length+'</dd></div><div><dt>Главы</dt><dd>'+chapters.length+'</dd></div><div><dt>Средняя по тайтлам</dt><dd>'+mean+'</dd></div></dl>'+
-      (recent.length?'<h3>Последние оценки</h3><div class="mt-personal-rating-list">'+recent.map(function(item){
+      (best?'<button type="button" class="mt-month-best" data-month-rating="'+attrEsc(best.id)+'">'+journeyCover(findManhwa(best.id))+
+        '<span><small>Высшая оценка месяца</small><strong>'+escapeHtml(displayTitle(findManhwa(best.id)))+'</strong></span><b>★ '+Math.round(best.score)+'</b></button>':'')+
+      (recent.length?(winterAppearance()?'<details class="mt-recent-scores"><summary>Другие недавние оценки</summary>':'<h3>Последние оценки</h3>')+'<div class="mt-personal-rating-list">'+recent.map(function(item){
         var chapter=item.chapter!==undefined,score=chapter?composerRatingText(item.score)+'/10':Math.round(item.score)+'/100';
         return '<button type="button" class="mt-ghost-btn" data-month-rating="'+attrEsc(item.id)+'"'+(chapter?' data-month-chapter="'+item.chapter+'" data-month-run="'+item.run+'"':'')+
           '><span>'+escapeHtml(displayTitle(findManhwa(item.id)))+(chapter?'<small>Глава '+item.chapter+'</small>':'')+'</span><b>'+score+'</b></button>';
-      }).join('')+'</div>':'<p>Оценки тайтлов и глав за этот месяц появятся здесь.</p>')+'</section>';
+      }).join('')+'</div>'+(winterAppearance()?'</details>':''):best?'':'<p>Оценки тайтлов и глав за этот месяц появятся здесь.</p>')+'</section>';
   }
 
   var reviewSearch='',reviewsExpanded=false;
@@ -5296,9 +5304,11 @@
   }
   function renderGoals(){
     var ui=state.journeyUI,gs=goalState(),group=ui.goalGroup||'all',LIMIT=Features.GOAL_LIMIT,total=Features.goalOptions.length;
+    var winter=winterAppearance(),rewardFirst=winter&&ui.goalRewardFirst;
     var pips='';for(var i=0;i<LIMIT;i++)pips+='<i class="mt-goal-pip'+(i<gs.active.length?' on':'')+'"></i>';
     var html='<section class="mt-journey-panel mt-goal-overview"><h2>Мои цели</h2><details class="mt-goal-help"><summary>Как это работает</summary><p>Выбери до '+LIMIT+' целей одновременно. Когда цель выполнена, она уходит в список выполненных, а на её место можно взять новую. Учитываются новые результаты после выбора, без дедлайнов. Награда за каждую цель выдаётся один раз.</p></details>'+
       '<div class="mt-goal-slots" role="status"><span class="mt-goal-pips" aria-hidden="true">'+pips+'</span><strong>'+(gs.active.length>LIMIT?'Активных: '+gs.active.length+' (лимит — '+LIMIT+')':'Активных: '+gs.active.length+' / '+LIMIT)+'</strong><span>Выполнено: '+gs.done.size+' из '+total+'</span></div>';
+    if(winter)html+='<progress class="mt-goal-total" aria-label="Выполненные цели" value="'+gs.done.size+'" max="'+total+'"></progress>';
     if(gs.active.length){
       html+='<div class="mt-goal-grid">'+gs.active.map(function(x){var g=x.g,o=x.o,n=Math.min(o.target,new Set(g.earned).size);return '<article class="mt-goal-card selected"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(n===o.target?'ЦЕЛЬ ДОСТИГНУТА ✓':'В ПУТИ')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p><div class="mt-goal-count">'+n+' <span>/ '+o.target+'</span><strong>'+Math.floor(100*n/o.target)+'%</strong></div><progress value="'+n+'" max="'+o.target+'" aria-label="'+o.text+'"></progress><button class="mt-ghost-btn" data-goal-remove="'+o.id+'">Убрать цель</button></article>';}).join('')+'</div>';
     }
@@ -5312,10 +5322,14 @@
       if(!groups.some(function(gr){return gr.id===group;}))group='all';
       html+='<div class="mt-goal-groups" role="group" aria-label="Тип цели">'+groups.map(function(gr){var n=gr.id==='all'?gs.left.length:gs.left.filter(function(o){return o.group===gr.id;}).length;return '<button data-goal-group="'+gr.id+'" aria-pressed="'+(group===gr.id)+'">'+gr.name+' <small>'+n+'</small></button>';}).join('')+'</div>';
       var shown=gs.left.filter(function(o){return group==='all'||o.group===group;}),hidden=0;
-      if(group==='all'&&!ui.goalAll){shown=shown.slice().sort(function(a,b){return a.reward-b.reward;});hidden=Math.max(0,shown.length-6);shown=shown.slice(0,6);}
+      if(winter){
+        html+='<button type="button" id="goal-reward-sort" aria-pressed="'+!!rewardFirst+'">'+winterIcon('coins')+' Сначала крупные награды <span>'+(rewardFirst?'✓':'↓')+'</span></button>';
+        if(rewardFirst)shown.sort(function(a,b){return b.reward-a.reward;});
+      }
+      if(group==='all'&&!ui.goalAll){if(!rewardFirst)shown.sort(function(a,b){return a.reward-b.reward;});hidden=Math.max(0,shown.length-6);shown=shown.slice(0,6);}
       html+='<div class="mt-goal-list">'+shown.map(function(o){
         var grp=Features.goalGroups.find(function(gr){return gr.id===o.group;});
-        return '<article class="mt-goal-card compact"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(grp?grp.name.toUpperCase():'')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p>'+
+        return '<article class="mt-goal-card compact"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(winter?winterIcon(({read:'book',rate:'star',diary:'calendar',library:'bag',taste:'theme'})[o.group]):'')+(grp?grp.name.toUpperCase():'')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p>'+
           (gs.free>0?'<button class="mt-ghost-btn" data-goal-add="'+o.id+'">Выбрать цель</button>':'<button class="mt-ghost-btn" disabled aria-disabled="true">Нет свободных мест</button>')+'</article>';}).join('')+'</div>'+
         (hidden?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="1">Показать все цели · ещё '+hidden+'</button>':(group==='all'&&ui.goalAll&&gs.left.length>6?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="0">Свернуть список</button>':''));
     }
@@ -5742,6 +5756,7 @@
   function renderWinterOverallProgress(progress){
     var claimed=Array.isArray(state.winter.milestones)?state.winter.milestones:[];
     var next=progress.milestones.find(function(m){return progress.percent<m.at;});
+    var left=next?Math.ceil(progress.total*next.at/100)-progress.completed:0;
     var stages=progress.milestones.map(function(m,index){
       var reached=progress.percent>=m.at,paid=claimed.includes(m.at),isNext=next&&next.at===m.at;
       var status=paid?'Награда получена':reached?'Этап достигнут':isNext?'Следующий этап':'Впереди';
@@ -5751,7 +5766,7 @@
       '<div class="mt-winter-overall-head"><div><span class="mt-section-eyebrow">ПУТЬ ЗИМНЕЙ СКАЗКИ</span><h3>'+progress.completed+' из '+progress.total+' целей</h3></div><strong>'+progress.percent+'%</strong></div>'+
       '<div class="mt-winter-overall-track" role="progressbar" aria-label="Общий прогресс зимнего события" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress.percent+'"><span style="width:'+progress.percent+'%"></span></div>'+
       '<p class="mt-winter-path-counts">Подарки '+progress.opened+'/31 <span aria-hidden="true">·</span> Задания '+progress.quests+'/6</p>'+
-      '<details class="mt-winter-path-details"><summary>'+(next?'Этапы · следующая награда на '+next.at+'%':'Все этапы')+'</summary><div class="mt-winter-milestones">'+stages+'</div><p>Награды выдаются один раз. «Хранитель Зимы» считается отдельно.</p></details></section>';
+      '<details class="mt-winter-path-details"><summary>'+(next?'До '+next.at+'% ещё '+left+' '+(left===1?'цель':left<5?'цели':'целей')+' · +'+winterFlakes(next.flakes):'Все этапы')+'</summary><div class="mt-winter-milestones">'+stages+'</div><p>Награды выдаются один раз. «Хранитель Зимы» считается отдельно.</p></details></section>';
   }
   function renderWinterUpcoming(now,w){
     var preview=winterPreview==='valley'?{name:'Снежная долина',theme:'theme-w26-winter',frame:'frame-w26-frost',badge:'badge-w26-snowflake'}:{name:'Новогодняя ночь',theme:'theme-w26-newyear',frame:'frame-w26-garland',badge:'badge-w26-keeper'};
@@ -5808,6 +5823,7 @@
     return '<button type="button" class="mt-winter-back" data-winter-jump="winter-top"><span aria-hidden="true">↑</span> К началу ивента</button>';
   }
   var WINTER_ICON_PATHS={
+    "calendar": "M4 5h16v16H4zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2",
     "snow": "M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.7L7 5m10 14-1-4.3 4-.7M4 14l4 .7L7 19M17 5l-1 4.3 4 .7",
     "gift": "M5 10h14v11H5zM3 6h18v4H3zm9 0v15m0-15H8a2 2 0 1 1 2-2l2 2h4a2 2 0 1 0-2-2l-2 2",
     "coins": "M15 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm1 4a5 5 0 1 1-5 5m-1-11v4m6 5-2 3",
@@ -5836,13 +5852,13 @@
     var n=next?Math.min(progress[next.metric]||0,next.target):0;
     var index=next?Features.winterQuests.indexOf(next):0;
     return '<section class="mt-winter-actions" aria-label="Что сделать сегодня">'+
-      (next?'<article class="mt-winter-next-card"><div class="mt-winter-card-title"><span class="mt-section-eyebrow">БЛИЖАЙШЕЕ ЗАДАНИЕ</span><span class="mt-winter-chip">'+(index===6?'Финал':'Задание '+(index+1)+' из 6')+'</span></div><h3><button type="button" class="mt-winter-text-link mt-winter-next-quest" data-winter-jump="winter-quest-'+next.id+'">'+escapeHtml(next.name)+'</button></h3><div class="mt-winter-next-progress"><progress value="'+n+'" max="'+next.target+'" aria-label="Прогресс ближайшего задания"></progress><small>'+n+' / '+next.target+'</small></div><div class="mt-winter-card-title"><strong>+'+next.xp+' XP · +'+next.xp+' ◈</strong><button type="button" class="mt-winter-text-link" data-winter-jump="winter-quests">Все задания <span aria-hidden="true">→</span></button></div></article>':'<p class="mt-winter-next-card">Все зимние задания выполнены.</p>')+'</section>';
+      (next?'<article class="mt-winter-next-card"><div class="mt-winter-card-title"><span class="mt-section-eyebrow">БЛИЖАЙШЕЕ ЗАДАНИЕ</span><span class="mt-winter-chip">'+(index===6?'Финал':'Задание '+(index+1)+' из 6')+'</span></div><h3><button type="button" class="mt-winter-text-link mt-winter-next-quest" data-winter-jump="winter-quest-'+next.id+'">'+escapeHtml(next.name)+'</button></h3><div class="mt-winter-next-progress"><progress value="'+n+'" max="'+next.target+'" aria-label="Прогресс ближайшего задания"></progress><small>'+n+' / '+next.target+'</small></div><div class="mt-winter-card-title"><strong>+'+next.xp+' XP · +'+next.xp+' ◈</strong><button type="button" class="mt-winter-text-link" data-winter-jump="winter-quests">Все задания <span aria-hidden="true">→</span></button></div></article>':'<div class="mt-winter-next-card mt-winter-finished">'+winterIcon('trophy')+'<strong>Все зимние задания выполнены</strong><button type="button" class="mt-winter-text-link" data-winter-jump="winter-quests">Мои задания →</button></div>')+'</section>';
   }
   function renderWinterHero(date,day,opened){
     var claimed=opened.includes(day);
     return '<header'+(state.journeyUI.section==='archive'?' id="winter-top" tabindex="-1"':'')+' class="mt-winter-hero mt-winter-hero-compact">'+
       '<div class="mt-winter-hero-copy"><span class="mt-section-eyebrow">'+date+'</span><h2>Зимняя <em>сказка</em></h2>'+
-      '<p>31 окно с подарками и шесть заданий за чтение.</p>'+
+      '<p>31 подарок и 6 зимних заданий.</p>'+
       (day?'<button type="button" class="'+(claimed?'mt-ghost-btn':'mt-primary-btn')+' mt-winter-hero-gift" data-winter-open-today'+
         (claimed?'':' aria-label="Открыть подарок за сегодня"')+'>'+winterIcon('gift')+(claimed?'Моя награда':'Открыть подарок')+'</button>':'')+
       '</div><span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/winter-globe.svg" alt=""></span>'+
@@ -6410,6 +6426,12 @@
     document.getElementById('app').querySelectorAll('[data-goal-add]').forEach(function(el){el.addEventListener('click',function(){var d=journeyData(),o=Features.goalOptions.find(function(o){return o.id===el.getAttribute('data-goal-add');});if(!o||d.goals.some(function(g){return g.id===o.id;}))return;
       if(goalState().free<1){showToast('Можно выбрать максимум '+Features.GOAL_LIMIT+' цели. Заверши или убери одну.');return;}
       d.goals.push({id:o.id,started:Date.now(),baseline:Features.goalKeys(state.manhwas,o.metric,goalScoreOf),earned:[]});state.profile.journey=d;saveProfile();render();});});
+    var rewardSort=document.getElementById('goal-reward-sort');
+    if(rewardSort)rewardSort.onclick=function(){
+      state.journeyUI.goalRewardFirst=!state.journeyUI.goalRewardFirst;
+      render();
+      document.getElementById('goal-reward-sort').focus({preventScroll:true});
+    };
     document.getElementById('app').querySelectorAll('[data-goal-all]').forEach(function(el){el.addEventListener('click',function(){state.journeyUI.goalAll=el.getAttribute('data-goal-all')==='1';render();});});
     document.getElementById('app').querySelectorAll('[data-goal-group]').forEach(function(el){el.addEventListener('click',function(){state.journeyUI.goalGroup=el.getAttribute('data-goal-group');state.journeyUI.goalAll=false;render();});});
     document.getElementById('app').querySelectorAll('[data-goal-remove]').forEach(function(el){el.addEventListener('click',function(){if(!window.confirm('Убрать цель? При повторном выборе прогресс начнётся заново.'))return;var d=journeyData();d.goals=d.goals.filter(function(g){return g.id!==el.getAttribute('data-goal-remove');});state.profile.journey=d;saveProfile();render();});});
@@ -7403,6 +7425,34 @@
     });
 
     // Rendering replaces the chip row. Keep the chosen category in view.
+    var medalSearch=app.querySelector('#medal-search');
+    if(medalSearch){
+      var medals=Array.from(app.querySelectorAll('.mt-achievement-grid .mt-achievement-card')).map(function(card){
+        return {card:card,text:Array.from(card.querySelectorAll('h3,p,.mt-achievement-category,.mt-achievement-style-reward strong')).map(function(el){return el.textContent;}).join(' ').toLowerCase().replace(/ё/g,'е')};
+      });
+      function filterMedals(){
+        state.achievementSearch=medalSearch.value;
+        var query=medalSearch.value.trim().toLowerCase().replace(/ё/g,'е'),count=0;
+        medals.forEach(function(item){
+          item.card.hidden=!item.text.includes(query);
+          if(!item.card.hidden)count++;
+        });
+        app.querySelector('.mt-achievement-result-count').textContent='Показано: '+count;
+        var empty=document.getElementById('medal-empty');
+        if(empty)empty.hidden=!!count;
+      }
+      document.getElementById('medal-jump').onclick=function(){
+        medalSearch.focus({preventScroll:true});
+        medalSearch.scrollIntoView({block:'start'});
+      };
+      medalSearch.oninput=filterMedals;
+      document.getElementById('medal-reset').onclick=function(){
+        state.achievementFilter='all';state.achievementCategory='Все категории';state.achievementSearch='';
+        render();
+        document.getElementById('medal-search').focus({preventScroll:true});
+      };
+      filterMedals();
+    }
     var selectedCategory = app.querySelector('[data-achievement-category][aria-pressed=true]');
     if (selectedCategory) {
       var rail = selectedCategory.parentElement;

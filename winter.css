@@ -3064,3 +3064,56 @@ html.mt-winter-site .mt-annual [data-place="3"] {background:#edb18a;color:#40241
 html.mt-winter-site .mt-winner-card .mt-winner-cover {border:1px solid #ffdc9966;box-shadow:0 4px 14px #06182688}
 html.mt-winter-site .mt-feature-dialog:has(#close-award-preview) {background:linear-gradient(155deg,#22435b,#0d2033);border:1px solid #ebc78188}
 html.mt-winter-site .mt-feature-dialog .mt-archive-score {color:#ffda90;font:800 23px var(--w-type)}
+
+/* Winter progress and goals */
+html.mt-winter-site .mt-journey-stage .mt-month-ratings,
+html.mt-winter-site .mt-journey-stage .mt-goal-overview,
+html.mt-winter-site .mt-journey-stage .mt-achievement-passport {
+  border:1px solid #96cbe455;
+  background:linear-gradient(110deg,#102439fa 18%,#132e45e6 63%,#163552bb),url("assets/shop/winter-valley.svg") center 48%/cover;
+}
+html.mt-winter-site .mt-month-ratings header p {font-size:11px;color:#c5e8fc}
+html.mt-winter-site .mt-month-ratings .mt-rating-metrics>div {background:#0b1e33bd;border-color:#accfe63d;padding:9px 3px}
+html.mt-winter-site .mt-month-ratings .mt-rating-metrics dd {color:#dcf4ff;font-size:17px}
+html.mt-winter-site .mt-month-ratings .mt-rating-metrics>div:last-child dd {color:#ffe0a2}
+html.mt-winter-site .mt-month-ratings .mt-rating-metrics dt {color:#c3dfef;font-size:11px}
+html.mt-winter-site .mt-month-ratings>p {margin:10px 0 0;color:#c6e2f1;line-height:1.45}
+.mt-month-best {
+  display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin-top:10px;
+  padding:8px;border:1px solid #edc87e77;border-radius:13px;background:linear-gradient(115deg,#493e2e,#13283f 80%);text-align:left;
+}
+.mt-month-best :is(img,.mt-journey-placeholder) {width:42px;height:58px;object-fit:cover;border-radius:7px}
+.mt-month-best strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:750 14px/1.35 var(--w-type);color:#eff9ff}
+.mt-month-best small {display:block;margin-bottom:3px;font:650 11px/1.25 var(--w-type);color:#ffdc94}
+.mt-month-best b {font:800 16px var(--w-type);color:#ffdd97;white-space:nowrap}
+.mt-medal-search {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+html.mt-winter-site #medal-search {width:100%;min-width:0;margin:0;padding:10px;font-size:16px;border:1px solid #91c6e064;background:#0e2235;border-radius:12px;color:#e3f6ff}
+html.mt-winter-site :is(#medal-reset,#goal-reward-sort) {min-height:44px;padding:7px 10px;border-radius:12px;border:1px solid #90c6df69;background:#142b40;color:#c8ebff;font:700 12px/1.35 var(--w-type)}
+.mt-achievement-grid .mt-achievement-card[hidden] {display:none!important}
+#medal-empty {margin:0;color:#c9e6f4;font-size:13px}
+html.mt-winter-site .mt-journey-stage :is(.mt-goal-overview,.mt-goal-library) {padding:14px}
+html.mt-winter-site .mt-journey-stage :is(.mt-goal-overview,.mt-goal-library)>h2 {font-size:20px}
+.mt-goal-total {display:block;appearance:none;width:100%;height:6px;border:0;border-radius:5px;overflow:hidden;background:#365469}
+.mt-goal-total::-webkit-progress-bar {background:#365469}
+.mt-goal-total::-webkit-progress-value {background:linear-gradient(90deg,#89d5ff,#ffe19c)}
+.mt-goal-total::-moz-progress-bar {background:linear-gradient(90deg,#89d5ff,#ffe19c)}
+html.mt-winter-site #goal-reward-sort {display:flex;align-items:center;gap:8px;width:100%;margin-bottom:10px}
+#goal-reward-sort span {margin-left:auto;font-size:16px}
+html.mt-winter-site #goal-reward-sort[aria-pressed=true] {border-color:#f8d182;background:#413728;color:#ffe1a3}
+#goal-reward-sort svg,.mt-goal-compact-top svg {width:17px;height:17px;flex:none}
+html.mt-winter-site .mt-goal-compact-top .mt-section-eyebrow {display:inline-flex;align-items:center;gap:5px;color:#b9e6fa}
+html.mt-winter-site .mt-journey-stage .mt-goal-compact-top {align-items:center}
+html.mt-winter-site .mt-journey-stage .mt-goal-card.compact {padding:12px}
+html.mt-winter-site .mt-journey-stage .mt-goal-card.compact h3 {font-size:17px}
+html.mt-winter-site .mt-journey-stage .mt-goal-card.compact p {margin:4px 0 10px}
+html.mt-winter-site .mt-journey-stage .mt-goal-groups {gap:5px}
+html.mt-winter-site .mt-journey-stage .mt-goal-groups button {font-size:12px;min-height:44px}
+.mt-winter-finished {display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.mt-winter-finished svg {width:22px;height:22px;color:#ffdd99}
+.mt-winter-finished button {min-height:44px}
+.mt-winter-path-details summary .mt-winter-flakes {color:#ffe1a5}
+
+html.mt-winter-site #medal-jump {display:block;min-height:44px;background:transparent;border:0;padding:0;color:#a8e1ff;font:750 13px var(--w-type)}
+#medal-search {scroll-margin-top:106px}
+.mt-recent-scores summary {padding:14px 0 8px;min-height:44px;color:#c6e7fa;font:700 13px var(--w-type);cursor:pointer}
+.mt-recent-scores summary::marker {color:#ffd994}
