@@ -3774,9 +3774,11 @@
       fraction:unlocked ? 1 : Math.min(1,Math.max(0,current / target)), unlocked:unlocked};
   }
 
+  function achievementDate(stamp) {
+    return typeof stamp === 'number' && stamp > 1 ? new Date(stamp).toLocaleDateString('ru-RU') : '';
+  }
   function achievementCard(a, p, compact) {
-    var stamp = state.unlockedAchievements[a.id];
-    var date = typeof stamp === 'number' && stamp > 1 ? new Date(stamp).toLocaleDateString('ru-RU') : '';
+    var date = achievementDate(state.unlockedAchievements[a.id]);
     var status = p.unlocked ? 'Получено' + (date ? ' · ' + date : '') : (p.fraction === 1 ? 'Условие выполнено' : (p.measured ? p.current + ' / ' + p.target : 'Ещё впереди'));
     var reward= a.reward ? Features.shopItem(a.reward) : null;
     var rewardHtml=reward?'<div class="mt-achievement-style-reward"><img src="'+escapeHtml(reward.image)+'" alt="" loading="lazy"><span><small>НАГРАДА ЗА ДОСТИЖЕНИЕ</small><strong>'+escapeHtml(reward.name)+'</strong></span></div>':'';
@@ -3793,14 +3795,14 @@
     var next = rows.filter(function (r) { return !r.p.unlocked && r.p.measured && r.p.fraction > 0 && r.p.fraction < 1; }).sort(function (a,b) { return b.p.fraction-a.p.fraction || a.p.target-b.p.target; }).slice(0,3);
     if (!next.length) next = rows.filter(function (r) { return !r.p.unlocked; }).slice(0,3);
     var earnedXp = unlocked.reduce(function (sum,r) { return sum+r.a.xp; },0);
-    var html = '<section class="mt-achievement-page"><header class="mt-header"><div class="mt-section-eyebrow">ТВОЙ ПУТЬ В ИСТОРИЯХ</div><h1 class="mt-page-title">Коллекция достижений</h1></header><div class="mt-list">' +
-      '<section class="mt-achievement-passport"><div><span class="mt-section-eyebrow">ПАСПОРТ ЧИТАТЕЛЯ</span><h2>Каждая история<br><em>делает тебя сильнее.</em></h2><p>' + unlocked.length + ' из ' + rows.length + ' наград · ' + earnedXp + ' XP за достижения</p></div><div class="mt-achievement-ring" style="--progress:' + percent + '%"><strong>' + percent + '<small>%</small></strong><span>коллекции</span></div></section>' + renderRankPanel();
+    var html = '<section class="mt-achievement-page"><div class="mt-list">' +
+      '<section class="mt-achievement-passport"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ НАГРАД</span><h2>' + unlocked.length + ' <span>из ' + rows.length + '</span></h2><p>+' + earnedXp + ' XP за достижения</p></div><div class="mt-achievement-ring" style="--progress:' + percent + '%"><strong>' + percent + '<small>%</small></strong><span>коллекции</span></div></section>' + renderRankPanel();
     if (unlocked.length) {
-      html += '<div class="mt-achievement-heading"><h2>Последние награды</h2><span>Твоя витрина</span></div><div class="mt-achievement-showcase">' + unlocked.slice().sort(function (a,b) { return Number(state.unlockedAchievements[b.a.id])-Number(state.unlockedAchievements[a.a.id]); }).slice(0,3).map(function (r) {
-        return '<div><span class="mt-achievement-medal" aria-hidden="true">' + r.a.icon + '</span><strong>' + escapeHtml(r.a.name) + '</strong><small>✓ Получено</small></div>';
+      html += '<div class="mt-achievement-heading"><h2>Последние награды</h2></div><div class="mt-achievement-showcase">' + unlocked.slice().sort(function (a,b) { return Number(state.unlockedAchievements[b.a.id])-Number(state.unlockedAchievements[a.a.id]); }).slice(0,3).map(function (r) {
+        return '<div><span class="mt-achievement-medal" aria-hidden="true">' + r.a.icon + '</span><strong>' + escapeHtml(r.a.name) + '</strong><small>✓ ' + (achievementDate(state.unlockedAchievements[r.a.id]) || 'Получено') + '</small></div>';
       }).join('') + '</div>';
     }
-    if (next.length) html += '<div class="mt-achievement-heading"><h2>Следующие цели</h2><span>Ближе, чем кажется</span></div><div class="mt-achievement-next">' + next.map(function (r) { return achievementCard(r.a,r.p,true); }).join('') + '</div>';
+    if (next.length) html += '<div class="mt-achievement-heading"><h2>Следующие цели</h2></div><div class="mt-achievement-next">' + next.map(function (r) { return achievementCard(r.a,r.p,true); }).join('') + '</div>';
     html += '<div class="mt-achievement-heading"><h2>Все достижения</h2><span>Всего: ' + rows.length + '</span></div>' +
       '<div class="mt-achievement-filters" role="group" aria-label="Статус достижения">' + [['all','Все'],['locked','Впереди'],['earned','Получены']].map(function (f) {
         return '<button data-achievement-filter="' + f[0] + '" aria-pressed="' + (state.achievementFilter === f[0]) + '">' + f[1] + '</button>';
@@ -5184,14 +5186,14 @@
   function renderGoals(){
     var ui=state.journeyUI,gs=goalState(),group=ui.goalGroup||'all',LIMIT=Features.GOAL_LIMIT,total=Features.goalOptions.length;
     var pips='';for(var i=0;i<LIMIT;i++)pips+='<i class="mt-goal-pip'+(i<gs.active.length?' on':'')+'"></i>';
-    var html='<section class="mt-journey-panel"><div class="mt-section-eyebrow">ТВОЙ ТЕМП</div><h2>Маленькие шаги, большие истории</h2><details class="mt-goal-help"><summary>Как это работает</summary><p>Выбери до '+LIMIT+' целей одновременно. Когда цель выполнена, она уходит в список выполненных, а на её место можно взять новую. Учитываются новые результаты после выбора, без дедлайнов. Награда за каждую цель выдаётся один раз.</p></details>'+
+    var html='<section class="mt-journey-panel mt-goal-overview"><h2>Мои цели</h2><details class="mt-goal-help"><summary>Как это работает</summary><p>Выбери до '+LIMIT+' целей одновременно. Когда цель выполнена, она уходит в список выполненных, а на её место можно взять новую. Учитываются новые результаты после выбора, без дедлайнов. Награда за каждую цель выдаётся один раз.</p></details>'+
       '<div class="mt-goal-slots" role="status"><span class="mt-goal-pips" aria-hidden="true">'+pips+'</span><strong>'+(gs.active.length>LIMIT?'Активных: '+gs.active.length+' (лимит — '+LIMIT+')':'Активных: '+gs.active.length+' / '+LIMIT)+'</strong><span>Выполнено: '+gs.done.size+' из '+total+'</span></div>';
     if(gs.active.length){
-      html+='<div class="mt-goal-grid">'+gs.active.map(function(x){var g=x.g,o=x.o,n=Math.min(o.target,new Set(g.earned).size);return '<article class="mt-goal-card selected"><span class="mt-section-eyebrow">'+(n===o.target?'ЦЕЛЬ ДОСТИГНУТА ✓':'В ПУТИ')+'</span><h3>'+o.name+'</h3><p>'+o.text+'</p><div class="mt-goal-reward">Награда: +'+o.reward+' XP · +'+o.reward+' монет</div><div class="mt-goal-count">'+n+' <span>/ '+o.target+'</span></div><progress value="'+n+'" max="'+o.target+'" aria-label="'+o.text+'"></progress><button class="mt-ghost-btn" data-goal-remove="'+o.id+'">Убрать цель</button></article>';}).join('')+'</div>';
+      html+='<div class="mt-goal-grid">'+gs.active.map(function(x){var g=x.g,o=x.o,n=Math.min(o.target,new Set(g.earned).size);return '<article class="mt-goal-card selected"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(n===o.target?'ЦЕЛЬ ДОСТИГНУТА ✓':'В ПУТИ')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p><div class="mt-goal-count">'+n+' <span>/ '+o.target+'</span><strong>'+Math.floor(100*n/o.target)+'%</strong></div><progress value="'+n+'" max="'+o.target+'" aria-label="'+o.text+'"></progress><button class="mt-ghost-btn" data-goal-remove="'+o.id+'">Убрать цель</button></article>';}).join('')+'</div>';
     }
     if(gs.free>0&&gs.left.length)html+='<div class="mt-goal-free" role="status"><strong>'+(gs.free===1?'Есть 1 свободное место':'Свободных мест: '+gs.free)+'</strong><span>Выбери новую цель из списка ниже.</span></div>';
     html+='</section>';
-    html+='<section class="mt-journey-panel mt-goal-library"><div class="mt-section-eyebrow">НОВЫЕ ЦЕЛИ</div><h2>Выбери следующую</h2>';
+    html+='<section class="mt-journey-panel mt-goal-library"><h2>Новые цели</h2>';
     if(!gs.left.length){
       html+='<div class="mt-event-empty"><strong>Ты выполнил все цели!</strong><p>Новые цели появятся в следующих обновлениях.</p></div>';
     }else{
@@ -5202,7 +5204,7 @@
       if(group==='all'&&!ui.goalAll){shown=shown.slice().sort(function(a,b){return a.reward-b.reward;});hidden=Math.max(0,shown.length-6);shown=shown.slice(0,6);}
       html+='<div class="mt-goal-list">'+shown.map(function(o,index){
         var grp=Features.goalGroups.find(function(gr){return gr.id===o.group;});
-        return '<article class="mt-goal-card compact"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(grp?grp.name.toUpperCase():'')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · '+o.reward+' ◈</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p>'+
+        return '<article class="mt-goal-card compact"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(grp?grp.name.toUpperCase():'')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p>'+
           (gs.free>0?'<button class="'+(index===0?'mt-primary-btn':'mt-ghost-btn')+'" data-goal-add="'+o.id+'">Выбрать цель</button>':'<button class="mt-ghost-btn" disabled aria-disabled="true">Нет свободных мест</button>')+'</article>';}).join('')+'</div>'+
         (hidden?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="1">Показать все цели · ещё '+hidden+'</button>':(group==='all'&&ui.goalAll&&gs.left.length>6?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="0">Свернуть список</button>':''));
     }
@@ -7262,6 +7264,12 @@
       };
     });
 
+    // Rendering replaces the chip row. Keep the chosen category in view.
+    var selectedCategory = app.querySelector('[data-achievement-category][aria-pressed=true]');
+    if (selectedCategory) {
+      var rail = selectedCategory.parentElement;
+      rail.scrollLeft = selectedCategory.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - selectedCategory.offsetWidth) / 2;
+    }
     app.querySelectorAll('[data-achievement-filter]').forEach(function (btn) {
       btn.addEventListener('click', function () { state.achievementFilter = btn.getAttribute('data-achievement-filter'); render(); });
     });
