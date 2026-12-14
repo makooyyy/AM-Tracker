@@ -407,6 +407,9 @@ async function main() {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       await page.locator('.mt-winter-masthead [data-winter-tab="profile"]').click();
       assert.equal(await page.locator('.mt-winter-profile-stats > div').count(),4);
+      assert.equal(await page.locator('.mt-score-band').count(),4);
+      assert.equal(await page.locator('.mt-ice-rank progress').count(),1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       const winterArt=await page.evaluate(async()=>{
         const items=AMFeatures.shopItems.filter(item=>/^(w26_|advent_|winter-shop)/.test(item.eventOnly||''));
         await Promise.all(items.map(item=>{const image=new Image();image.src=item.image;return image.decode();}));
@@ -550,12 +553,16 @@ async function main() {
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
 
+      await page.locator('[data-shop-scope="winter"]').click();
+      assert.equal(await page.locator('.mt-shop-grid .mt-shop-item').count(),27);
+      await page.locator('[data-shop-scope="all"]').click();
       const search=page.getByRole('searchbox',{name:'Название украшения'});
       await search.fill('Кофейная пауза');
       await search.press('Enter');
       const coffee=page.locator('.mt-shop-grid .mt-shop-item');
       assert.equal(await coffee.count(),1);
       await coffee.getByRole('button',{name:'Примерить'}).click();
+      assert.ok(await page.locator('#shop-try-on:modal').isVisible());
       assert.match(await page.locator('.mt-shop-fitting').evaluate(el=>getComputedStyle(el).backgroundImage),/profile\/theme-coffee\.svg/);
       await page.locator('#shop-preview-clear').click();
       await search.fill('Ледяной ореол');
