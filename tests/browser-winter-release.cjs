@@ -234,44 +234,39 @@ async function main() {
       assert.ok(await page.locator('#library-add-sheet[open]').isVisible());
       await page.locator('#cancel-add-manhwa').click();
       await page.locator('#toggle-search').click();
+      await page.locator('.mt-sort-picker summary').click();
       await page.locator('[data-sort="title"]').click();
       await page.locator('#library-layout').click();
       assert.ok(await page.locator('#library-titles.mt-library-list').isVisible());
       assert.equal(await page.locator('#library-titles [data-library-rate]').count(),0);
       await page.locator('#library-layout').click();
       await page.locator('.mt-library-menu summary').first().click();
-      const resume=page.locator('.mt-winter-resume [data-library-rate="qa-diary"]');
-      await resume.click();
+      assert.equal(await page.locator('[data-library-rate],.mt-winter-resume').count(),0);
+      await page.locator('#library-menu-close').click();
+      await page.locator('#toggle-search').click();
+      const card=page.locator('#library-titles .mt-grid-card').filter({has:page.locator('.mt-cover[data-open-id="qa-diary"]')});
+      assert.match(await card.locator('.mt-cover-meta').innerText(),/Читаю.*Не оценено/s);
+      await card.locator('.mt-cover').click();
+      await page.locator('[data-detail-section="journal"]').click();
+      await page.locator('#journal-quick').click();
       await page.locator('#chapter-quick-dialog[open]').waitFor();
-
+      await page.locator('#chapter-number').fill('12.5');
       assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'');
       await page.locator('#chapter-rating-exact').fill('8,7');
       await page.locator('#chapter-rating-exact').press('Tab');
       assert.equal(await page.locator('#chapter-rating').inputValue(),'8.7');
       await page.locator('#chapter-sheet-close').click();
-      await page.waitForFunction(() => document.activeElement?.hasAttribute('data-library-resume'));
-      assert.match(await resume.innerText(),/Продолжить черновик/);
-      const card=page.locator('#library-titles .mt-grid-card').filter({has:page.locator('.mt-cover[data-open-id="qa-diary"]')});
-      assert.equal(await page.locator('#library-titles [data-library-rate]').count(),0);
-      assert.match(await card.locator('.mt-cover-meta').innerText(),/Читаю.*Не оценено/s);
-      await resume.click();
-      await page.locator('#chapter-quick-dialog[open]').waitFor();
-      assert.equal(await page.locator('#chapter-number').inputValue(), '12.5');
+      await page.waitForFunction(()=>document.activeElement?.id==='journal-quick');
+      await page.locator('#journal-quick').click();
+      assert.equal(await page.locator('#chapter-number').inputValue(),'12.5');
       assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'8,7');
       await page.getByText('Без оценки · только заметка',{exact:true}).click();
       await page.locator('.mt-quick-notes summary').click();
       await page.locator('[data-quick-note="1"]').click();
       await page.locator('#chapter-form button[type="submit"]:not([name])').click();
-      await resume.waitFor();
-      assert.match(await resume.innerText(),/Оценить главу 13,5/);
-      await page.waitForFunction(() => document.activeElement?.hasAttribute('data-library-resume'));
-      await page.locator('.mt-library-menu summary').first().click();
-      await page.locator('#toggle-search').click();
-      await card.locator('.mt-cover').click();
-
-      const continued=page.locator('[data-title-continue]');
-      assert.equal(await continued.evaluate(button=>getComputedStyle(button).whiteSpace),'nowrap');
-      assert.ok(await continued.evaluate(button=>button.scrollWidth<=button.clientWidth+1));
+      await page.locator('#chapter-quick-dialog[open]').waitFor({state:'hidden'});
+      await page.locator('[data-detail-section="rating"]').click();
+      assert.equal(await page.locator('[data-title-continue],.mt-title-reading-panel').count(),0);
       assert.equal(await page.locator('[data-slider-crit][data-unrated]').count(),5);
       assert.equal(await page.locator('.mt-radar-panel > svg').count(),0);
       assert.equal(await page.locator('.mt-title-criteria-edit [data-delete-crit]').count(),0);
@@ -283,7 +278,7 @@ async function main() {
       assert.ok(await addCriterion.evaluate(button=>button.compareDocumentPosition(document.querySelector('.mt-emotion-panel')) & Node.DOCUMENT_POSITION_FOLLOWING));
       assert.ok(await review.isVisible());
       await review.fill('Тестовая рецензия');
-      for(const button of [continued,addCriterion,page.locator('#finish-rating-review-btn')]) {
+      for(const button of [addCriterion,page.locator('#finish-rating-review-btn')]) {
         assert.match(await button.evaluate(el=>getComputedStyle(el).backgroundImage),/^radial-gradient.*linear-gradient/);
       }
       await impression.locator('summary').click();
@@ -312,6 +307,7 @@ async function main() {
       assert.ok(await page.locator('[data-detail-panel="info"]').isHidden());
       await page.locator('.mt-title-actions-menu summary').click();
       await page.locator('[data-detail-section="info"]').click();
+      assert.equal(await page.locator('.mt-title-actions-menu[open]').count(),0);
       assert.ok(await page.locator('#notes-textarea').isVisible());
       await page.locator('[data-detail-section="rating"]').click();
       if(width===320){
@@ -346,11 +342,10 @@ async function main() {
       assert.equal(await page.locator('#journal-list article').count(),1);
       assert.match(await page.locator('#journal-list').innerText(),/Глава 12.5/);
       await page.locator('#back-btn').click();
-      assert.ok(await page.locator('.mt-title-reading-panel').isVisible());
+      assert.ok(await page.locator('[data-detail-panel="rating"]').isVisible());
       await page.locator('.mt-title-actions-menu summary').click();
-      const csv=page.waitForEvent('download');
-      await page.locator('[data-title-csv]').click();
-      assert.match((await csv).suggestedFilename(),/.csv$/);
+      const [csv]=await Promise.all([page.waitForEvent('download'),page.locator('[data-title-csv]').click()]);
+      assert.match(csv.suggestedFilename(),/\.csv$/);
       await page.locator('#back-btn').click();
       await page.evaluate(()=>{
         const title=e2e.state.manhwas.find(m=>m.title==='Альбом 1');
@@ -376,9 +371,10 @@ async function main() {
       assert.equal(await page.locator('.mt-title-criteria svg').count(),1);
       assert.equal(await page.locator('.mt-title-criteria .mt-bar-row').count(),5);
       await page.getByText('Критерии · из 10', {exact:true}).waitFor();
-      assert.match(await page.locator('.mt-title-reading-panel').innerText(),/Глава 47 из 120/);
-      await page.locator('[data-title-rate]').click();
-      assert.equal(await page.locator('#chapter-number').inputValue(),'48');
+      assert.equal(await page.locator('.mt-title-reading-panel,[data-title-continue]').count(),0);
+      await page.locator('[data-detail-section="journal"]').click();
+      await page.locator('#journal-quick').click();
+      await page.locator('#chapter-quick-dialog[open]').waitFor();
       await page.locator('#chapter-sheet-close').click();
       await page.locator('.mt-title-v2-tabs [data-detail-section="journal"]').click();
       assert.ok(await page.locator('.mt-title-card-hero').isVisible());
@@ -504,8 +500,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v142.*Зимняя сказка, оценки и рецензии/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v142');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v143.*Библиотека, добавление и поиск/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v143');
       const changelogSearch=page.locator('#changelog-search');
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
@@ -655,7 +651,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v142.*Зимняя сказка, оценки и рецензии/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v143.*Библиотека, добавление и поиск/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();

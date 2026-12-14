@@ -60,20 +60,24 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#season-settings-open').click();
     await page.locator('[data-appearance="classic"]').click();
     assert.equal(await page.locator('html.mt-halloween-site').count(),0);
+    await page.locator('#data-status').filter({hasText:'Сохранено на устройстве'}).waitFor({state:'attached'});
     await page.reload();await page.locator('[data-tab="profile"]').click();
     assert.equal(await page.locator('html.mt-halloween-site').count(),0);
     await page.locator('#account-settings-open').click();
     await page.locator('[data-appearance="halloween"]').click();
     await page.clock.setFixedTime(new Date(2026,10,5,12));
+    await page.locator('#data-status').filter({hasText:'Сохранено на устройстве'}).waitFor({state:'attached'});
     await page.reload();assert.equal(await page.locator('html.mt-halloween-site').count(),1);
     await page.locator('#season-settings-open').click();
     await page.locator('[data-appearance="halloween"]').scrollIntoViewIfNeeded();
     await page.screenshot({path:path.join(root,'test-results','season-settings.png'),animations:'disabled'});
     await page.locator('[data-appearance="auto"]').click();assert.equal(await page.locator('html.mt-halloween-site').count(),0);
+    await page.locator('#data-status').filter({hasText:'Сохранено на устройстве'}).waitFor({state:'attached'});
     await page.reload();assert.equal(await page.locator('html.mt-halloween-site').count(),0);
 
     /* Winter auto mode must use the same complete skin as manual Winter. */
     await page.clock.setFixedTime(new Date(2026,11,15,12));
+    await page.locator('#data-status').filter({hasText:'Сохранено на устройстве'}).waitFor({state:'attached'});
     await page.reload();
     assert.equal(await page.locator('html.mt-winter-site').count(),1,'auto appearance selects the unified winter skin in winter season');
     assert.equal(await page.locator('html.mt-skin-glow').count(),0,'winter uses its own styles');
