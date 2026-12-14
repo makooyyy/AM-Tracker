@@ -379,7 +379,7 @@ test('achievement progress measures targets, preserves earned medals and never g
   progress = a.achievementProgress(collection,a.achievementMetrics());
   assert.equal(progress.current,10); assert.equal(progress.unlocked,true);
   const xp = a.state.totalXp, medals = JSON.stringify(a.state.unlockedAchievements);
-  assert.match(a.renderAchievementsTab(), /ПАСПОРТ ЧИТАТЕЛЯ/);
+  assert.match(a.renderAchievementsTab(), /КОЛЛЕКЦИЯ НАГРАД.*1 <span>из \d+<\/span>.*15 XP за достижения/);
   assert.equal(a.state.totalXp,xp); assert.equal(JSON.stringify(a.state.unlockedAchievements),medals);
   a.state.achievementFilter='earned'; a.state.achievementCategory='Библиотека';
   assert.match(a.renderAchievementsTab(), /Показано: 1/);

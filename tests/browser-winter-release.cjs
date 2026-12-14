@@ -500,8 +500,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v143.*Библиотека, добавление и поиск/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v143');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v144.*Достижения, цели и зимняя гирлянда/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v144');
       const changelogSearch=page.locator('#changelog-search');
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
@@ -514,6 +514,29 @@ async function main() {
       await page.locator('#changelog-back-btn').click();
       await page.getByRole('button',{name:'Достижения',exact:true}).click();
       assert.ok(await page.locator('.mt-achievement-page').isVisible());
+      assert.ok(await page.evaluate(async()=>{
+        const garland=getComputedStyle(document.documentElement).getPropertyValue('--winter-garland');
+        const image=new Image();
+        image.src=garland.split('"')[1];
+        await image.decode();
+        return garland.includes('round no-repeat');
+      }));
+      const ring=page.locator('.mt-achievement-ring');
+      assert.equal(await ring.evaluate(el=>getComputedStyle(el,'::before').backgroundColor),'rgb(19, 40, 59)');
+      assert.ok(await ring.evaluate(el=>!getComputedStyle(el).boxShadow.includes('inset')));
+      assert.match(await page.locator('.mt-achievement-categories').evaluate(el=>getComputedStyle(el).scrollbarColor),/119, 173, 203/);
+      assert.match(await page.locator('.mt-achievement-grid .mt-achievement-card:not(.earned) .mt-achievement-medal').first().evaluate(el=>getComputedStyle(el).backgroundImage),/55, 104, 134/);
+      const lastCategory=page.locator('[data-achievement-category]').last();
+      await lastCategory.click();
+      assert.ok(await lastCategory.evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
+      await page.locator('[data-achievement-category]').first().click();
+      await page.locator('[data-journey-section="goals"]').click();
+      await page.locator('[data-goal-add]').first().click();
+      assert.equal(await page.locator('.mt-goal-pip.on').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(156, 223, 255)');
+      assert.equal(await page.locator('.mt-goal-count strong').first().innerText(),'0%');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      page.once('dialog',d=>d.accept());
+      await page.locator('[data-goal-remove]').last().click();
       await page.locator('[data-tab="profile"]').click();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       await page.evaluate(()=>{e2e.state.totalXp=0;e2e.state.winter.coins=0;e2e.render();});
@@ -651,7 +674,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v143.*Библиотека, добавление и поиск/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v144.*Достижения, цели и зимняя гирлянда/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
