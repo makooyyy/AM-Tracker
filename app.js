@@ -811,6 +811,12 @@
     return (total / criteria.length) * 10;
   }
 
+  function winterScoreTone(value) {
+    if (value === null) return "unrated";
+    var rounded = Math.round(value);
+    return rounded >= 90 ? "gold" : rounded >= 75 ? "mint" : rounded >= 50 ? "amber" : "coral";
+  }
+
   function scoreColor(v) {
     if (v === null || v === undefined) return "#7C7A7C";
     if (v < 50) return "#D9838F";
@@ -1920,6 +1926,21 @@
         '" stroke="#FFFFFF" stroke-opacity="0.10" />';
     });
 
+    // Split each sector along its edge midpoint, keeping the score outline exact.
+    if (opts.inTitle) {
+      var origin = [center, center];
+      svg += '<g class="mt-ice-facets" aria-hidden="true">';
+      valuePoints.forEach(function (p,i) {
+        var next = valuePoints[(i+1)%n];
+        var mid = [(p[0]+next[0])/2, (p[1]+next[1])/2];
+        var ridge = [(mid[0]+center)/2, (mid[1]+center)/2];
+        svg += '<polygon points="'+toPolygon([origin,p,ridge])+'"/>' +
+          '<polygon points="'+toPolygon([p,next,ridge])+'"/>' +
+          '<polygon points="'+toPolygon([origin,ridge,next])+'"/>';
+      });
+      svg += '</g>';
+    }
+
     svg += '<polygon points="' + toPolygon(valuePoints) + '" fill="' + fill +
       '" fill-opacity="0.30" stroke="' + fill + '" stroke-width="2" />';
 
@@ -1930,7 +1951,7 @@
 
     criteria.forEach(function (c, i) {
       var angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-      var lx = center + (maxR + 20) * Math.cos(angle);
+      var lx = center + (maxR + (opts.inTitle ? 29 : 20)) * Math.cos(angle);
       var ly = center + (maxR + 20) * Math.sin(angle);
       var label = c.name.length > 10 ? c.name.slice(0, 9) + "…" : c.name;
       var dy = opts.showValues ? -7 : 0;
@@ -2920,6 +2941,7 @@
 
     if (list.length > 0) {
       html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'">';
+      var winterCovers = winterAppearance();
       list.forEach(function (m, gridIdx) {
         var avg = ratedScore(m);
         var st = statusById(m.status);
@@ -2939,7 +2961,7 @@
           (m.coverUrl ? "" : coverArtPlaceholder(m)) +
           (isRockBottom ? '<div class="mt-cover-top-row"><span class="mt-cover-worst" title="Оценено на дно по всем критериям">🤮</span></div>' : "") +
           (isWinnerTitle ? '<span class="mt-cover-trophy">🏆</span>' : "") +
-          (avg === null ? '' : '<span class="mt-cover-score" style="border-color:' + scoreColor(avg) + ";color:" + scoreColor(avg) + '">' + Math.round(avg) + "</span>") +
+          (avg === null ? '' : '<span class="mt-cover-score" ' + (winterCovers ? 'data-tone="'+winterScoreTone(avg)+'"' : 'style="border-color:' + scoreColor(avg) + ';color:' + scoreColor(avg) + '"') + '>' + Math.round(avg) + "</span>") +
           "</button>" +
           '<div class="mt-cover-title" data-open-id="' + m.id + '">' + escapeHtml(title) + "</div>" +
           '<div class="mt-cover-meta"><span class="mt-library-status" style="--status-color:'+st.color+'">'+st.label+'</span><span class="mt-cover-extra">'+ty.label+'</span>'+(avg===null?'<span class="mt-cover-extra">Не оценено</span>':'')+'</div>'+
@@ -3422,10 +3444,10 @@
   function renderWinterRatingSummary(m,score,historical){
     var external=(m.catalogInfo||{}).averageScore;
     var knownExternal=Number.isFinite(external)&&external>0&&external<=100;
-    return '<section class="mt-title-rating-summary"><div class="mt-title-score-local"><strong>'+(score===null?'Без оценки':composerRatingText(score))+'</strong><span>'+
+    return '<section class="mt-title-rating-summary" data-tone="'+winterScoreTone(score)+'"><div class="mt-title-score-local"><strong>'+(score===null?'Без оценки':composerRatingText(score))+'</strong><span>'+
       (historical?'Прошлая оценка':'Твоя оценка')+(score!==null?' из 100':'')+'</span>'+
       (score!==null?'<div class="mt-title-stars" style="--score-fill:'+score+'%" aria-hidden="true">★★★★★<span>★★★★★</span></div>':'')+'</div>'+
-      '<div class="mt-title-score-external"><span>AniList</span><strong>'+(knownExternal?composerRatingText(external):'—')+'</strong><span>Оценка сообщества'+(knownExternal?' из 100':'')+'</span></div></section>';
+      '<div class="mt-title-score-external"><span>AniList</span><div><strong>'+(knownExternal?composerRatingText(external):'—')+'</strong>'+(knownExternal?' / 100':'')+'</div></div></section>';
   }
   function renderWinterTitleRatingExtras(m){
     var meta=m.catalogInfo||{};

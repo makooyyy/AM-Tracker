@@ -361,6 +361,11 @@ async function main() {
       assert.equal(await page.locator('.mt-title-card-hero h1').innerText(),'Альбом 1');
       assert.equal(await page.locator('.mt-title-score-local strong').innerText(),'95');
       assert.equal(await page.locator('.mt-title-score-external strong').innerText(),'84');
+      assert.equal(await page.locator('.mt-title-rating-summary').getAttribute('data-tone'),'gold');
+      assert.ok(await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.mt-title-score-local strong')).fontSize) >
+        parseFloat(getComputedStyle(document.querySelector('.mt-title-score-external strong')).fontSize)));
+      assert.equal(await page.locator('.mt-title-criteria .mt-ice-facets polygon').count(),15);
+      assert.equal(await page.locator('.mt-title-card-hero').evaluate(el=>getComputedStyle(el,'::before').content),'none');
       const toolbar=await page.locator('.mt-title-card-toolbar').boundingBox();
       const cover=await page.locator('.mt-title-card-cover').boundingBox();
       assert.ok(toolbar.y+toolbar.height<=cover.y);
@@ -500,8 +505,8 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v144.*Достижения, цели и зимняя гирлянда/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v144');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v145.*Зимняя библиотека и премия/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v145');
       const changelogSearch=page.locator('#changelog-search');
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
@@ -676,7 +681,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v144.*Достижения, цели и зимняя гирлянда/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v145.*Зимняя библиотека и премия/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
