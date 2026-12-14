@@ -5202,10 +5202,10 @@
       html+='<div class="mt-goal-groups" role="group" aria-label="Тип цели">'+groups.map(function(gr){var n=gr.id==='all'?gs.left.length:gs.left.filter(function(o){return o.group===gr.id;}).length;return '<button data-goal-group="'+gr.id+'" aria-pressed="'+(group===gr.id)+'">'+gr.name+' <small>'+n+'</small></button>';}).join('')+'</div>';
       var shown=gs.left.filter(function(o){return group==='all'||o.group===group;}),hidden=0;
       if(group==='all'&&!ui.goalAll){shown=shown.slice().sort(function(a,b){return a.reward-b.reward;});hidden=Math.max(0,shown.length-6);shown=shown.slice(0,6);}
-      html+='<div class="mt-goal-list">'+shown.map(function(o,index){
+      html+='<div class="mt-goal-list">'+shown.map(function(o){
         var grp=Features.goalGroups.find(function(gr){return gr.id===o.group;});
         return '<article class="mt-goal-card compact"><div class="mt-goal-compact-top"><span class="mt-section-eyebrow">'+(grp?grp.name.toUpperCase():'')+'</span><span class="mt-goal-compact-reward">+'+o.reward+' XP · +'+o.reward+' монет</span></div><h3>'+o.name+'</h3><p>'+o.text+'</p>'+
-          (gs.free>0?'<button class="'+(index===0?'mt-primary-btn':'mt-ghost-btn')+'" data-goal-add="'+o.id+'">Выбрать цель</button>':'<button class="mt-ghost-btn" disabled aria-disabled="true">Нет свободных мест</button>')+'</article>';}).join('')+'</div>'+
+          (gs.free>0?'<button class="mt-ghost-btn" data-goal-add="'+o.id+'">Выбрать цель</button>':'<button class="mt-ghost-btn" disabled aria-disabled="true">Нет свободных мест</button>')+'</article>';}).join('')+'</div>'+
         (hidden?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="1">Показать все цели · ещё '+hidden+'</button>':(group==='all'&&ui.goalAll&&gs.left.length>6?'<button class="mt-ghost-btn mt-goal-more" data-goal-all="0">Свернуть список</button>':''));
     }
     html+='</section>';
