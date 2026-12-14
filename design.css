@@ -2480,3 +2480,83 @@ html.mt-halloween-site #library-inline-search {--search-accent:#ffc885;}
   .mt-achievement-passport h2 {font-size:27px;}
   .mt-achievement-showcase small {font-size:9px;}
 }
+
+/* Awards: keep the current period and nomination within reach. */
+.mt-shell .mt-awards-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:0;}
+.mt-awards-head .mt-page-title,.mt-awards-head .mt-filter-row {margin:0;}
+.mt-awards-head .mt-filter-chip {min-height:44px;font-size:13px;padding:8px 16px;}
+.mt-awards-head .mt-filter-chip.active {background:var(--amber);color:#15202a;}
+.mt-shell .mt-month-awards {gap:12px;}
+.mt-month-awards .mt-month-expand {align-self:flex-end;font-size:12px;padding:6px 12px;min-height:44px;}
+.mt-month-awards .mt-award-months:not(.expanded),.mt-month-awards .mt-category-chip-row {
+  display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--amber) transparent;gap:8px;padding-bottom:5px;
+}
+.mt-month-awards .mt-award-month {flex:0 0 auto;min-height:56px;padding:8px 13px;gap:0;border-radius:13px;}
+.mt-award-month strong::first-letter {text-transform:uppercase;}
+.mt-award-month:only-child {width:100%;flex-direction:row;align-items:center;justify-content:space-between;}
+.mt-month-awards .mt-category-chip {min-height:44px;flex:none;font-size:12px;}
+.mt-award-month-progress,.mt-award-picker,.mt-award-panel {scroll-margin-top:12px;}
+.mt-month-awards .mt-award-month-progress {gap:6px;margin:0;padding:14px;}
+.mt-award-month-progress [data-award-next] {width:100%;margin:5px 0 0;}
+.mt-award-month-progress details summary {justify-content:space-between;}
+.mt-award-month-progress details ul {list-style:none;padding:0;display:grid;gap:6px;}
+.mt-month-awards .mt-award-panel button,.mt-award-month-progress li button {min-height:44px;width:100%;padding:12px;border-radius:12px;}
+.mt-award-panel .mt-award-row {text-align:left;margin:12px 0;overflow-wrap:anywhere;}
+.mt-month-awards .mt-award-picker {overflow:visible;padding:14px;}
+.mt-award-picker .mt-award-stepper {margin-bottom:14px;}
+.mt-award-picker .mt-award-picker-heading {gap:6px;margin-bottom:12px;align-items:center;}
+.mt-award-picker-heading .mt-panel-title {font-size:16px;line-height:1.3;letter-spacing:0;margin:0;text-transform:none;}
+.mt-award-picker-heading .mt-ceremony-hint {margin:4px 0 0;font-size:12px;line-height:1.4;}
+.mt-award-picker .mt-award-selected-count {padding:6px;min-width:60px;}
+.mt-award-picker .mt-award-selected-count span {font-size:10px;}
+.mt-award-picker .mt-award-search-wrap input {font-size:16px!important;}
+.mt-award-picker .mt-award-candidate-filters {display:grid;grid-template-columns: .8fr 1.1fr 1.35fr;gap:4px;margin:8px 0;}
+.mt-award-picker .mt-award-candidate-filters button {justify-content:center;min-height:44px;gap:4px;padding:5px 2px;font-size:11px;flex-wrap:wrap;line-height:1.2;}
+.mt-award-list-meta,.mt-award-picker-footnote,.mt-award-empty-filter {font-size:11px;line-height:1.4;}
+.mt-award-nominee-list {grid-template-columns:minmax(0,1fr);}
+.mt-month-awards .mt-award-nominee-list .mt-nominee-card {
+  grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 10px;
+  min-height:82px;padding:9px;scroll-margin-bottom:140px;
+}
+.mt-month-awards .mt-nominee-card .mt-nominee-cover {grid-area:1/1/3/2;width:48px;height:66px;}
+.mt-month-awards .mt-nominee-card .mt-nominee-info {grid-area:1/2/2/3;align-self:end;gap:3px;}
+.mt-month-awards .mt-nominee-card .mt-nominee-title {font-size:14px;white-space:normal;line-height:1.3;overflow-wrap:anywhere;}
+.mt-month-awards .mt-nominee-card .mt-nominee-score {grid-area:2/2/3/3;justify-self:start;align-self:start;margin:0;font-size:13px;}
+.mt-month-awards .mt-nominee-card :is(.mt-nominee-checkbox,.mt-nominee-trophy) {grid-area:1/3/3/4;width:28px;height:28px;border-radius:50%;font-size:16px;}
+.mt-month-awards .mt-nominee-card .mt-nominee-meta {font-size:11px;}
+.mt-month-awards .mt-award-confirm-panel {margin:0;gap:8px;padding:10px;}
+.mt-award-confirm-panel[hidden] {display:none;}
+.mt-month-awards .mt-award-confirm-panel :is(strong,div>span) {font-size:13px;}
+.mt-month-awards .mt-award-confirm-panel button {min-height:44px;font-size:12px;padding:7px 3px;}
+.mt-month-awards :is(.mt-award-back,.mt-award-continue,#edit-winners-btn,.mt-award-optional-action,#cancel-edit-winners) {min-height:46px;white-space:normal;line-height:1.4;}
+.mt-month-awards .mt-award-help {margin:0;padding:6px 12px;}
+.mt-month-awards .mt-award-help summary,.mt-annual summary,.mt-annual .mt-annual-year {min-height:44px;}
+.mt-annual .mt-annual-year {font-size:14px;}
+.mt-annual .mt-annual-intro h2 {margin:7px 0 12px;font-size:30px;}
+.mt-annual summary {padding-block:12px;cursor:pointer;}
+.mt-annual .mt-annual-month small,.mt-annual .mt-annual-month strong {font-size:11px;}
+.mt-annual .mt-annual-month>span {font-size:12px;font-weight:700;}
+.mt-annual .mt-annual-month {min-width:0;padding:10px 7px;}
+.mt-annual .mt-annual-numbers span {font-size:11px;overflow-wrap:anywhere;}
+.mt-annual :is(.mt-annual-heading p,.mt-annual-footnote,.mt-annual-category small,.mt-annual-runner small) {font-size:12px;}
+@media(max-width:699px){
+  .mt-shell .mt-awards-head .mt-page-title {font-size:24px;}
+  .mt-shell .mt-awards-head .mt-filter-chip {padding:7px 11px;}
+  .mt-annual {gap:14px;}
+  .mt-annual .mt-annual-heading {margin-top:4px;}
+  .mt-annual .mt-annual-heading h3 {font-size:21px;margin:3px 0;}
+  .mt-annual .mt-annual-winner {flex-direction:row;text-align:left;gap:14px;padding:18px 15px;}
+  .mt-annual .mt-annual-winner-copy {min-width:0;align-items:flex-start;gap:6px;}
+  .mt-annual .mt-annual-winner-copy strong {font:800 19px/1.26 var(--ui-font);}
+  .mt-annual .mt-annual-main-cover {flex:none;width:29%;height:auto;aspect-ratio:2/3;font-size:38px;}
+  .mt-annual .mt-annual-winner-copy small {font-size:11px;}
+  .mt-annual .mt-annual-calendar {gap:6px;}
+  .mt-month-awards .mt-winner-carousel {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:visible;}
+  .mt-month-awards .mt-winner-card {width:100%;min-width:0;overflow-wrap:anywhere;}
+  .mt-month-awards .mt-winner-category {text-transform:none;letter-spacing:0;line-height:1.3;font-size:11px;}
+  .mt-month-awards .mt-winner-title {-webkit-line-clamp:3;}
+  .mt-award-confirm-panel .mt-award-confirm-icon {display:none;}
+}
+@media(max-width:699px) and (min-height:540px){
+  html:not(.mt-keyboard-open) .mt-award-continue:not(:disabled) {position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 4px 18px #07152599;}
+}
