@@ -2963,9 +2963,8 @@ html.mt-winter-site .mt-shop-heading .mt-shop-wallet b {margin:0;font-size:15px}
 .mt-shop-scopes {display:flex;gap:4px;margin:8px 0}
 .mt-shop-scopes button {flex:1 0 auto;padding:4px;min-height:44px;background:#142b40;border:1px solid var(--w-line);border-radius:11px;color:#c3dfef;font:700 12px var(--w-type)}
 .mt-shop-scopes [data-shop-scope=winter] {color:#ffd994;border-color:#bb965e99}
-.mt-shop-scopes button[aria-pressed=true] {color:#102a40;background:#bfe7fa}
-html.mt-winter-site .mt-shop-scopes button[aria-pressed=true] {color:#102a40!important}
-html.mt-winter-site .mt-shop-scopes [data-shop-scope=winter][aria-pressed=true] {background:#ffe0a6}
+html.mt-winter-site .mt-shop-scopes button[aria-pressed=true] {color:#102a40!important;background:#bfe7fa!important}
+html.mt-winter-site .mt-shop-scopes [data-shop-scope=winter][aria-pressed=true] {background:#ffe0a6!important}
 html.mt-winter-site .mt-shop-scopes button::after,html.mt-winter-site .mt-shop-scopes button::before {display:none!important}
 .mt-festive-shop {padding:14px;margin-top:8px;border-radius:14px;background:linear-gradient(90deg,#11273cee,#10233955),url("assets/shop/winter-valley.svg") center/cover;color:#e3f6ff;font-size:12px}
 .mt-festive-shop strong {display:block;color:#ffdea4;font-size:18px}

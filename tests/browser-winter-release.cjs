@@ -553,7 +553,10 @@ async function main() {
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
 
+      const selectedScope=page.locator('[data-shop-scope][aria-pressed=true]');
+      assert.equal(await selectedScope.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(191, 231, 250)');
       await page.locator('[data-shop-scope="winter"]').click();
+      assert.equal(await selectedScope.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 224, 166)');
       assert.equal(await page.locator('.mt-shop-grid .mt-shop-item').count(),27);
       await page.locator('[data-shop-scope="all"]').click();
       const search=page.getByRole('searchbox',{name:'Название украшения'});
