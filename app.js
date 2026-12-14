@@ -6401,6 +6401,7 @@
     if(Date.now()<catalog.cooldown){catalog.loading=false;catalog.error='AniList просит подождать. Повтори поиск примерно через минуту.';return;}
     if(navigator.onLine===false){catalog.loading=false;catalog.error='Нет интернета. Запрос и фильтры сохранены — подключись к сети и нажми «Повторить».';return;}
     catalog.loading=true;var page=catalog.page+1;
+    var arrived=new Set();
     var timer=setTimeout(function(){controller.abort();},18000);
     var authorMode=catalog.query.authorMode;
     var variables=authorMode?{page:page,search:catalog.query.search,sort:catalog.query.sort}:Features.aniListVariables(Object.assign({page:page},catalog.query));
@@ -6419,12 +6420,26 @@
             if(catalog.query.status&&m.status!==catalog.query.status)return;
             m.catalogAuthor=author.name&&author.name.full||'';
           }
-          seen.add(m.id);catalog.items.push(m);
+          seen.add(m.id);catalog.items.push(m);arrived.add(m.id);
         });
         var pagination=authorMode?connection&&connection.pageInfo:data.pageInfo;
         catalog.page=page;catalog.more=!!(pagination&&pagination.hasNextPage)&&page<208;
       }).catch(function(e){if(catalog.controller===controller)catalog.error=e.name==='AbortError'?'Каталог не ответил вовремя. Проверь интернет и повтори.':e.message;})
-      .finally(function(){clearTimeout(timer);if(catalog.controller!==controller)return;catalog.loading=false;if(state.tab==='catalog'&&!state.selectedId)render();});
+      .finally(function(){
+        clearTimeout(timer);
+        if(catalog.controller!==controller)return;
+        catalog.loading=false;
+        if(state.tab!=='catalog'||state.selectedId)return;
+        render();
+        // Reopening a sheet or appending another page must not replay old results.
+        if(!winterAppearance()||!arrived.size||catalog.detail)return;
+        var order=0;
+        document.querySelectorAll('.mt-catalog-grid [data-catalog-detail]').forEach(function(card){
+          if(!arrived.has(Number(card.dataset.catalogDetail)))return;
+          card.parentElement.style.setProperty('--arrival',Math.min(order++,5)*28+'ms');
+          card.parentElement.classList.add('mt-catalog-arrival');
+        });
+      });
   }
   function catalogTitleMetadata(media){
     return {description:catalogDescription(media),chapters:media.chapters,volumes:media.volumes,status:media.status,
@@ -6454,13 +6469,18 @@
     return score===null?'Моя оценка: —':'Моя оценка: '+Math.round(score)+'/100';
   }
   function catalogRatingAction(title){return ratedScore(title)===null?'Оценить тайтл':'Открыть оценку';}
-  function renderCatalogCard(entry){
+  function renderCatalogCard(entry,winter){
     var m=entry.media,owned=entry.owned,title=escapeHtml(catalogTitle(m));
     var type=typeById(typeFromCountryOfOrigin(m.countryOfOrigin)).label;
     var score=Number.isFinite(m.averageScore)?m.averageScore+'/100':'—';
+    var scoreBadge='<span class="mt-catalog-score" aria-label="Рейтинг AniList: '+score+'">'+score+'</span>';
+    var indicator=owned&&winter?'<span class="mt-catalog-owned" role="img" aria-label="В библиотеке" title="В библиотеке">'+
+      winterNavIcon('M6 4h12v16l-6-4-6 4zM9 10l2 2 4-4')+'</span>':'';
+    var cover=m.coverImage&&m.coverImage.large;
+    var artwork=winter?(cover?'<img loading="lazy" decoding="async" alt="" src="'+attrEsc(cover)+'">':''):journeyCover({coverUrl:cover});
     return '<article class="mt-catalog-entry"><button class="mt-catalog-card" type="button" data-catalog-detail="'+m.id+'" title="'+title+'"><span class="mt-catalog-cover">'+
-      journeyCover({coverUrl:m.coverImage&&m.coverImage.large})+'</span>'+
-      '<span class="mt-catalog-meta"><span>'+escapeHtml(type)+'</span><span class="mt-catalog-score" aria-label="Рейтинг AniList: '+score+'">'+score+'</span></span>'+
+      artwork+indicator+(winter?scoreBadge:'')+'</span>'+
+      '<span class="mt-catalog-meta"><span>'+escapeHtml(type)+'</span>'+(winter?'':scoreBadge)+'</span>'+
       '<strong>'+title+'</strong></button>'+
       (owned?'<span class="mt-catalog-personal">'+catalogPersonalScore(owned)+'</span>'+
         '<button type="button" class="mt-ghost-btn mt-catalog-rating-link" data-catalog-rating="'+attrEsc(owned.id)+'">'+catalogRatingAction(owned)+'</button>':'')+'</article>';
@@ -6474,6 +6494,7 @@
     var chips=filters.map(function(x){return '<button type="button" data-catalog-clear="'+x[0]+'">'+escapeHtml(x[2])+' <span aria-hidden="true">×</span><span class="mt-sr-only">Убрать фильтр</span></button>';}).join('');
     var visible=catalog.items.map(function(media){return {media:media,owned:catalogMatch(media)};}).filter(function(entry){return !usability.hideOwned||!entry.owned;});
     var hiddenOnly=!visible.length&&catalog.items.length>0;
+    var winter=winterAppearance();
     return '<section class="mt-catalog-page mt-catalog-compact" aria-labelledby="catalog-title">'+renderCatalogToolbar(filters.length+(usability.hideOwned?1:0))+
       '<form id="catalog-search-form" class="mt-catalog-controls"'+(catalog.searchOpen?'':' hidden')+'><div class="mt-catalog-search"><input id="catalog-search" class="mt-input" type="search" maxlength="200" aria-label="Название тайтла или имя автора" placeholder="Найти историю…" value="'+escapeHtml(catalog.search)+'" /><button class="mt-primary-btn" type="submit" aria-label="Найти тайтл">'+winterNavIcon('M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zm-2 5 5 5')+'</button></div>'+
       '<div class="mt-catalog-search-tools"><label>Искать по <select id="catalog-search-field" class="mt-input">'+catalogOptions([['title','Названию'],['author','Автору']],catalog.searchField||'title')+'</select></label></div>'+
@@ -6483,7 +6504,7 @@
       (chips||(!catalog.searchOpen&&catalog.query&&catalog.query.search)?'<div class="mt-catalog-chips" aria-label="Активный поиск и фильтры">'+
         (!catalog.searchOpen&&catalog.query&&catalog.query.search?'<button type="button" class="mt-catalog-query" data-catalog-clear="search">'+escapeHtml(catalog.query.search)+' <span aria-hidden="true">×</span><span class="mt-sr-only">Очистить поиск</span></button>':'')+chips+'</div>':'')+
       '<span class="mt-sr-only" role="status">'+(catalog.loading?'Загружаем…':visible.length+' показано')+'</span>'+
-      '<div class="mt-catalog-grid" aria-busy="'+catalog.loading+'">'+visible.map(renderCatalogCard).join('')+
+      '<div class="mt-catalog-grid" aria-busy="'+catalog.loading+'">'+visible.map(function(entry){return renderCatalogCard(entry,winter);}).join('')+
       (catalog.loading&&!catalog.items.length?Array.from({length:6},function(){return '<div class="mt-catalog-skeleton" aria-hidden="true"><span></span><i></i><i></i></div>';}).join(''):'')+'</div>'+
       (catalog.error?'<div class="mt-catalog-message" role="alert">'+escapeHtml(catalog.error)+'<button id="catalog-retry" class="mt-ghost-btn">Повторить</button></div>':catalog.loading?'<div class="mt-catalog-message mt-catalog-loading"><progress aria-label="Загрузка каталога"></progress><p>'+(catalog.items.length?'Загружаем следующую страницу…':'Загружаем истории…')+'</p></div>':hiddenOnly?'<div class="mt-catalog-message" role="status">Все загруженные тайтлы уже в библиотеке. Отключи «Скрыть добавленные»'+(catalog.more?' или загрузи следующую страницу.<button id="catalog-more" class="mt-ghost-btn">Ещё истории ↓</button>':'.')+'</div>':!catalog.items.length?'<div class="mt-catalog-message" role="status"><strong>Эта история пока не нашлась</strong><p>Попробуй оригинальное название или убери часть фильтров.</p></div>':catalog.more?'<button class="mt-ghost-btn" id="catalog-more">Ещё истории ↓</button>':'<p class="mt-feature-hint">'+(catalog.page>=208?'Уточни поиск или фильтры, чтобы посмотреть другие тайтлы.':'Ты посмотрел все результаты этой подборки.')+'</p>')+'<p class="mt-catalog-credit">Обложки и оценки · <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList ↗</a></p>'+sheet+'</section>';
   }
@@ -6527,6 +6548,12 @@
     if(catalog.observer){catalog.observer.disconnect();catalog.observer=null;}
     if(state.tab!=='catalog'||state.selectedId)return;
     function bind(id,event,fn){var el=document.getElementById(id);if(el)el.addEventListener(event,fn);}
+    if(winterAppearance()){
+      document.querySelectorAll('.mt-catalog-grid .mt-catalog-cover>img').forEach(function(img){
+        if(img.complete&&!img.naturalWidth)img.remove();
+        else img.addEventListener('error',function(){img.remove();},{once:true});
+      });
+    }
     bind('catalog-search','input',function(e){catalog.search=e.target.value;saveCatalogFilters();});
     bind('catalog-exit','click',function(){
       if(backToRoute(function(route){return route.tab!=='catalog';}))return;
