@@ -3061,6 +3061,11 @@ html.mt-winter-site .mt-annual .mt-annual-place {display:grid;place-items:center
 html.mt-winter-site .mt-annual [data-place="1"] {background:#ffde98;color:#422906}
 html.mt-winter-site .mt-annual [data-place="2"] {background:#d1eafe;color:#15304b}
 html.mt-winter-site .mt-annual [data-place="3"] {background:#edb18a;color:#402413}
+html.mt-winter-site .mt-month-awards button.mt-winner-card {
+  background:transparent!important;box-shadow:none!important;border:none!important;filter:none!important;
+}
+html.mt-winter-site .mt-month-awards button.mt-winner-card::before,
+html.mt-winter-site .mt-month-awards button.mt-winner-card::after {content:none!important}
 html.mt-winter-site .mt-winner-card .mt-winner-cover {border:1px solid #ffdc9966;box-shadow:0 4px 14px #06182688}
 html.mt-winter-site .mt-feature-dialog:has(#close-award-preview) {background:linear-gradient(155deg,#22435b,#0d2033);border:1px solid #ebc78188}
 html.mt-winter-site .mt-feature-dialog .mt-archive-score {color:#ffda90;font:800 23px var(--w-type)}
