@@ -508,9 +508,20 @@ async function main() {
         await page.locator('#shop-back').click();
       }
       await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v148.*Студия профиля и персонализация/s);
-      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v148');
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v149.*Премия и компактный журнал/s);
+      assert.equal(await page.locator('.mt-update-current-version').innerText(),'v149');
       const changelogSearch=page.locator('#changelog-search');
+      assert.ok(await changelogSearch.isHidden());
+      const toggle=page.locator('#changelog-toggle');
+      const count=await page.locator('.mt-changelog-entry').count();
+      const gaps=()=>page.locator('.mt-changelog-page').evaluate(list=>{
+        const blocks=Array.from(list.children).filter(el=>!el.hidden);
+        return blocks.slice(1).map((el,i)=>el.getBoundingClientRect().top-blocks[i].getBoundingClientRect().bottom);
+      });
+      assert.deepEqual(await gaps(),[9,9,9]);
+      await toggle.click();
+      assert.deepEqual(await gaps(),[9,9,9,9]);
+      assert.ok(await changelogSearch.evaluate(el=>el===document.activeElement));
       await changelogSearch.fill('v124');
       assert.equal(await page.locator('.mt-changelog-entry').count(),1);
       await changelogSearch.fill('несуществующая запись');
@@ -518,7 +529,9 @@ async function main() {
       await changelogSearch.fill('');
       await page.locator('[data-changelog-topic="event"]').click();
       assert.ok(await page.locator('.mt-changelog-entry').count()>0);
-      await page.locator('[data-changelog-topic="all"]').click();
+      await toggle.click();
+      assert.ok(await changelogSearch.isHidden());
+      assert.equal(await page.locator('.mt-changelog-entry').count(),count);
       await page.locator('#changelog-back-btn').click();
       await page.getByRole('button',{name:'Достижения',exact:true}).click();
       assert.ok(await page.locator('.mt-achievement-page').isVisible());
@@ -704,7 +717,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v148.*Студия профиля и персонализация/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v149.*Премия и компактный журнал/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
