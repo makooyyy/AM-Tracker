@@ -2934,9 +2934,9 @@ html.mt-winter-site .mt-profile-page :is(.mt-bar-value,.mt-bar-value small,.mt-p
 .mt-score-band b {text-align:right}
 .mt-score-band i {display:block;height:7px;border-radius:9px;background:#a4d6ff1c}
 .mt-score-band i i {background:#81adca}
-.mt-score-band:nth-child(2) i i {background:linear-gradient(90deg,#f3bd72,#fff1bf)}
-.mt-score-band:nth-child(3) i i {background:#97dbef}
-.mt-score-band:nth-child(5) i i {background:#7793ad}
+.mt-score-band[data-value="0"] i i {background:linear-gradient(90deg,#f3bd72,#fff1bf)}
+.mt-score-band[data-value="1"] i i {background:#97dbef}
+.mt-score-band[data-value="3"] i i {background:#7793ad}
 .mt-score-summary .mt-winter-profile-stats {margin:10px 0 0;padding-top:10px;border-top:1px solid var(--w-line);grid-template-columns:repeat(4,1fr);gap:3px}
 .mt-score-summary .mt-winter-profile-stats>div {background:none;padding:0;text-align:center;border:0;box-shadow:none}
 .mt-score-summary .mt-winter-profile-stats strong {font-size:17px}
@@ -3117,3 +3117,88 @@ html.mt-winter-site #medal-jump {display:block;min-height:44px;background:transp
 #medal-search {scroll-margin-top:106px}
 .mt-recent-scores summary {padding:14px 0 8px;min-height:44px;color:#c6e7fa;font:700 13px var(--w-type);cursor:pointer}
 .mt-recent-scores summary::marker {color:#ffd994}
+
+/* Mobile title actions, rating controls and personal statistics */
+.mt-phone-sheet {
+  width:min(100%,520px);box-sizing:border-box;max-width:100%;max-height:82dvh;margin:auto auto 0;
+  padding:0 16px calc(18px + env(safe-area-inset-bottom));background:var(--card-bg,#211f2b);
+  color:var(--text-primary,#fafafa);border:1px solid #ffffff2b;border-radius:22px 22px 0 0;
+  overscroll-behavior:contain;overflow:auto;box-shadow:0 -16px 70px #0005;
+}
+.mt-phone-sheet::backdrop {background:#040916ad}
+html:has(.mt-phone-sheet[open]) {overflow:hidden}
+html.mt-winter-site .mt-phone-sheet {background:#142b40;color:#eff8ff;border-color:#94cbe35e;--pink:#b7e5ff}
+.mt-phone-sheet header,.mt-quick-title,.mt-sheet-line,.mt-phone-sheet label {display:flex;align-items:center;gap:12px}
+.mt-phone-sheet header {position:sticky;top:0;z-index:1;background:inherit;justify-content:space-between;padding:12px 0}
+.mt-phone-sheet h2 {margin:0;font:800 19px/1.3 var(--ui-font,system-ui);overflow-wrap:anywhere}
+.mt-phone-sheet header button,.mt-quick-status button,.mt-stat-period button,.mt-score-step {
+  min-height:44px;background:#a0c9ff12;color:inherit;border:1px solid #a9cae542;border-radius:12px;cursor:pointer
+}
+.mt-phone-sheet header button,.mt-score-step {flex:none;width:44px;font-size:21px}
+.mt-quick-title b,.mt-stat-title b {margin-left:auto;color:#ffdc94;white-space:nowrap}
+.mt-quick-title :is(img,.mt-journey-placeholder),.mt-stat-title :is(img,.mt-journey-placeholder) {width:40px;height:56px;object-fit:cover;border-radius:7px}
+.mt-quick-status {display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}
+.mt-quick-status button,.mt-stat-period button {font:700 13px var(--ui-font,system-ui)}
+.mt-quick-status button[aria-pressed=true],.mt-stat-period button[aria-pressed=true] {background:var(--pink,#b9e6ff);color:#142338}
+.mt-phone-sheet :is(.mt-sheet-line,summary,label,.mt-stat-title) {
+  padding:13px 6px;min-height:48px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #ffffff20;
+  color:inherit;cursor:pointer;overflow-wrap:anywhere;font:650 15px/1.45 var(--ui-font,system-ui)
+}
+.mt-sheet-line svg {width:19px;height:19px}
+.mt-phone-sheet [data-shortcut=delete] {color:#ffa8a8}
+.mt-phone-sheet input {width:20px;height:20px}
+.mt-phone-sheet .mt-stat-title {display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px}
+#library-titles [data-open-id] {-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.mt-crit-row {scroll-margin-block:82px 225px}
+.mt-crit-top .mt-crit-name {min-width:0;overflow-wrap:anywhere}
+.mt-crit-top .mt-crit-right {flex:none;gap:3px}
+.mt-crit-top .mt-crit-score {min-width:36px;text-align:center}
+.mt-crit-name .mt-was-score {font-size:11px;font-weight:600;opacity:.8;display:block;white-space:nowrap}
+.mt-title-criteria-edit .mt-crit-name:has(small) {flex-wrap:wrap}
+.mt-title-criteria-edit .mt-crit-name small {width:100%}
+.mt-view-actions button {min-height:46px;font-size:14px;white-space:normal}
+.mt-rating-save.mt-live-save {grid-template-columns:auto 1fr;align-items:center;gap:4px 8px;padding:7px 10px}
+.mt-live-save output {font:800 14px/1.35 var(--ui-font,system-ui);color:var(--text-primary,#eff8ff)}
+.mt-live-save .mt-rating-confirm {justify-self:end;font:650 12px/1.2 var(--ui-font,system-ui);padding:0;gap:2px}
+.mt-live-save .mt-form-row,.mt-live-save #rating-confirm-error,.mt-live-save:has(.mt-rating-confirm)>button {grid-column:1/-1;margin:0}
+.mt-live-save #rating-confirm-error:empty,.mt-live-save .mt-ceremony-hint {display:none}
+.mt-live-save button {font-size:13px;padding:8px 5px}
+@media(max-width:760px) {
+  html body .mt-detail-body .mt-rating-save.mt-live-save {
+    position:fixed;inset:auto 0 calc(82px + env(safe-area-inset-bottom));margin:auto;width:min(96vw,480px);
+    box-sizing:border-box;z-index:22;max-height:40dvh;overflow:auto;background:var(--card-bg,#23202f);
+  }
+  html.mt-winter-site body .mt-detail-body .mt-rating-save.mt-live-save {bottom:calc(68px + env(safe-area-inset-bottom));background:#12293f;border-color:#8ad6fb70}
+  html.mt-keyboard-open .mt-live-save {display:none}
+  [data-detail-panel=rating]:has(.mt-live-save) {padding-bottom:160px}
+  [data-detail-panel=rating] :is(button,input,textarea,summary) {scroll-margin-bottom:225px}
+}
+@media(max-width:365px) {
+  .mt-title-criteria-edit .mt-criterion-mark {display:none}
+  .mt-crit-top .mt-crit-name {font-size:12px}
+  .mt-live-save output {font-size:12px}
+  .mt-live-save .mt-rating-confirm {font-size:11px}
+}
+.mt-stat-period {display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin-bottom:12px}
+html.mt-winter-site .mt-stat-period button[aria-pressed=true] {background:#bde8fb;color:#10273c}
+.mt-profile-page button[data-breakdown] {border:0;background:transparent;text-align:left;width:100%;min-height:44px;padding:3px 0;color:inherit;cursor:pointer}
+.mt-profile-page button[data-breakdown]:disabled {opacity:.65;cursor:default}
+.mt-profile-page button[data-breakdown]:not(:disabled):active {background:#92d8ff20}
+.mt-profile-page .mt-score-band b::after {content:" ›";opacity:.8}
+.mt-profile-page .mt-score-band:disabled b::after {visibility:hidden}
+.mt-profile-page .mt-score-band {grid-template-columns:52px 1fr 50px;font-weight:700}
+html:not(.mt-winter-site) .mt-score-summary {background:var(--card-bg);color:var(--text-primary);border:1px solid #ffffff20;font:600 13px/1.4 var(--ui-font,system-ui)}
+html:not(.mt-winter-site) .mt-score-overview strong {font:800 26px var(--ui-font,system-ui)}
+html:not(.mt-winter-site) .mt-score-band i i {background:var(--pink)}
+
+.mt-phone-sheet .mt-sheet-line,.mt-phone-sheet .mt-stat-title {border-radius:0}
+.mt-live-save #rating-confirm-error {font-size:12px}
+.mt-profile-page button.mt-bar-row[data-breakdown] {border-bottom:1px solid #a6cee521}
+.mt-profile-page button.mt-bar-row[data-breakdown] .mt-bar-value::after {content:" ›";color:inherit}
+.mt-stat-note {margin:8px 0;line-height:1.55}
+.mt-live-save #live-score {white-space:normal}
+
+body:has([data-detail-panel="rating"]:not([hidden]) .mt-live-save) #winter-floating-flake {top:env(safe-area-inset-top,0px)!important;left:calc(50% - 25px)!important}
+@media(max-width:760px){
+  html body:not(:has(.mt-tabbar)) .mt-detail-body .mt-rating-save.mt-live-save {bottom:calc(8px + env(safe-area-inset-bottom))}
+}
