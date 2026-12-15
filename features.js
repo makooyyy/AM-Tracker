@@ -401,7 +401,9 @@
   }
   // Titles brought in by the list import are not «new additions» of the reader.
   function isImportedTitle(m){return /^Перенесено из /.test(String(m&&m.notes||''));}
+  var personalMetrics={rated:'Оценить тайтлы',reviews:'Написать рецензии',high:'Оценить на 90+',added:'Добавить тайтлы',done:'Завершить тайтлы',genres:'Оценить новые жанры',journal:'Сделать записи в дневнике'};
   function goalKeys(list, metric, scoreOf) {
+    if(metric==='reviews')return list.filter(function(m){return m.rated&&String(m.ratingReview||'').trim();}).map(function(m){return m.id;});
     if(metric==='journal') return list.flatMap(function(m){ return journal(m.journal).map(function(e){return m.id+':'+e.id;}); });
     if(metric==='genres') return Array.from(new Set(list.filter(function(m){return m.rated;}).flatMap(function(m){return m.genres||[];})));
     if(metric==='chapterrated') return list.flatMap(function(m){ return journal(m.journal).filter(function(e){return e.rating>0;}).map(function(e){return m.id+':'+e.id;}); });
@@ -423,7 +425,19 @@
   }
   function cleanJourney(raw) {
     raw = raw && typeof raw==='object' ? raw : {};
-    return {feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,80).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
+    var pins=Array.from(new Set(Array.isArray(raw.pins)?raw.pins.filter(function(id){return typeof id==='string';}):[])).slice(0,3);
+    var seen=new Set();
+    function keys(values){return Array.from(new Set(Array.isArray(values)?values.filter(function(v){return typeof v==='string';}):[]));}
+    var personal=(Array.isArray(raw.personal)?raw.personal:[]).filter(function(g){
+      if(!g||typeof g.id!=='string'||!/^personal_[a-z0-9]+$/.test(g.id)||seen.has(g.id)||
+        !Object.prototype.hasOwnProperty.call(personalMetrics,g.metric)||typeof g.name!=='string'||!g.name.trim()||
+        !Number.isInteger(g.target)||g.target<1||g.target>9999||!Number.isFinite(g.started))return false;
+      seen.add(g.id);return true;
+    }).map(function(g){
+      return {id:g.id,name:g.name.trim().slice(0,64),metric:g.metric,target:g.target,started:g.started,
+        baseline:keys(g.baseline),earned:keys(g.earned).slice(0,g.target)};
+    });
+    return {pins:pins,personal:personal,feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,80).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
       duels:(Array.isArray(raw.duels)?raw.duels:[]).filter(function(d){return d && typeof d.a==='string' && typeof d.b==='string' && d.a!==d.b && (d.winner===d.a||d.winner===d.b);}).slice(-2000).map(function(d){return {a:d.a,b:d.b,winner:d.winner};})};
   }
   function duelPair(list, history, genre, previous, random) {
@@ -663,7 +677,7 @@
     return parts.join(' · ');
   }
 
-  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterFinalWindow:winterFinalWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,streakBonus:function(d){return d>=30?20:d>=21?16:d>=14?12:d>=7?8:d>=3?4:2;},shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
+  var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterFinalWindow:winterFinalWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,streakBonus:function(d){return d>=30?20:d>=21?16:d>=14?12:d>=7?8:d>=3?4:2;},shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, personalMetrics:personalMetrics,goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
     awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;

@@ -537,7 +537,17 @@ test('journal validation and goal snapshots exclude existing results and duplica
   assert.deepEqual(J.goalKeys(list,'done'),['a']);
   assert.deepEqual(J.goalKeys(list,'genres'),['Драма']);
   assert.deepEqual(J.goalKeys(list,'journal'),['a:n']);
-  assert.deepEqual(J.cleanJourney({goals:[{id:'bad',started:1}],duels:[{a:'a',b:'a',winner:'a'}]}),{feedback:[],goals:[],duels:[]});
+  assert.deepEqual(J.cleanJourney({goals:[{id:'bad',started:1}],duels:[{a:'a',b:'a',winner:'a'}]}),{pins:[],personal:[],feedback:[],goals:[],duels:[]});
+});
+
+test('personal goals and pinned achievements survive profile validation without duplicates',()=>{
+  const goal={id:'personal_x',metric:'reviews',name:'Критик',started:1,target:2,baseline:['a'],earned:['b']};
+  const journey=J.cleanJourney({pins:['a','a',null,'b','c','d'],personal:[
+    {...goal,metric:'invalid'},{...goal,target:0},{...goal,earned:['b','b']},goal
+  ]});
+  assert.deepEqual(journey.pins,['a','b','c']);
+  assert.deepEqual(journey.personal,[goal]);
+  assert.deepEqual(J.goalKeys([{id:'a',rated:true,ratingReview:' '},{id:'b',rated:true,ratingReview:'Отлично'}],'reviews'),['b']);
 });
 
 test('chosen goals count only new results, persist progress and survive backup sanitization', async()=>{

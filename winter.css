@@ -3202,3 +3202,37 @@ body:has([data-detail-panel="rating"]:not([hidden]) .mt-live-save) #winter-float
 @media(max-width:760px){
   html body:not(:has(.mt-tabbar)) .mt-detail-body .mt-rating-save.mt-live-save {bottom:calc(8px + env(safe-area-inset-bottom))}
 }
+
+/* Mobile preferences, award suggestions and personal progress */
+html.mt-hideGarland {--winter-garland:none!important}
+html.mt-hideCriteria .mt-profile-criteria,html.mt-hideReviews .mt-profile-reviews,
+html.mt-hideGenres .mt-profile-genres {display:none!important}
+@media(max-width:640px){
+  html.mt-compact :is(#library-titles,.mt-catalog-grid,.mt-achievement-grid,.mt-goal-grid){gap:6px!important}
+  html.mt-compact :is(.mt-settings-card,.mt-goal-card,.mt-achievement-card){padding:10px!important}
+}
+.mt-catalog-card,.mt-catalog-cover img {-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.mt-prefs>label:not(.mt-setting-toggle),#personal-goal-form label {
+  display:grid;gap:7px;margin:12px 0;font-size:14px;font-weight:650;min-width:0;
+}
+.mt-prefs select,#personal-goal-form :is(input,select) {
+  width:100%;height:auto;min-height:46px;background:#090e1f55;color:inherit;color-scheme:dark;
+  border:1px solid #aaccee55;border-radius:13px;font-size:16px;box-sizing:border-box;padding:9px 11px;
+}
+.mt-prefs option,#personal-goal-form option {background:#162135;color:#fff}
+#tab-order summary {cursor:pointer;padding:14px 0;font-weight:700}
+#tab-order>div {display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#tab-order strong {margin-right:auto}
+#tab-order button,.mt-medal-pin {
+  display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #bddcff38;
+  min-height:44px;background:#aacbee0e;color:inherit;border-radius:13px;cursor:pointer;
+}
+#tab-order button {width:44px;font-size:20px}
+#tab-order button:disabled {opacity:.28;cursor:default}
+.mt-medal-pin {width:100%;margin-top:10px;font-size:11px;font-weight:700;padding:3px}
+.mt-medal-pin[aria-pressed=true] {color:#ffe0a2;background:#efb96119;border-color:#efb96166}
+.mt-medal-pin svg,#suggest-awards svg {width:16px;height:16px;flex:none}
+#suggest-awards,#personal-goal-new,#reset-personal,#personal-goal-form button,#suggest-apply {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;width:100%;margin:12px 0;
+}
+#suggest-list span,.mt-goal-card :is(h3,strong) {overflow-wrap:anywhere;min-width:0}

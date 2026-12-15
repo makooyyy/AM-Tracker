@@ -87,7 +87,7 @@
   }
 
   function canonProfile(p) { return stable({ n: (p && p.n) || "", b: (p && p.b) || "", a: (p && p.a) || null, journey: (p && p.journey) || null, style: (p && p.style) || null, outfits: (p && p.outfits) || [], library: (p && p.library) || null }); }
-  function isEmptyProfile(p) { return !p || (!p.n && !p.b && !p.a && !(p.library && ((p.library.collections || []).length || (p.library.trash || []).length || (p.library.showcase && ((p.library.showcase.titles || []).length || p.library.showcase.achievement || p.library.showcase.item)))) && !(p.outfits && p.outfits.length) && !(p.style && (p.style.theme || p.style.frame || p.style.badge)) && !(p.journey && ((p.journey.goals || []).length || (p.journey.duels || []).length || (p.journey.feedback || []).length))); }
+  function isEmptyProfile(p) { return !p || (!p.n && !p.b && !p.a && !(p.library && ((p.library.collections || []).length || (p.library.trash || []).length || (p.library.showcase && ((p.library.showcase.titles || []).length || p.library.showcase.achievement || p.library.showcase.item)))) && !(p.outfits && p.outfits.length) && !(p.style && (p.style.theme || p.style.frame || p.style.badge)) && !(p.journey && ((p.journey.goals || []).length || (p.journey.personal || []).length || (p.journey.pins || []).length || (p.journey.duels || []).length || (p.journey.feedback || []).length))); }
 
   function isEmptyAwards(a) {
     return !a || (!Object.keys(a.w || {}).length && !Object.keys(a.c || {}).length && !Object.keys(a.e || {}).length);
