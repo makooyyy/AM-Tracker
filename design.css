@@ -2490,6 +2490,8 @@ html.mt-halloween-site #library-inline-search {--search-accent:#ffc885;}
 .mt-month-awards .mt-award-months,.mt-month-awards .mt-category-chip-row {
   display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--amber) transparent;gap:8px;padding-bottom:5px;
 }
+.mt-month-awards .mt-award-months {scrollbar-width:none;padding-bottom:0;}
+.mt-month-awards .mt-award-months::-webkit-scrollbar {display:none;height:0;}
 .mt-month-awards .mt-award-month {flex:0 0 auto;min-height:56px;padding:8px 13px;gap:0;border-radius:13px;}
 .mt-award-month strong::first-letter {text-transform:uppercase;}
 .mt-award-month:only-child {width:100%;flex-direction:row;align-items:center;justify-content:space-between;}

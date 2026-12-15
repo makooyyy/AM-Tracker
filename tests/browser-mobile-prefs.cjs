@@ -37,13 +37,17 @@ async function run() {
     }
     const first=s=>page.locator(s).first();
     await page.evaluate(()=>{
-      qa.state.manhwas=Array.from({length:6},(_,i)=>{
+      qa.state.manhwas=Array.from({length:10},(_,i)=>{
         const m=qa.newManhwa('Тайтл '+i);
-        m.id='entry'+i;m.rated=true;m.lastRatedAt=new Date(2026,10,9).getTime();
-        m.criteria.forEach(c=>c.score=9-i);return m;
+        m.id='entry'+i;m.rated=true;m.lastRatedAt=new Date(2026,10-Math.max(0,i-5),9).getTime();
+        m.criteria.forEach(c=>c.score=Math.max(1,9-i));return m;
       });qa.render();
     });
     await click('[data-tab=awards]');
+    const months=page.locator('.mt-award-months');
+    assert.equal(await months.evaluate(el=>getComputedStyle(el).scrollbarWidth),'none');
+    await months.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+    await page.waitForFunction(()=>document.querySelector('.mt-award-months').scrollLeft>0);
     await click('[data-toggle-candidate=entry5]');
     await click('#suggest-awards');
     assert.equal(await page.locator('#suggest-list .mt-stat-title').count(),3);
@@ -51,6 +55,21 @@ async function run() {
     await checkWidth();
     await click('#suggest-apply');
     assert.equal(await page.locator('.picked[data-toggle-candidate]').count(),6);
+    await page.evaluate(()=>{
+      const m=qa.state.manhwas[6];
+      m.coverUrl='http://mobile.test/assets/winter-globe.svg';
+      qa.state.awardWinners['2026-10']=Object.fromEntries(['overall','Рисовка','Сюжет'].map(key=>
+        [key,window.AMFeatures.awardSnapshot(m,'2026-10',key,()=>30,false)]));
+      qa.render();
+    });
+    await click('[data-awards-month="2026-10"]');
+    const card=first('.mt-winner-card');
+    await card.scrollIntoViewIfNeeded();
+    assert.deepEqual(await card.evaluate(el=>{
+      const css=getComputedStyle(el);
+      return [css.backgroundColor,css.backgroundImage,css.boxShadow];
+    }),['rgba(0, 0, 0, 0)','none','none']);
+    assert.equal(await page.locator('.mt-winner-card .mt-winner-trophy-badge').count(),3);
     await click('[data-tab=journey]');
     await click('[data-journey-section=achievements]');
     const pins=page.locator('.mt-achievement-grid [data-pin]');
@@ -70,7 +89,7 @@ async function run() {
     await first('.mt-catalog-card').hover();
     await page.mouse.down();await page.waitForTimeout(620);await page.mouse.up();
     await click('[data-catalog-quick=plan]');
-    assert.equal(await page.evaluate(()=>qa.state.manhwas.length),7);
+    assert.equal(await page.evaluate(()=>qa.state.manhwas.length),11);
     await click('[data-tab=profile]');
     await click('#account-settings-open');
     await page.selectOption('[data-pref=startTab]','catalog');
