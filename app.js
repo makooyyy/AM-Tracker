@@ -2128,19 +2128,35 @@
       '<span class="' + className + ' mt-annual-cover-empty" aria-hidden="true">' + escapeHtml((displayTitle(w)[0] || '?').toUpperCase()) + '</span>';
   }
 
+  function annualVotingOpen(year){
+    return Number.isInteger(year)&&year<new Date().getFullYear();
+  }
+  var annualRolloverTimer;
+  function refreshAnnualSeason(){
+    clearTimeout(annualRolloverTimer);
+    var season=document.querySelector('[data-annual-pending]');
+    if(!season)return;
+    var year=Number(season.dataset.annualPending);
+    if(annualVotingOpen(year)){render();return;}
+    var remaining=new Date(year+1,0,1).getTime()-Date.now();
+    annualRolloverTimer=setTimeout(refreshAnnualSeason,Math.min(86400000,Math.max(1000,remaining)));
+  }
+
   function annualContest(data,year,key){
     var rows=key==='year'?data.leaders:data.categories[key];
     var finalists=rows.map(function(r){return String(r.winner.id);}).sort();
     // Monthly results can evolve. A confirmed tie-break belongs to the year and category.
-    var pick=rows.length>1&&journeyData().annualPicks.find(function(p){
+    var open=annualVotingOpen(year);
+    var pick=open&&rows.length>1&&journeyData().annualPicks.find(function(p){
       return p.year===year&&p.key===key;
     });
     var chosen=pick&&rows.find(function(r){return String(r.winner.id)===pick.id;});
     return {rows:rows,finalists:finalists,chosen:chosen,visible:chosen?[chosen]:rows,
-      button:rows.length>1&&!pick?'<button type="button" class="mt-ghost-btn mt-tie-btn" data-annual-tie="'+attrEsc(key)+'">Выбрать победителя</button>':''};
+      button:open&&rows.length>1&&!pick?'<button type="button" class="mt-ghost-btn mt-tie-btn" data-annual-tie="'+attrEsc(key)+'">Выбрать победителя</button>':''};
   }
   function chooseAnnualWinner(button){
     var year=state.awardsYear,key=button.dataset.annualTie;
+    if(!annualVotingOpen(year))return;
     var data=Features.annualAwards(normalizeWinners(state.awardWinners),year);
     var contest=annualContest(data,year,key);
     if(!contest.button)return;
@@ -2162,6 +2178,7 @@
     });
     confirm.onclick=function(){
       var journey=journeyData();
+      if(!annualVotingOpen(year)||state.awardsYear!==year){sheet.close();render();return;}
       if(selected<0||journey.annualPicks.some(function(p){return p.year===year&&p.key===key;}))return;
       confirm.disabled=true;
       journey.annualPicks.push({year:year,key:key,id:String(contest.rows[selected].winner.id),finalists:contest.finalists});
@@ -2177,7 +2194,7 @@
     var years = yearsWithData();
     if (!years.length) return '<div class="mt-paper mt-empty"><div class="mt-empty-title">Твой зал славы впереди</div><p class="mt-feature-hint">Добавляй тайтлы и вручай премии месяца. Здесь соберутся главные истории твоего года.</p></div>';
     if (years.indexOf(state.awardsYear) < 0) state.awardsYear = years[0];
-    var year = state.awardsYear, now = new Date(), ongoing = year >= now.getFullYear();
+    var year = state.awardsYear, ongoing = !annualVotingOpen(year);
     var data = Features.annualAwards(normalizeWinners(state.awardWinners), year);
     var annualRatings = [];
     state.manhwas.forEach(function (m) {
@@ -2188,7 +2205,7 @@
     var avg = annualRatings.length ? Math.round(annualRatings.reduce(function (sum,r) { return sum+r.avg; },0)/annualRatings.length) : null;
     var html = '<section class="mt-annual"><div class="mt-annual-years" role="group" aria-label="Год премии">' + years.map(function (y) {
       return '<button data-awards-year="' + y + '" class="mt-annual-year' + (y === year ? ' active' : '') + '" aria-pressed="' + (y === year) + '">' + y + '</button>';
-    }).join('') + '</div><header class="mt-annual-intro">'+winterAwardCup()+'<span class="mt-section-eyebrow">ПРЕМИЯ ГОДА</span><h2>Итоги <em>' + year + '</em></h2><span class="mt-annual-season">' + (ongoing ? 'Сезон продолжается' : 'Сезон завершён') + '</span></header>';
+    }).join('') + '</div><header class="mt-annual-intro">'+winterAwardCup()+'<span class="mt-section-eyebrow">ПРЕМИЯ ГОДА</span><h2>'+(ongoing?'Сезон':'Итоги')+' <em>' + year + '</em></h2><span class="mt-annual-season"'+(ongoing?' data-annual-pending="'+year+'"':'')+'>' + (ongoing ? 'Выбор с 1 января '+(year+1) : 'Сезон завершён') + '</span></header>';
 
     var top=annualContest(data,year,'year');
     if(top.chosen){
@@ -2196,10 +2213,10 @@
       data.ranking.sort(function(a,b){return a.place-b.place;});
     }
     if (data.leaders.length) {
-      html += '<div class="mt-annual-heading"><h3>' + (top.visible.length>1?'Претенденты на тайтл года':ongoing&&!top.chosen?'Лидер сезона':'Тайтл года') + '</h3><p>' + (top.chosen?'Твой выбор среди лидеров':top.visible.length>1?'У лидеров одинаковое число наград':'Больше всего побед в премиях месяца') + '</p></div>';
+      html += '<div class="mt-annual-heading"><h3>' + (ongoing?(top.visible.length>1?'Лидеры сезона':'Лидер сезона'):top.visible.length>1?'Претенденты на тайтл года':'Тайтл года') + '</h3><p>' + (top.chosen?'Твой выбор среди лидеров':top.visible.length>1?'У лидеров одинаковое число наград':'Больше всего побед в премиях месяца') + '</p></div>';
       html += '<div class="mt-annual-winners" data-annual-result="year">' + top.visible.map(function (r) {
         return '<button class="mt-annual-winner" ' + awardPreviewAttrs(r.winner) + '><span class="mt-annual-winner-year" aria-hidden="true">' + year + '</span>' + annualCover(r.winner,'mt-annual-main-cover') +
-          '<span class="mt-annual-winner-copy"><span class="mt-section-eyebrow">'+(top.visible.length>1?'ФИНАЛИСТ':'ПЕРВОЕ МЕСТО')+'</span><strong>' + escapeHtml(displayTitle(r.winner)) + '</strong><span class="mt-annual-wins">' + r.count + ' ' + winWord(r.count) + '</span><small>Месяцев с наградами: ' + r.months.length + ' · Номинаций: ' + r.categories.length + '</small><span class="mt-annual-open">Карточка победителя ↗</span></span></button>';
+          '<span class="mt-annual-winner-copy"><span class="mt-section-eyebrow">'+(ongoing?'ЛИДЕР СЕЗОНА':top.visible.length>1?'ФИНАЛИСТ':'ПЕРВОЕ МЕСТО')+'</span><strong>' + escapeHtml(displayTitle(r.winner)) + '</strong><span class="mt-annual-wins">' + r.count + ' ' + winWord(r.count) + '</span><small>Месяцев с наградами: ' + r.months.length + ' · Номинаций: ' + r.categories.length + '</small><span class="mt-annual-open">'+(ongoing?'Карточка тайтла':'Карточка победителя')+' ↗</span></span></button>';
       }).join('') + top.button + '</div>';
     } else {
       html += !ongoing&&winterAppearance()?'<div class="mt-annual-await"><h3>В этом году нет победителей</h3><p>За '+year+' год не сохранено наград в основных номинациях.</p></div>':'<div class="mt-annual-await"><span aria-hidden="true">✦</span><h3>Место для твоего фаворита</h3><p>Выбери победителей премии месяца — и здесь начнётся гонка за тайтл года.</p><button class="mt-primary-btn" data-awards-view="month">К премии месяца</button></div>';
@@ -2227,7 +2244,7 @@
     if (categories.length) {
       html += '<div class="mt-annual-heading"><span class="mt-section-eyebrow">У КАЖДОЙ ИСТОРИИ СВОЯ СИЛА</span><h3>Зал номинаций</h3><p>Больше всего месячных побед в каждой категории</p></div><div class="mt-annual-categories">' + categories.map(function (c) {
         var contest=annualContest(data,year,c);
-        return '<section class="mt-annual-category" data-annual-result="'+attrEsc(c)+'"><h4>' + escapeHtml(c === 'cover' ? 'Обложка года' : AWARD_LABELS[c]) + '</h4>' + contest.visible.map(function (r) { return '<button ' + awardPreviewAttrs(r.winner) + '>' + annualCover(r.winner,'mt-annual-small-cover') + '<span>' + escapeHtml(displayTitle(r.winner)) + '<small>' + r.count + ' ' + winWord(r.count) + (contest.chosen?' · Твой выбор':contest.visible.length>1?' · Финалист':'') + '</small></span></button>'; }).join('') + contest.button + '</section>';
+        return '<section class="mt-annual-category" data-annual-result="'+attrEsc(c)+'"><h4>' + escapeHtml(c === 'cover' ? 'Обложка года' : AWARD_LABELS[c]) + '</h4>' + contest.visible.map(function (r) { return '<button ' + awardPreviewAttrs(r.winner) + '>' + annualCover(r.winner,'mt-annual-small-cover') + '<span>' + escapeHtml(displayTitle(r.winner)) + '<small>' + r.count + ' ' + winWord(r.count) + (contest.chosen?' · Твой выбор':ongoing?' · Лидер':contest.visible.length>1?' · Финалист':'') + '</small></span></button>'; }).join('') + contest.button + '</section>';
       }).join('') + '</div>';
     }
 
@@ -2237,7 +2254,7 @@
       var key = year + '-' + pad2(i+1), record = data.months[key], open = key < monthKeyOf(Date.now());
       html += '<button class="mt-annual-month' + (record ? ' awarded' : '') + '" data-year-month="' + key + '"' + (open ? '' : ' disabled') + '><span>' + monthNames[i] + '</span><strong>' + (record ? record.count + ' ' + winWord(record.count) : (open ? 'Без наград' : 'Впереди')) + '</strong>' + (record && record.overall ? '<small>' + escapeHtml(displayTitle(record.overall)) + '</small>' : '') + '</button>';
     }
-    return html + '</div>' + (!ongoing?renderAnnualRecap(year):'') + '<details class="mt-annual-rules"><summary>Как определяется победитель</summary><p>Каждая победа в номинации месяца даёт один балл. Антипремия не учитывается. При равенстве баллов за первое место победителя выбираешь ты. В каждой номинации за год можно подтвердить выбор только один раз. Учитываются только завершённые месяцы выбранного года.</p><p>Результаты строятся по сохранённым премиям: переоценка или удаление тайтла не меняет его прошлые награды. Годовые итоги пересчитываются при изменении архива. Для старых премий используются восстановленные данные.</p></details></section>';
+    return html + '</div>' + (!ongoing?renderAnnualRecap(year):'') + '<details class="mt-annual-rules"><summary>Как определяется победитель</summary><p>Каждая победа в номинации месяца даёт один балл. Антипремия не учитывается. При равенстве баллов за первое место победителя можно выбрать с 1 января следующего года. В каждой номинации за год можно подтвердить выбор только один раз. Учитываются только завершённые месяцы выбранного года.</p><p>Результаты строятся по сохранённым премиям: переоценка или удаление тайтла не меняет его прошлые награды. Годовые итоги пересчитываются при изменении архива. Для старых премий используются восстановленные данные.</p></details></section>';
   }
   function winWord(n) {
     var mod10 = n % 10, mod100 = n % 100;
@@ -8585,6 +8602,7 @@
       });
     });
 
+    refreshAnnualSeason();
     app.querySelectorAll('[data-annual-tie]').forEach(function(btn){
       btn.onclick=function(){chooseAnnualWinner(btn);};
     });
@@ -9530,7 +9548,7 @@
       if(!state.accountSettings)maybeShowWinterAdventPrompt();
       checkChapterUpdates();
       window.setInterval(updateReminderBadge,60000);
-      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){updateReminderBadge();checkChapterUpdates();}});
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){refreshAnnualSeason();updateReminderBadge();checkChapterUpdates();}});
       document.dispatchEvent(new Event('am-tracker:ready'));
       if (!window.AMSync) return;
       // Repaint only the status line when the sync state changes (so a form the
