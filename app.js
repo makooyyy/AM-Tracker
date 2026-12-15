@@ -4402,7 +4402,7 @@
   }
   function renderSettings(){
     return '<section class="mt-account-settings mt-settings-page"><button class="mt-ghost-btn" id="account-settings-back">← Назад</button><header><span class="mt-section-eyebrow">ПОД ТЕБЯ</span><h1>Настройки</h1><p>Твой профиль, удобный интерфейс и сохранность коллекции.</p></header>'+
-      (state.profileEdit?renderProfileEditor():'<section class="mt-settings-card"><h2>Профиль и оформление</h2><p>Ник, фото, описание и купленные темы, рамки и значки.</p><button class="mt-primary-btn" id="prof-edit">Редактировать профиль</button></section>')+
+      ('<section class="mt-settings-card"><h2>Профиль и оформление</h2><p>Ник, фото, описание и купленные темы, рамки и значки.</p><button class="mt-primary-btn" id="prof-edit">Редактировать профиль</button></section>')+
       renderPhoneSettings()+renderAppearanceSettings()+'<section class="mt-settings-card"><h2>Интерфейс</h2><p>Эти настройки сохраняются на этом устройстве.</p>'+
       [['reduceMotion','Меньше анимаций','Спокойные переходы без движения.'],['largeText','Крупнее текст','Увеличенные подписи, описания и поля ввода.'],['hideSpoilers','Скрывать спойлеры','Сворачивать помеченные заметки в дневнике.'],['eventEffects','Эффекты зимнего события','Снег, анимации и звуки наград.'],['hideWinterWidget','Скрыть виджет зимнего события','Убрать карточку «Зимняя сказка» над библиотекой.']].map(function(o){return '<label class="mt-setting-toggle"><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span><input type="checkbox" data-ui-setting="'+o[0]+'"'+(uiSettings[o[0]]?' checked':'')+' /></label>';}).join('')+'</section>'+
       renderDesignReminders()+
@@ -4597,9 +4597,9 @@
   }
 
   function renderProfile() {
-    if(state.accountSettings)return renderSettings();
+    if(state.accountSettings&&!state.profileEdit)return renderSettings();
     if(state.shopOpen) return renderShop();
-    if(state.profileEdit)return '<section class="mt-profile-page mt-profile-studio"><div class="mt-header"><div class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1 class="mt-page-title">Студия профиля</h1></div>'+renderProfileEditor()+'</section>';
+    if(state.profileEdit)return '<section class="mt-profile-page mt-profile-studio"><button class="mt-ghost-btn" id="prof-back">← '+(state.accountSettings?'К настройкам':'Назад')+'</button><div class="mt-header"><div class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1 class="mt-page-title">Студия профиля</h1></div>'+renderProfileEditor()+'</section>';
     var sample=profileSample();
     var rated = sample.items.filter(function (m) { return ratedScore(m) !== null; });
     var overallAvg = rated.length
@@ -4978,7 +4978,7 @@
     }).join("");
     return (
       '<div class="mt-hero mt-editor">' +
-      '<div class="mt-editor-title">РЕДАКТИРОВАНИЕ ПРОФИЛЯ</div>' +
+      '<div class="mt-editor-title">АВАТАР И ДАННЫЕ</div>' +
       '<div class="mt-editor-avatar">' +
       '<div class="mt-editor-preview" id="prof-preview">' + avatarHtml(d) + "</div>" +
       '<div class="mt-editor-photo">' +
@@ -4988,9 +4988,9 @@
       '<input type="file" id="prof-photo-input" accept="image/*" style="display:none" />' +
       '<details class="mt-editor-fold" data-editor-section="avatar"><summary>Эмодзи и цвет аватара</summary><div class="mt-editor-label">Выбери эмодзи</div><div class="mt-emoji-grid">' + emojis + "</div>" +
       '<div class="mt-editor-label">Цвет</div><div class="mt-swatch-row">' + swatches + "</div></details>" +
-      '<div class="mt-editor-label">Ник</div>' +
+      '<label class="mt-editor-label" for="prof-nick">Ник</label>' +
       '<input class="mt-input" id="prof-nick" maxlength="' + NICK_MAX + '" placeholder="Как тебя называть?" value="' + attrEsc(d.n) + '" autocomplete="nickname" />' +
-      '<div class="mt-editor-label">О себе</div>' +
+      '<label class="mt-editor-label" for="prof-bio">О себе</label>' +
       '<input class="mt-input" id="prof-bio" maxlength="' + BIO_MAX + '" placeholder="Например: читаю всё, что с драконами" value="' + attrEsc(d.b) + '" />' +
       renderOwnedStyles(d) + renderOutfits(d) +
       '<div class="mt-acct-msg err" id="prof-msg"></div>' +
@@ -5190,11 +5190,23 @@
     });
   }
 
+  var editorReturnScroll=0;
+  function closeProfileEditor(saved){
+    state.profileEdit=false;
+    state.profileDraft=null;
+    function restore(){
+      window.scrollTo(0,state.accountSettings?editorReturnScroll:0);
+      if(saved===true)showToast('Профиль сохранён');
+    }
+    if(state.accountSettings&&backToRoute(function(r){return r.settings&&!r.editor;},restore))return;
+    render();restore();
+  }
   function attachProfileHandlers() {
     var $ = function (id) { return document.getElementById(id); };
     var appEl = $("app");
 
     var openEditor = function () {
+      editorReturnScroll=window.scrollY||0;
       state.profileEdit = true;
       state.profileDraft = sanitizeProfile(state.profile);
       render();
@@ -5279,13 +5291,8 @@
     var photoClear = $("prof-photo-clear");
     if (photoClear) photoClear.addEventListener("click", function () { readText(); d.a = null; render(); });
 
-    var cancel = $("prof-cancel");
-    if (cancel) cancel.addEventListener("click", function () {
-      state.profileEdit = false;
-      state.profileDraft = null;
-      render();
-      window.scrollTo(0, 0); // the editor is taller than the card: bring the result back into view
-    });
+    $('prof-back')?.addEventListener('click',closeProfileEditor);
+    $('prof-cancel')?.addEventListener('click',closeProfileEditor);
     var save = $("prof-save");
     var saveEditor = async function () {
       if (save.disabled) return;
@@ -5294,8 +5301,8 @@
       state.profile = sanitizeProfile(d);
       try {
         await saveProfile();
-        state.profileEdit = false; state.profileDraft = null;
-        render(); window.scrollTo(0, 0);showToast('Профиль сохранён');
+        if(!leaveAction)closeProfileEditor(true);
+        else {state.profileEdit=false;state.profileDraft=null;}
         return true;
       } catch (err) {
         save.disabled = false; save.textContent = 'Сохранить';
@@ -7226,13 +7233,14 @@
       document.getElementById('leave-stay').onclick=function(){leaveAction=null;leave.close();};
       document.getElementById('leave-discard').onclick=function(){var action=leaveAction;leaveAction=null;leavingProfile=true;state.profileEdit=false;state.profileDraft=null;leave.close();if(action)action();else render();leavingProfile=false;};
       document.getElementById('leave-save').onclick=async function(){var action=leaveAction;leave.close();if(await usability.saveEditor()){leaveAction=null;leavingProfile=true;if(action)action();leavingProfile=false;}};
+      leave.addEventListener('cancel',function(){leaveAction=null;});
       leave.addEventListener('click',function(e){if(e.target===leave){leaveAction=null;leave.close();}});
     }
     // Install one delegated guard; its listener reads current state after each render.
     if(!app._profileGuard){
       app._profileGuard=true;
       app.addEventListener('click',function(e){
-        var target=e.target.closest('[data-tab],#prof-cancel,#account-settings-back,#season-settings-open,#open-changelog');
+        var target=e.target.closest('[data-tab],#prof-cancel,#prof-back,#account-settings-back,#season-settings-open,#open-changelog');
         if(!target||leavingProfile||!profileIsDirty())return;
         e.preventDefault();e.stopImmediatePropagation();leaveAction=function(){target.click();};
         document.getElementById('profile-leave-dialog').showModal();
@@ -7550,12 +7558,13 @@
       archive:journey?state.journeyUI.archiveEvent:null,
       winter:journey&&(state.journeyUI.section==='winter'||state.journeyUI.archiveEvent==='winter')?winterSubview:'',
       shop:state.tab==='profile'&&state.shopOpen,
-      settings:state.tab==='profile'&&state.accountSettings
+      settings:state.tab==='profile'&&state.accountSettings,
+      editor:state.tab==='profile'&&state.accountSettings&&state.profileEdit
     };
   }
   function sameRoute(a,b){
     return !!a&&!!b&&a.tab===b.tab&&a.section===b.section&&a.archive===b.archive&&
-      a.winter===b.winter&&a.shop===b.shop&&a.settings===b.settings;
+      a.winter===b.winter&&a.shop===b.shop&&a.settings===b.settings&&a.editor===b.editor;
   }
   function recordNavigation(){
     if(!window.history||!window.history.pushState)return;
@@ -7580,7 +7589,19 @@
     var entry=event.state&&event.state.amTrackerRoute;
     if(!entry)return;
     var before=navigationRoute(), route=entry.route;
+    if(before.editor&&!route.editor&&profileIsDirty()){
+      // Restore the editor while the user decides whether to keep the draft.
+      window.history.pushState({amTrackerRoute:navigationEntry},'');
+      document.getElementById('prof-back').click();
+      return;
+    }
     navigationEntry=entry;
+    if(route.editor){
+      state.profileEdit=true;
+      state.profileDraft=sanitizeProfile(state.profile);
+    }else if(before.editor){
+      state.profileEdit=false;state.profileDraft=null;
+    }
     state.tab=route.tab;
     if(route.tab==='journey'){
       state.journeyUI.section=route.section;
@@ -7600,6 +7621,8 @@
     var callback=afterNavigation;
     afterNavigation=null;
     if(callback)callback();
+    else if(route.editor)window.scrollTo(0,0);
+    else if(before.editor&&route.settings)window.scrollTo(0,editorReturnScroll);
     else if(before.winter&&!route.winter&&route.tab==='journey')restoreWinterOverview(true);
     else window.scrollTo(0,tabScrollPositions[route.tab]||0);
   }
@@ -7876,10 +7899,12 @@
         if(next===state.tab){
           if(winterSubview&&next==='journey'){navigateWinter('winter-top');return;}
           if(state.shopOpen&&next==='profile'){closeProfileShop();return;}
+          if(state.accountSettings&&navigationEntry?.route.editor){closeProfileEditor();return;}
           if(state.accountSettings&&next==='profile'){closeAccountSettings();return;}
         }else{
           winterSubview='';winterDay=0;
           state.shopOpen=false;state.shopPreview=null;state.shopSet=null;
+          if(state.accountSettings){state.profileEdit=false;state.profileDraft=null;}
           state.accountSettings=false;state.settingsReturn=null;
         }
         state.tab=next;
@@ -9146,6 +9171,7 @@
   // Single "go back" action for the in-app ← buttons — closes whichever
   // "sub-page" is currently open, innermost first.
   function goBack(returnToLibrary) {
+    if(state.accountSettings&&state.profileEdit&&!state.selectedId&&!state.showChangelog){document.getElementById('prof-back').click();return;}
     if(profileIsDirty()&&!leavingProfile){leaveAction=goBack;document.getElementById('profile-leave-dialog').showModal();return;}
     if(winterSubview&&state.tab==='journey'&&!state.showChangelog&&!state.selectedId){navigateWinter('winter-top');return;}
     if(state.tab==='catalog'&&catalog.detail&&!state.selectedId){closeCatalogDetails();return;}
