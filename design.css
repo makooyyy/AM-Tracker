@@ -248,6 +248,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .mt-annual-intro .mt-section-eyebrow { color:var(--gold); letter-spacing:3px; }
 .mt-annual-intro h2 { font:38px/1.08 Georgia,serif; letter-spacing:-1.3px; margin:17px 0 20px; }
 .mt-annual-intro em { color:var(--gold); }
+.mt-annual-season[data-annual-pending] {font-size:12px;line-height:1.35;font-weight:700;color:var(--text-primary);background:#09121d66;}
 .mt-annual-season { display:inline-block; padding:7px 10px; border:1px solid #e0c48c22; border-radius:20px; font-size:9px; color:#c5bda9; }
 .mt-annual-crown { text-align:center; color:var(--gold); font-size:38px; line-height:1; margin:6px 0 -10px; }
 .mt-annual-heading { text-align:left; margin-top:18px; }
