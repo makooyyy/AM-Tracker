@@ -1900,7 +1900,7 @@ html.mt-large-text .mt-tabbar .mt-tab-label {font-size:12px;}
 html.mt-large-text .mt-catalog-compact .mt-catalog-meta,html.mt-large-text .mt-catalog-compact .mt-catalog-meta .mt-catalog-score {font-size:13px;}
 html.mt-large-text .mt-catalog-compact .mt-catalog-card>strong {font-size:14px;}
 @media (max-width:600px) {
-  .mt-shell .mt-catalog-page.mt-catalog-compact {padding-inline:clamp(10px,3.8vw,16px);}
+  .mt-shell .mt-catalog-page.mt-catalog-compact {--catalog-gutter:clamp(10px,3.8vw,16px);padding-inline:var(--catalog-gutter);}
   .mt-catalog-compact .mt-catalog-grid {gap:13px 8px;}
   .mt-catalog-compact .mt-catalog-card>strong {font-size:12px;}
 }
@@ -2561,3 +2561,21 @@ html.mt-halloween-site #library-inline-search {--search-accent:#ffc885;}
 @media(max-width:699px) and (min-height:540px){
   html:not(.mt-keyboard-open) .mt-award-continue:not(:disabled) {position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 4px 18px #07152599;}
 }
+
+/* Upcoming monthly nominations */
+.mt-candidates-heading h2 {margin:0 0 4px;font-size:21px}
+.mt-candidates-heading strong {color:var(--amber);font-size:14px}
+.mt-candidates-heading p {margin:7px 0 0;color:var(--text-muted);font-size:13px;line-height:1.5}
+.mt-month-awards .mt-upcoming-candidate {display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;width:100%;gap:10px;padding:10px 0;color:inherit;text-align:left;font:inherit;border:0;border-bottom:1px solid #aaccee22;background:none}
+.mt-upcoming-candidate :is(img,.mt-journey-placeholder) {width:38px;height:53px;object-fit:cover;border-radius:8px;font-size:12px}
+.mt-upcoming-candidate .mt-nominee-title {overflow-wrap:anywhere;white-space:normal}
+.mt-upcoming-candidate .mt-nominee-score {font-size:13px;white-space:nowrap}
+
+.mt-annual .mt-tie-btn {width:100%;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:8px 10px;margin-top:8px;border:1px solid #f1cd8859;border-radius:14px;color:var(--gold);background:#f1cd8812;font-size:13px;font-weight:700}
+.mt-phone-sheet [data-finalist] {width:100%;text-align:left;color:inherit;background:transparent}
+.mt-phone-sheet [data-finalist] span {overflow-wrap:anywhere;min-width:0}
+.mt-phone-sheet [data-finalist] small {display:block;margin-top:4px;opacity:.8}
+.mt-phone-sheet [data-finalist][aria-pressed=false] b {visibility:hidden}
+.mt-phone-sheet [data-finalist][aria-pressed=true] {color:#ffdc94;background:#fbc66f10}
+.mt-phone-sheet #annual-confirm {margin:14px 0 0;width:100%;min-height:46px}
+.mt-phone-sheet #annual-confirm:disabled {opacity:.55}
