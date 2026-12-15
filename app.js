@@ -4609,7 +4609,8 @@
     var html =
       '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">'+(winterAppearance()?'Профиль':'Профиль читателя')+'</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
       '<div class="mt-list" style="padding-top:16px">' +
-      renderScoreSummary(rated,overallAvg,sample)+(winterAppearance()?renderWinterProfileStyle():renderShopEntry());
+      (winterAppearance()?renderWinterProfileStyle():'')+
+      renderScoreSummary(rated,overallAvg,sample)+(winterAppearance()?'':renderShopEntry());
 
     // status bar
     var total = state.manhwas.length || 1;
