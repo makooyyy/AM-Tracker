@@ -437,7 +437,11 @@
       return {id:g.id,name:g.name.trim().slice(0,64),metric:g.metric,target:g.target,started:g.started,
         baseline:keys(g.baseline),earned:keys(g.earned).slice(0,g.target)};
     });
-    return {pins:pins,personal:personal,feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,80).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
+    var annualPicks=(Array.isArray(raw.annualPicks)?raw.annualPicks:[]).filter(function(p){
+      return p&&Number.isInteger(p.year)&&typeof p.key==='string'&&typeof p.id==='string'&&
+        Array.isArray(p.finalists)&&p.finalists.includes(p.id)&&p.finalists.every(function(id){return typeof id==='string';});
+    }).map(function(p){return {year:p.year,key:p.key,id:p.id,finalists:keys(p.finalists).sort()};});
+    return {annualPicks:annualPicks,pins:pins,personal:personal,feedback:cleanFeedback(raw.feedback),goals:(Array.isArray(raw.goals)?raw.goals:[]).filter(function(g){return g && goalOptions.some(function(o){return o.id===g.id;}) && Number.isFinite(g.started);}).slice(0,80).map(function(g){return {id:g.id,started:g.started,baseline:Array.isArray(g.baseline)?g.baseline.filter(function(s){return typeof s==='string';}):[],earned:Array.isArray(g.earned)?g.earned.filter(function(s){return typeof s==='string';}):[]};}),
       duels:(Array.isArray(raw.duels)?raw.duels:[]).filter(function(d){return d && typeof d.a==='string' && typeof d.b==='string' && d.a!==d.b && (d.winner===d.a||d.winner===d.b);}).slice(-2000).map(function(d){return {a:d.a,b:d.b,winner:d.winner};})};
   }
   function duelPair(list, history, genre, previous, random) {

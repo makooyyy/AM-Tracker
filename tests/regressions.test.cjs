@@ -537,7 +537,7 @@ test('journal validation and goal snapshots exclude existing results and duplica
   assert.deepEqual(J.goalKeys(list,'done'),['a']);
   assert.deepEqual(J.goalKeys(list,'genres'),['Драма']);
   assert.deepEqual(J.goalKeys(list,'journal'),['a:n']);
-  assert.deepEqual(J.cleanJourney({goals:[{id:'bad',started:1}],duels:[{a:'a',b:'a',winner:'a'}]}),{pins:[],personal:[],feedback:[],goals:[],duels:[]});
+  assert.deepEqual(J.cleanJourney({goals:[{id:'bad',started:1}],duels:[{a:'a',b:'a',winner:'a'}]}),{annualPicks:[],pins:[],personal:[],feedback:[],goals:[],duels:[]});
 });
 
 test('personal goals and pinned achievements survive profile validation without duplicates',()=>{

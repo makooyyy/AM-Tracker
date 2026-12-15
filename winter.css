@@ -8,7 +8,7 @@
     radial-gradient(circle 2px at 24% 7px,#fbfdffdf 52%,transparent 100%),
     radial-gradient(circle 2px at 81% 9px,#fbfdffe0 47%,transparent 100%);
   /* One continuous cable, scaled to a whole number of spans. */
-  --winter-garland:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' preserveAspectRatio='none'><defs><g id='lamp'><circle r='6' fill='currentColor' opacity='.12'/><circle r='4' fill='currentColor' opacity='.27'/><path d='M-1.6 -3.8h3.2v2.6h-3.2z' fill='%239cb6c1'/><ellipse rx='2.3' ry='2.8' fill='currentColor'/><circle cy='-.6' cx='-.5' r='1' fill='white'/></g></defs><path d='M0 1 Q48 13 96 1' fill='none' stroke='%239bbaca' stroke-width='1.25'/><use href='%23lamp' x='12' y='6.6' color='%23ffd175'/><use href='%23lamp' x='36' y='9.6' color='%2388dfff'/><use href='%23lamp' x='60' y='9.6' color='%23ff9289'/><use href='%23lamp' x='84' y='6.6' color='%2384efce'/></svg>") 0 0 / 96px 100% round no-repeat;
+  --winter-garland:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' preserveAspectRatio='none'><defs><g id='lamp'><circle r='6' fill='currentColor' opacity='.12'/><circle r='4' fill='currentColor' opacity='.27'/><path d='M-1.6 -3.8h3.2v2.6h-3.2z' fill='%239cb6c1'/><ellipse rx='2.3' ry='2.8' fill='currentColor'/><circle cy='-.6' cx='-.5' r='1' fill='white'/></g></defs><path d='M-1 .75 Q48 13.25 97 .75' fill='none' stroke='%239bbaca' stroke-width='1.25'/><use href='%23lamp' x='12' y='6.6' color='%23ffd175'/><use href='%23lamp' x='36' y='9.6' color='%2388dfff'/><use href='%23lamp' x='60' y='9.6' color='%23ff9289'/><use href='%23lamp' x='84' y='6.6' color='%2384efce'/></svg>") 0 0 / 96px 100% round no-repeat;
 }
 
 .mt-winter-saving {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border:1px solid #96c9ea55;border-radius:12px;}
@@ -1662,7 +1662,7 @@ html.mt-winter-site body .mt-bg {
   background:radial-gradient(ellipse at 42% 0,#223d50 0,transparent 380px),#101a28 !important;
 }
 html.mt-winter-site .mt-shell .mt-winter-masthead {
-  display:flex;margin:0 var(--page-gutter);padding-block:7px;border-color:#7899ae28;
+  display:flex;margin:0;padding:7px var(--page-gutter);border-color:#7899ae28;
 }
 html.mt-winter-site .mt-shell[data-view="journey"] .mt-winter-masthead {margin-bottom:6px;}
 html.mt-winter-site .mt-winter-masthead .mt-winter-avatar {border-radius:50%;}
@@ -2151,7 +2151,7 @@ html.mt-winter-site .mt-catalog-compact .mt-catalog-top {
   background:linear-gradient(180deg,#172e43 70%,#172e4300);
 }
 html.mt-winter-site .mt-catalog-compact .mt-catalog-top::after {
-  content:"";pointer-events:none;position:absolute;inset:auto 0 -5px;height:16px;
+  content:"";pointer-events:none;position:absolute;inset:auto calc(-1 * var(--catalog-gutter,var(--page-gutter))) -5px;height:16px;
   background:var(--winter-garland);
 }
 html.mt-winter-site .mt-catalog-compact .mt-catalog-tool {
@@ -3273,3 +3273,11 @@ html.mt-winter-site .mt-profile-studio .mt-style-choice strong {font-size:12px}
 html.mt-winter-site .mt-profile-studio .mt-style-choice[aria-pressed=true] strong:before {content:'✓ ';color:#ffe0a2}
 html.mt-winter-site .mt-profile-studio .mt-style-choice[aria-pressed=true]:after {display:none!important}
 html.mt-winter-site .mt-profile-studio .mt-swatch.sel {border-color:#ffe2a6;box-shadow:0 0 0 2px #f7d59655}
+
+html.mt-winter-site .mt-annual :is(.mt-annual-category button[data-preview-month],.mt-annual-runner,.mt-annual-winner) {
+  background:transparent!important;box-shadow:none!important;border:none!important;filter:none!important;
+}
+html.mt-winter-site .mt-annual :is(.mt-annual-category button[data-preview-month],.mt-annual-runner,.mt-annual-winner)::before,
+html.mt-winter-site .mt-annual :is(.mt-annual-category button[data-preview-month],.mt-annual-runner,.mt-annual-winner)::after {content:none!important}
+html.mt-winter-site .mt-annual .mt-annual-winner-year {display:none}
+html.mt-winter-site .mt-annual .mt-tie-btn {background:#9cd8f315!important;color:#c9ebff!important;border-color:#8fceed66!important}
