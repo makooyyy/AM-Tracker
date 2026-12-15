@@ -50,6 +50,8 @@ async function main() {
     await page.locator('#am-launch').waitFor({state:'hidden'});
     await page.locator('#winter-entry-advent[open]').waitFor();
     await page.locator('[data-winter-entry-close]').click();
+    await page.waitForFunction(()=>document.fullscreenElement===document.documentElement,{},{timeout:4000});
+    await page.evaluate(()=>document.exitFullscreen());
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload({waitUntil:'commit'});
     await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -115,13 +117,13 @@ async function main() {
       await context.close();
     }
 
-    for (const mode of ['standalone', 'reduced-motion']) {
+    for (const mode of ['standalone', 'fullscreen', 'reduced-motion']) {
       const options = mode === 'reduced-motion' ? {...android, reducedMotion:'reduce'} : android;
       const {context, page} = await launchPage(options);
-      if (mode === 'standalone') await context.addInitScript(() => {
+      if (mode !== 'reduced-motion') await context.addInitScript(display => {
         const matchMedia = window.matchMedia.bind(window);
-        window.matchMedia = query => query === '(display-mode: standalone)' ? {matches:true} : matchMedia(query);
-      });
+        window.matchMedia = query => query === '(display-mode: '+display+')' ? {matches:true} : matchMedia(query);
+      }, mode);
       await page.goto(url);
       await page.locator('[data-tab="library"]').waitFor();
       assert.equal(await page.locator('#am-launch').isVisible(), false);

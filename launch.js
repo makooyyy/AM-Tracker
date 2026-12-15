@@ -3,7 +3,22 @@
   const platform = navigator.userAgentData && navigator.userAgentData.platform;
   const isAndroid = platform === 'Android' || /\bAndroid\b/i.test(navigator.userAgent);
   // An installed Android web app already gets a splash from its manifest.
-  if (isAndroid && window.matchMedia('(display-mode: standalone)').matches) return;
+  const installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches;
+  if (isAndroid && installed) return;
+
+  // A browser tab needs a real user gesture. Don't consume activation for other APIs.
+  const phone = isAndroid || /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (phone && !installed && document.fullscreenEnabled && window.matchMedia('(pointer: coarse)').matches) {
+    document.addEventListener('click', function enterFullscreen(event) {
+      if (!event.isTrusted || !event.target.closest('button, summary, [data-open-id]') ||
+          event.target.closest('a, input, select, textarea, [contenteditable], [id*="photo"], [id*="share"], [id*="export"], [id*="import"], [id*="login"], [id*="google"]')) return;
+      document.removeEventListener('click', enterFullscreen, true);
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(() => {});
+      }
+    }, true);
+  }
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
   try {

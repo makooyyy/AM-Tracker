@@ -4,7 +4,7 @@
   "description": "Оценивай манхву по рисовке, сюжету, персонажам и своим критериям",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#131216",
   "theme_color": "#131216",

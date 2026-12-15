@@ -21,7 +21,7 @@ async function run() {
       if (!fs.existsSync(file)) return route.fulfill({status:404});
       if (name === 'sync.js') return route.fulfill({body:'',contentType:'text/javascript'});
       if (name === 'app.js') return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(file,'utf8').replace('/* ---------- boot ---------- */',
-        'window.qa={state,newManhwa,render,get uiSettings(){return uiSettings;},applyUiSettings}; /* ---------- boot ---------- */')});
+        'window.qa={state,get pending(){return pendingStorageWrites;},newManhwa,render,get uiSettings(){return uiSettings;},applyUiSettings}; /* ---------- boot ---------- */')});
       return route.fulfill({path:file});
     });
     await page.clock.setFixedTime(new Date(2026,11,13,12));
@@ -80,6 +80,7 @@ async function run() {
     await click('[data-ui-setting=hideSnow]');
     await click('[data-ui-setting=hideGarland]');
     await checkWidth();
+    await page.waitForFunction(()=>qa.pending===0);
     await page.reload();
     await page.waitForSelector('.mt-catalog-card',{state:'attached'});
     assert.deepEqual(await page.evaluate(()=>[qa.state.tab,qa.state.sortMode,qa.uiSettings.order[0],qa.uiSettings.hideSnow,qa.uiSettings.hideGarland,qa.state.profile.journey.pins.length]),['catalog','rating','catalog',true,true,3]);

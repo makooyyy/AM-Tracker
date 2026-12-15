@@ -1126,13 +1126,13 @@ html.mt-winter-site body .mt-profile-studio .mt-editor-fold>summary{
   color:#e1f1fb !important;
   background:linear-gradient(135deg,rgba(127,200,239,.12),rgba(255,255,255,.025)) !important;
 }
-html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn,.mt-swatch,.mt-ghost-btn,.mt-primary-btn){
+html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn,.mt-ghost-btn,.mt-primary-btn){
   border-color:rgba(151,205,235,.34) !important;
   background:linear-gradient(135deg,rgba(127,200,239,.13),rgba(255,255,255,.035)) !important;
   color:#dceefa !important;
   box-shadow:0 4px 14px rgba(4,17,30,.18),inset 0 1px rgba(255,255,255,.07) !important;
 }
-html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn.sel,.mt-swatch.sel){
+html.mt-winter-site body .mt-profile-studio :where(.mt-emoji-btn.sel){
   border-color:#e8c98a !important;
   background:linear-gradient(135deg,rgba(127,200,239,.30),rgba(232,201,138,.20)) !important;
   box-shadow:0 0 0 2px rgba(232,201,138,.18),0 0 18px rgba(127,200,239,.20) !important;
@@ -3236,3 +3236,35 @@ html.mt-hideGenres .mt-profile-genres {display:none!important}
   display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;width:100%;margin:12px 0;
 }
 #suggest-list span,.mt-goal-card :is(h3,strong) {overflow-wrap:anywhere;min-width:0}
+
+.mt-profile-studio #prof-back {width:auto;min-height:44px;padding:10px 16px;margin:14px 16px 0}
+.mt-profile-studio label.mt-editor-label {display:block}
+.mt-profile-studio .mt-style-choices {scrollbar-width:none;overscroll-behavior-x:contain}
+.mt-profile-studio .mt-style-choices::-webkit-scrollbar {display:none}
+.mt-profile-studio .mt-style-choice {flex-basis:clamp(90px,31%,118px)}
+.mt-profile-studio .mt-editor-preview {border-radius:50%}
+.mt-profile-studio :is(#prof-nick,#prof-bio,#outfit-name) {font-size:16px}
+html.mt-winter-site .mt-profile-studio .mt-editor>.mt-form-row,
+html.mt-winter-site .mt-profile-studio .mt-editor-fold {
+  background:linear-gradient(130deg,#203e56,#11263a)!important;
+  border-color:#a4d6f13d!important;box-shadow:inset 0 1px #ffffff0a;
+}
+html.mt-winter-site body .mt-profile-studio .mt-editor-fold>summary {background:none!important;min-height:48px}
+html.mt-winter-site .mt-profile-studio .mt-editor-fold>summary:after {color:#bce6ff}
+html.mt-winter-site .mt-profile-studio .mt-style-thumb:not([class*="mt-theme-"]),
+html.mt-winter-site .mt-profile-studio .mt-shop-preview:not([class*="mt-theme-"]) {
+  background:radial-gradient(ellipse at 42% 10%,#305773,#10253a 92%)!important;
+  color:#ceeaff!important;box-shadow:inset 0 0 0 1px #a5d9fa20;
+}
+html.mt-winter-site body .mt-profile-studio .mt-style-choice[aria-pressed=true] {
+  background:linear-gradient(140deg,#34556a,#1b374d)!important;border-color:#efcf8e!important;
+  box-shadow:0 0 0 1px #ffda8b33!important;
+}
+html.mt-winter-site .mt-profile-studio .mt-style-choice[aria-pressed=true]:after {background:#ffe0a2;color:#13293c}
+html.mt-winter-site .mt-profile-studio .mt-style-choice small {font-size:10px;color:#b9d1e5}
+html.mt-winter-site .mt-profile-studio .mt-style-choice strong {font-size:12px}
+.mt-profile-studio .mt-editor>.mt-form-row {display:grid;grid-template-columns:1fr 1.17fr;gap:8px}
+.mt-profile-studio .mt-editor>.mt-form-row :is(#prof-cancel,#prof-save) {min-height:46px;min-width:0;width:100%;margin:0;font-size:13px;padding:8px 4px;white-space:nowrap}
+html.mt-winter-site .mt-profile-studio .mt-style-choice[aria-pressed=true] strong:before {content:'✓ ';color:#ffe0a2}
+html.mt-winter-site .mt-profile-studio .mt-style-choice[aria-pressed=true]:after {display:none!important}
+html.mt-winter-site .mt-profile-studio .mt-swatch.sel {border-color:#ffe2a6;box-shadow:0 0 0 2px #f7d59655}
