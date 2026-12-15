@@ -90,7 +90,9 @@ async function run() {
     assert.equal(await page.evaluate(()=>qa.state.manhwas[0].ratingHistory.length),1);
     await page.evaluate(()=>{qa.state.revealManhwaId=null;qa.render()});
     await click('#back-btn');
-    await click('[data-tab=profile]');await shot('stats');
+    await click('[data-tab=profile]');assert.equal(await page.locator('.mt-winter-wardrobe + .mt-score-summary').count(),1);
+    await page.locator('.mt-score-summary').scrollIntoViewIfNeeded();
+    await shot('stats');
     await click('[data-period-choice=month]');
     await click('[data-breakdown=band][data-value="1"]');await shot('sample');
     assert.equal(await page.locator('.mt-stat-title').count(),1);
