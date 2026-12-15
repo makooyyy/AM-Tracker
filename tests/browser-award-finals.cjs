@@ -82,19 +82,27 @@ async function run() {
     const tie='[data-annual-tie="Сюжет"]';
     assert.equal(await page.locator('[data-annual-tie]').count(),3);
     await click(tie);
+    assert.match(await page.locator('.mt-phone-sheet').innerText(),/изменить победителя нельзя/);
     await click('[data-finalist="1"]');
     await shot('tie');
     await click('#annual-confirm');
-    assert.equal(await page.locator('.mt-annual-category:has('+tie+') [data-preview-month]').count(),1);
+    assert.equal(await page.locator(tie).count(),0);
+    assert.equal(await page.locator('[data-annual-result="Сюжет"] [data-preview-month]').count(),1);
+    assert.equal(await page.locator('[data-annual-tie="Персонажи"]').count(),1);
     await shot('category');
     await click('[data-annual-tie=year]');
     await click('[data-finalist="0"]');
     await click('#annual-confirm');
     assert.equal(await page.locator('.mt-annual-winner').count(),1);
     assert.equal(await page.locator('.mt-annual-runner').first().locator('[data-place]').getAttribute('data-place'),'1');
-    await click(tie);
-    await click('[data-finalist="0"]');
-    await click('#annual-confirm');
+    assert.equal(await page.locator('[data-annual-tie=year]').count(),0);
+    await page.evaluate(()=>{
+      const s=qa.state;
+      s.awardWinners['2026-08']={'Сюжет':window.AMFeatures.awardSnapshot(s.manhwas[2],'2026-08','Сюжет',()=>80,false)};
+      qa.render();
+    });
+    assert.equal(await page.locator(tie).count(),0);
+    assert.equal(await page.locator('[data-annual-result="Сюжет"] [data-preview-month]').count(),1);
     await page.waitForFunction(()=>qa.pending===0);
     assert.equal(await page.evaluate(()=>qa.state.profile.journey.annualPicks.length),2);
     await page.evaluate(()=>{delete qa.state.awardWinners['2026-09']['Сюжет'];qa.render();});
@@ -102,7 +110,7 @@ async function run() {
     await page.reload();
     await page.waitForFunction(()=>window.qa?.state.profile.journey?.annualPicks?.length===2);
     assert.deepEqual(errors,[]);
-    console.log('PASS edge-to-edge lights, next awards, tie selection, updates, persistence');
+    console.log('PASS edge-to-edge lights, next awards, final tie selection and persistence');
   }finally{await browser.close();}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

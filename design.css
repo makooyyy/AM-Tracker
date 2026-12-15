@@ -2579,3 +2579,11 @@ html.mt-halloween-site #library-inline-search {--search-accent:#ffc885;}
 .mt-phone-sheet [data-finalist][aria-pressed=true] {color:#ffdc94;background:#fbc66f10}
 .mt-phone-sheet #annual-confirm {margin:14px 0 0;width:100%;min-height:46px}
 .mt-phone-sheet #annual-confirm:disabled {opacity:.55}
+
+/* Compact journal header. Entry spacing belongs to the timeline. */
+.mt-shell .mt-list.mt-changelog-page {gap:9px;padding-top:8px}
+.mt-changelog-page > :is(.mt-notif-tabs,.mt-update-current,.mt-changelog-controls,#changelog-toggle) {margin:0}
+#changelog-toggle {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:8px 14px;font-size:14px}
+#changelog-toggle svg {width:16px;height:16px}
+#changelog-tools[hidden] {display:none}
+#changelog-tools input {font-size:16px}
