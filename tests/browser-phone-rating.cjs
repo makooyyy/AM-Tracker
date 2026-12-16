@@ -44,6 +44,18 @@ async function run() {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),n);
       await page.screenshot({path:path.join(root,'test-results','rating-'+n+'.png'),animations:'disabled'});
     };
+    await click('#toggle-search');
+    await click('.mt-library-menu>summary');
+    await click('#bulk-toggle');
+    assert.equal(await page.locator('.mt-bulk-dock').count(),0);
+    await cover.tap();
+    await click('.mt-cover:not([data-open-id=rated])');
+    await click('#bulk-compare');
+    assert.equal(await page.locator('.mt-compare-covers article').count(),2);
+    await shot('compare');
+    await click('#compare-close');
+    await click('#bulk-done');
+    await click('#library-search-close');
     await cover.click();
     await shot('title');
     await click('#back-btn');
@@ -110,9 +122,21 @@ async function run() {
       await click('#back-btn');
     }
     await first('.mt-cover:not([data-open-id=rated])').click();
+    assert.equal(await first('#finish-rating-btn').isVisible(),false);
+    await click('#next-unrated');
+    assert.equal(await page.locator('[data-unrated]:focus').count(),1);
+    await shot('tap');
+    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.mt-criterion-touch')].every(track=>{
+      const r=track.getBoundingClientRect();
+      return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===track;
+    })));
+    for(const track of await page.locator('.mt-criterion-touch').all()){
+      await track.evaluate(el=>el.scrollIntoView({block:'center'}));
+      await track.tap({position:{x:50,y:10}});
+    }
+    assert.equal(await page.locator('[data-unrated]').count(),0);
     await click('#finish-rating-btn');
-    assert.match(await first('#rating-confirm-error').innerText(),/каждому/);
-    for(const step of await page.locator('[data-step="1"]').all())await step.click();
+    assert.match(await first('#rating-confirm-error').innerText(),/подтверди/);
     await page.locator('#rating-confirm').check();await click('#finish-rating-btn');
     assert.equal(await page.evaluate(()=>qa.state.manhwas[1].rated),true);
     assert.deepEqual(errors,[]);

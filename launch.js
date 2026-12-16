@@ -5,11 +5,11 @@
   // An installed Android web app already gets a splash from its manifest.
   const installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches;
-  if (isAndroid && installed) return;
+  const immersive = window.matchMedia('(display-mode: fullscreen)').matches;
 
   // A browser tab needs a real user gesture. Don't consume activation for other APIs.
   const phone = isAndroid || /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (phone && !installed && document.fullscreenEnabled && window.matchMedia('(pointer: coarse)').matches) {
+  if (phone && !immersive && (!installed || isAndroid) && document.fullscreenEnabled && window.matchMedia('(pointer: coarse)').matches) {
     document.addEventListener('click', function enterFullscreen(event) {
       if (!event.isTrusted || !event.target.closest('button, summary, [data-open-id]') ||
           event.target.closest('a, input, select, textarea, [contenteditable], [id*="photo"], [id*="share"], [id*="export"], [id*="import"], [id*="login"], [id*="google"]')) return;
@@ -19,6 +19,7 @@
       }
     }, true);
   }
+  if (isAndroid && installed) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (motion.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
   try {

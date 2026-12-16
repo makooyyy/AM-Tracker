@@ -314,7 +314,8 @@ async function main() {
         const client=await page.context().newCDPSession(page);
         const first=page.locator('.mt-criterion-touch').first();
         async function swipe(dx,dy){
-          await first.evaluate(el=>el.scrollIntoView({block:'center'}));
+          await page.waitForTimeout(450); // Let the previous touch scroll finish before starting a new gesture.
+          await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
           const box=await first.boundingBox();
           const x=box.x+box.width/2,y=box.y+box.height/2;
           await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -497,7 +498,7 @@ async function main() {
       assert.equal(await reviews.locator('#profile-review-results button').count(),0);
       await reviewQuery.fill('');
       await reviews.locator('summary').click();
-      const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct button');
+      const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct-link');
       assert.equal(await profileLinks.count(),6);
       assert.equal(await profileLinks.locator('.mt-profile-link-icon svg').count(),6);
       for(const category of ['theme','frame','badge','owned']) {
@@ -578,6 +579,7 @@ async function main() {
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
 
+      await page.locator('.mt-shop-more>summary').click();
       const selectedScope=page.locator('[data-shop-scope][aria-pressed=true]');
       assert.equal(await selectedScope.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(191, 231, 250)');
       await page.locator('[data-shop-scope="winter"]').click();
@@ -641,6 +643,7 @@ async function main() {
       assert.match(await cart.innerText(),/Корзина пуста/);
       await cart.locator('#shop-cart-close').click();
       assert.equal(await page.locator('.mt-shop-page select').count(),0);
+      await page.locator('.mt-shop-more>summary').click();
       await page.locator('summary[data-current-shop-filter="shopSort"]').click();
       await page.locator('[data-shop-filter="shopSort"][data-shop-value="price-asc"]').click();
       assert.equal(await page.evaluate(()=>e2e.state.shopSort),'price-asc');
