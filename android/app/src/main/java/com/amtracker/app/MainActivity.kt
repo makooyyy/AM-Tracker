@@ -89,11 +89,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            WindowCompat.getInsetsController(window, window.decorView).apply {
-                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                hide(WindowInsetsCompat.Type.systemBars())
-            }
+        if (hasFocus) applyFullscreenMode()
+    }
+
+    private fun applyFullscreenMode() {
+        val enabled = getSharedPreferences("android_settings", MODE_PRIVATE)
+            .getBoolean("fullscreen_mode", false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = if (enabled)
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            else WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            if (enabled) hide(WindowInsetsCompat.Type.systemBars())
+            else show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -306,6 +313,11 @@ class MainActivity : ComponentActivity() {
             }
             "external" -> openExternal(Uri.parse(data.optString("url")))
             "info" -> showInfo()
+            "fullscreen" -> {
+                getSharedPreferences("android_settings", MODE_PRIVATE).edit()
+                    .putBoolean("fullscreen_mode", data.optBoolean("enabled", false)).apply()
+                if (hasWindowFocus()) applyFullscreenMode()
+            }
             "save" -> {
                 if (export != null) return
                 val name = data.optString("name")
