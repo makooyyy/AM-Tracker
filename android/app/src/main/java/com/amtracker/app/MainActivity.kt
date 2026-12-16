@@ -37,6 +37,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var retry: Button
     private var platformSplash: SplashScreenView? = null
     private var bridgeAvailable = false
+    // The WebView's persisted UI setting is authoritative. Wait for its first
+    // fullscreen message before applying native bars, otherwise the previous
+    // Android mirror can briefly override a newer setting from IndexedDB.
+    private var fullscreenPreferenceSynced = false
     private var loadAttempt = 0
     private var revealing = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -89,7 +93,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) applyFullscreenMode()
+        if (hasFocus && fullscreenPreferenceSynced) applyFullscreenMode()
     }
 
     private fun applyFullscreenMode() {
@@ -314,8 +318,10 @@ class MainActivity : ComponentActivity() {
             "external" -> openExternal(Uri.parse(data.optString("url")))
             "info" -> showInfo()
             "fullscreen" -> {
+                val enabled = data.optBoolean("enabled", false)
                 getSharedPreferences("android_settings", MODE_PRIVATE).edit()
-                    .putBoolean("fullscreen_mode", data.optBoolean("enabled", false)).apply()
+                    .putBoolean("fullscreen_mode", enabled).apply()
+                fullscreenPreferenceSynced = true
                 if (hasWindowFocus()) applyFullscreenMode()
             }
             "save" -> {
