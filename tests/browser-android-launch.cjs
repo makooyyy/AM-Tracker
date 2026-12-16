@@ -128,6 +128,10 @@ async function main() {
       await page.locator('[data-tab="library"]').waitFor();
       assert.equal(await page.locator('#am-launch').isVisible(), false);
       assert.equal(await page.locator('html.am-launch-active').count(), 0);
+      if(mode==='standalone'){
+        await page.locator('[data-tab=library]').click();
+        await page.waitForFunction(()=>document.fullscreenElement===document.documentElement,{},{timeout:4000});
+      }
       await context.close();
     }
 
@@ -180,6 +184,9 @@ async function main() {
     native.page.once('dialog', dialog => dialog.accept());
     assert.equal(await back(), true);
     await native.page.locator('#cancel-add-manhwa').waitFor({state:'hidden'});
+    await native.page.locator('#start-add-manhwa').click();
+    await native.page.locator('#new-title-input').fill('Проверка выбора');
+    await native.page.locator('#confirm-add-manhwa').click();
     await native.page.locator('#toggle-search').click();
     await native.page.locator('.mt-library-menu summary').first().click();
     await native.page.locator('#compare-open').click();
@@ -187,6 +194,8 @@ async function main() {
     await native.page.locator('#compare-close').waitFor({state:'hidden'});
     await native.page.locator('.mt-library-menu summary').first().click();
     await native.page.locator('#bulk-toggle').click();
+    assert.equal(await native.page.locator('.mt-bulk-dock').count(),0);
+    await native.page.locator('#bulk-all').click();
     await native.page.locator('.mt-bulk-dock summary').click();
     assert.equal(await back(), true, 'bulk panel closes before ending selection');
     await native.page.locator('#bulk-done').waitFor();

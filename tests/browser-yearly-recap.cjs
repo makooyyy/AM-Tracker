@@ -72,8 +72,7 @@ async function checkCeremony(browser, url) {
     e2e.save();
     render();
   });
-  await tap('.mt-month-expand');
-  assert.ok(await el('.mt-award-months.expanded').isVisible());
+  assert.ok(await el('.mt-award-months').isVisible());
   await tap('[data-awards-month="2025-01"]');
   await tap('.mt-winner-card');
   await tap('#close-award-preview');
@@ -130,6 +129,9 @@ async function checkCeremony(browser, url) {
   assert.equal(await page.locator('.mt-nominee-card.picked').count(),2);
   await tap('[data-awards-view=year]');
   await tap('[data-awards-year="2025"]');
+  assert.equal(await page.locator('.mt-annual-month:visible').count(),3);
+  await tap('.mt-other-months summary');
+  assert.equal(await page.locator('.mt-annual-month:visible').count(),12);
   await tap('.mt-annual-winner');
   await tap('#close-award-preview');
   await tap('.mt-annual-rules summary');
