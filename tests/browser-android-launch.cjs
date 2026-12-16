@@ -169,6 +169,8 @@ async function main() {
     });
     await native.page.goto(url + '/AM-Tracker/');
     await native.page.waitForFunction(() => window.nativeReady && navigator.serviceWorker.controller);
+    await native.page.waitForFunction(() => typeof window.nativeFullscreen === 'boolean');
+    assert.equal(await native.page.evaluate(() => window.nativeFullscreen), false, 'native fullscreen starts from the loaded app setting, off by default');
     assert.equal(await native.page.locator('html.am-launch-active').count(), 0, 'APK uses its own splash');
     const cacheNames = await native.page.evaluate(() => caches.keys());
     assert.ok(cacheNames.includes('another-app'));
