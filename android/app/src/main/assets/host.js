@@ -1,7 +1,11 @@
 (() => {
   if (window !== window.top || !/^\/AM-Tracker(?:\/|$)/.test(location.pathname)) return;
   const post = (action, data = {}) => AMNative.postMessage(JSON.stringify({action,...data}));
-  window.AndroidBridge = { nativeLaunch: true, saveFile: (name, body) => post('save', {name,body}) };
+  window.AndroidBridge = {
+    nativeLaunch: true,
+    saveFile: (name, body) => post('save', {name,body}),
+    setFullscreen: enabled => post('fullscreen', {enabled:!!enabled})
+  };
 
   window.AMNativeFallbackBack = () => {
     const dialogs = [...document.querySelectorAll('dialog[open]')];
