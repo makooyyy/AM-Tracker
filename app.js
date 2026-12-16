@@ -4168,7 +4168,7 @@
     if(resetPrefs)resetPrefs.onclick=function(){
       Object.assign(uiSettings,personalPrefs());applyUiSettings();savePrefs();render();
     };
-    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){var key=el.getAttribute('data-ui-setting');uiSettings[key]=el.checked;applyUiSettings();if(key==='reduceMotion')cacheLaunchMotionPreference();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});if(key==='chapterAlerts')checkChapterUpdates();if(key==='hideWinterWidget'||key==='chapterAlerts'||key==='giftReminder')render();});});
+    app.querySelectorAll('[data-ui-setting]').forEach(function(el){el.addEventListener('change',function(){var key=el.getAttribute('data-ui-setting');uiSettings[key]=el.checked;applyUiSettings();if(key==='reduceMotion')cacheLaunchMotionPreference();if(key==='fullscreenMode')applyFullscreenPreference(true);persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});if(key==='chapterAlerts')checkChapterUpdates();if(key==='hideWinterWidget'||key==='chapterAlerts'||key==='giftReminder')render();});});
     app.querySelectorAll('[data-appearance]').forEach(function(el){el.addEventListener('click',function(){uiSettings.appearance=el.getAttribute('data-appearance');applyUiSettings();persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){});render();});});
     bind('season-event-open',function(){var live=liveEvent();state.tab='journey';state.journeyUI.section=live?live.id:'archive';state.journeyUI.archiveEvent=live?null:'halloween';render();window.scrollTo(0,0);});
     bind('season-settings-open',openAccountSettings);
@@ -4336,7 +4336,7 @@
     state.accountSettings=false;state.settingsReturn=null;state.acct.confirmDelete=false;state.profileEdit=false;state.profileDraft=null;
     state.tab=previous.tab;render();window.scrollTo(0,previous.scroll);
   }
-  var uiSettings={reduceMotion:false,largeText:false,eventEffects:true,hideWinterWidget:false,hideSpoilers:true,chapterAlerts:false,giftReminder:true,giftStartup:true,appearance:'auto'};
+  var uiSettings={reduceMotion:false,largeText:false,eventEffects:true,hideWinterWidget:false,hideSpoilers:true,chapterAlerts:false,giftReminder:true,giftStartup:true,fullscreenMode:false,appearance:'auto'};
   var phoneTabs={library:'Библиотека',catalog:'Каталог',journey:'Прогресс',awards:'Премия',profile:'Профиль'};
   var phoneOptions={
     startTab:['При запуске',Object.assign({auto:'По умолчанию'},phoneTabs)],
@@ -4409,7 +4409,28 @@
       else appLocalStorage().removeItem('mt-reduce-motion-launch');
     } catch (e) {}
   }
-  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),hideSpoilers:!(raw&&raw.hideSpoilers===false),chapterAlerts:!!(raw&&raw.chapterAlerts),giftReminder:!(raw&&raw.giftReminder===false),giftStartup:!raw||(raw.giftStartup===undefined?raw.giftReminder!==false:raw.giftStartup!==false),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};Object.assign(uiSettings,personalPrefs(raw));applyUiSettings();cacheLaunchMotionPreference();});}
+  function cacheFullscreenPreference(){
+    try {
+      if(uiSettings.fullscreenMode)appLocalStorage().setItem('mt-fullscreen-launch','1');
+      else appLocalStorage().removeItem('mt-fullscreen-launch');
+    } catch (e) {}
+  }
+  function applyFullscreenPreference(userInitiated){
+    cacheFullscreenPreference();
+    if(window.AndroidBridge&&typeof window.AndroidBridge.setFullscreen==='function'){
+      window.AndroidBridge.setFullscreen(!!uiSettings.fullscreenMode);
+      return;
+    }
+    if(!userInitiated)return;
+    if(uiSettings.fullscreenMode){
+      if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+        document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){});
+      }
+    }else if(document.fullscreenElement&&document.exitFullscreen){
+      document.exitFullscreen().catch(function(){});
+    }
+  }
+  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),hideSpoilers:!(raw&&raw.hideSpoilers===false),chapterAlerts:!!(raw&&raw.chapterAlerts),giftReminder:!(raw&&raw.giftReminder===false),giftStartup:!raw||(raw.giftStartup===undefined?raw.giftReminder!==false:raw.giftStartup!==false),fullscreenMode:!!(raw&&raw.fullscreenMode),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};Object.assign(uiSettings,personalPrefs(raw));applyUiSettings();cacheLaunchMotionPreference();applyFullscreenPreference(false);});}
   function renderAppearanceSettings(){return '<section class="mt-settings-card"><h2>Облик приложения</h2><p>Выбранный облик действует во всех разделах на этом устройстве.</p><div class="mt-appearance-options">'+[['auto','◐','По сезону','Зимняя сказка и другие сезонные события включаются автоматически.'],['winter','❄','Зимняя сказка','Снег, гирлянды и золотые акценты.'],['glow','◈','Сияние','Свет от обложек, крупные цифры и фразы оценок.'],['classic','✦','Классический','Прежний вид: привычная лавандовая палитра и спокойные панели.'],['halloween','☾','Ночь историй','Лунный особняк, медные акценты и свет фонарей.']].map(function(x){return '<button type="button" data-appearance="'+x[0]+'" aria-pressed="'+(uiSettings.appearance===x[0])+'"><span class="mt-appearance-art '+x[0]+'" aria-hidden="true">'+(x[0]==='winter'?'<img src="assets/shop/winter-mobile-forest.svg" loading="lazy" alt="">':'')+'<span class="mt-mini-screen"><i>'+x[1]+' AM</i><span><i></i><i></i><i></i></span></span></span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span><b aria-hidden="true">'+(uiSettings.appearance===x[0]?'✓':'')+'</b></button>';}).join('')+'</div></section>';}
   function patchDataHealth(st){
     var el=document.getElementById('data-health');if(!el)return;
@@ -4493,7 +4514,7 @@
     return '<section class="mt-account-settings mt-settings-page"><button class="mt-ghost-btn" id="account-settings-back">← Назад</button><header><h1>Настройки</h1></header>'+
       ('<section class="mt-settings-card"><button class="mt-primary-btn" id="prof-edit">Редактировать профиль</button></section>')+
       renderPhoneSettings()+renderAppearanceSettings()+'<section class="mt-settings-card"><h2>Интерфейс</h2><p>Эти настройки сохраняются на этом устройстве.</p>'+
-      [['reduceMotion','Меньше анимаций','Спокойные переходы без движения.'],['largeText','Крупнее текст','Увеличенные подписи, описания и поля ввода.'],['hideSpoilers','Скрывать спойлеры','Сворачивать помеченные заметки в дневнике.'],['eventEffects','Эффекты зимнего события','Снег, анимации и звуки наград.'],['hideWinterWidget','Скрыть виджет зимнего события','Убрать карточку «Зимняя сказка» над библиотекой.']].map(function(o){return '<label class="mt-setting-toggle"><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span><input type="checkbox" data-ui-setting="'+o[0]+'"'+(uiSettings[o[0]]?' checked':'')+' /></label>';}).join('')+'</section>'+
+      [['reduceMotion','Меньше анимаций','Спокойные переходы без движения.'],['largeText','Крупнее текст','Увеличенные подписи, описания и поля ввода.'],['hideSpoilers','Скрывать спойлеры','Сворачивать помеченные заметки в дневнике.'],['eventEffects','Эффекты зимнего события','Снег, анимации и звуки наград.'],['hideWinterWidget','Скрыть виджет зимнего события','Убрать карточку «Зимняя сказка» над библиотекой.'],['fullscreenMode','Полноэкранный режим','Скрывать системные панели Android при запуске. В браузере включается после нажатия.']].map(function(o){return '<label class="mt-setting-toggle"><span><strong>'+o[1]+'</strong><small>'+o[2]+'</small></span><input type="checkbox" data-ui-setting="'+o[0]+'"'+(uiSettings[o[0]]?' checked':'')+' /></label>';}).join('')+'</section>'+
       renderDesignReminders()+
       '<section class="mt-settings-card mt-settings-account"><h2>Аккаунт</h2>'+(renderAccountStrip()||'<p>Подключение аккаунта сейчас недоступно. Локальные данные остаются на устройстве.</p>')+'</section>'+
       renderTestProfileEntry()+renderErrorBanner()+renderBackupSettings()+'<button type="button" class="mt-ghost-btn" data-open-updates>Журнал обновлений →</button></section>';

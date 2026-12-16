@@ -6,6 +6,7 @@ Android-версия открывает действующий AM Tracker по �
 
 - `android/app/src/main/java/com/amtracker/app/MainActivity.kt` — WebView, загрузка, системные отступы, Back, выбор и сохранение файлов, проверка APK.
 - `android/app/src/main/assets/host.js` — интеграция с интерфейсом AM Tracker для основного документа.
+- Полноэкранный режим выключен по умолчанию и включается в **Профиль → Настройки → Интерфейс → Полноэкранный режим**. Выбор сохраняется отдельно в Android и применяется при следующих запусках.
 - `android/app/src/main/res` — тема, системная заставка и адаптивная иконка.
 - `android/app/build.gradle.kts` — Android SDK, версия и подпись.
 - `.github/workflows/android.yml` — сборка, Lint и загрузка APK.

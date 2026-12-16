@@ -50,8 +50,8 @@ async function main() {
     await page.locator('#am-launch').waitFor({state:'hidden'});
     await page.locator('#winter-entry-advent[open]').waitFor();
     await page.locator('[data-winter-entry-close]').click();
-    await page.waitForFunction(()=>document.fullscreenElement===document.documentElement,{},{timeout:4000});
-    await page.evaluate(()=>document.exitFullscreen());
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(()=>!!document.fullscreenElement), false, 'fullscreen is off by default');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload({waitUntil:'commit'});
     await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -129,8 +129,13 @@ async function main() {
       assert.equal(await page.locator('#am-launch').isVisible(), false);
       assert.equal(await page.locator('html.am-launch-active').count(), 0);
       if(mode==='standalone'){
-        await page.locator('[data-tab=library]').click();
+        await page.locator('[data-tab="profile"]').click();
+        await page.locator('#account-settings-open').click();
+        assert.equal(await page.locator('[data-ui-setting="fullscreenMode"]').isChecked(), false);
+        await page.locator('[data-ui-setting="fullscreenMode"]').check();
         await page.waitForFunction(()=>document.fullscreenElement===document.documentElement,{},{timeout:4000});
+        await page.locator('[data-ui-setting="fullscreenMode"]').uncheck();
+        await page.waitForFunction(()=>!document.fullscreenElement,{},{timeout:4000});
       }
       await context.close();
     }
@@ -150,7 +155,9 @@ async function main() {
     const native = await launchPage(android, new Date(2026, 11, 3, 12));
     await native.context.addInitScript(() => {
       window.AMNative = { postMessage: message => {
-        if (JSON.parse(message).action === 'ready') window.nativeReady = true;
+        const data = JSON.parse(message);
+        if (data.action === 'ready') window.nativeReady = true;
+        if (data.action === 'fullscreen') window.nativeFullscreen = data.enabled;
       } };
     });
     await native.context.addInitScript({path:path.join(root, 'android/app/src/main/assets/host.js')});
@@ -204,6 +211,13 @@ async function main() {
     assert.equal(await back(), true, 'back collapses the library search panel');
     await native.page.locator('#search-input').waitFor({state:'hidden'});
     assert.equal(await back(), false, 'root screen can show native exit confirmation');
+    await native.page.locator('[data-tab="profile"]').click();
+    await native.page.locator('#account-settings-open').click();
+    assert.equal(await native.page.locator('[data-ui-setting="fullscreenMode"]').isChecked(), false);
+    await native.page.locator('[data-ui-setting="fullscreenMode"]').check();
+    await native.page.waitForFunction(() => window.nativeFullscreen === true);
+    await native.page.locator('[data-ui-setting="fullscreenMode"]').uncheck();
+    await native.page.waitForFunction(() => window.nativeFullscreen === false);
     await native.context.close();
     console.log('PASS web launch: Android, iPhone, desktop, standalone, offline, reduced motion and retry in the same splash');
     console.log('PASS APK bridge: one splash, cache isolation, winter navigation contrast, Android Back');
