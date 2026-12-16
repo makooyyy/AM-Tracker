@@ -13,8 +13,12 @@
     document.addEventListener('click', function enterFullscreen(event) {
       if (!event.isTrusted || !event.target.closest('button, summary, [data-open-id]') ||
           event.target.closest('a, input, select, textarea, [contenteditable], [id*="photo"], [id*="share"], [id*="export"], [id*="import"], [id*="login"], [id*="google"]')) return;
+      let enabled = false;
+      try { enabled = localStorage.getItem('mt-fullscreen-launch') === '1'; } catch {}
+      if (!enabled) return;
+      if (document.fullscreenElement) { document.removeEventListener('click', enterFullscreen, true); return; }
       document.removeEventListener('click', enterFullscreen, true);
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(() => {});
       }
     }, true);
