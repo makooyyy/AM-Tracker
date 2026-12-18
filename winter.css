@@ -3461,3 +3461,31 @@ html.mt-winter-site .mt-profile-page .mt-mini-score {
 html.mt-winter-site .mt-winter-book {position:relative;display:block;overflow:hidden;background:#142b40}
 html.mt-winter-site .mt-winter-book .mt-cover-art-symbol {font-size:16px}
 html.mt-winter-site .mt-profile-page .mt-profile-book {border-radius:8px;box-shadow:0 2px 6px #03142655}
+html.mt-winter-site .mt-profile-reviews > header {align-items:center;margin-bottom:8px}
+html.mt-winter-site .mt-profile-reviews > header strong,
+html.mt-winter-site .mt-profile-reviews details summary small {
+  display:grid;place-items:center;min-width:30px;min-height:28px;padding:0 8px;
+  border:1px solid #8cc9e650;border-radius:999px;background:#13334a;color:#c9ecff;
+  font:750 12px/1 var(--w-type);font-variant-numeric:tabular-nums
+}
+html.mt-winter-site .mt-profile-reviews .mt-review-preview {gap:7px;margin-top:8px}
+html.mt-winter-site .mt-profile-reviews .mt-profile-review {
+  justify-content:flex-start;align-items:center;gap:10px;min-height:76px;padding:8px;
+  border:1px solid #83bfdf30;border-radius:14px;background:linear-gradient(115deg,#18364d,#122a3e 72%);
+  color:#edf8ff;box-shadow:inset 0 1px #ffffff08
+}
+html.mt-winter-site .mt-profile-reviews .mt-review-cover {position:relative;display:block;flex:0 0 40px;width:40px;height:56px;overflow:hidden;border:1px solid #8fc9e540;border-radius:8px;background:#10273b}
+html.mt-winter-site .mt-profile-reviews .mt-review-cover :is(img,.mt-journey-placeholder) {display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html.mt-winter-site .mt-profile-reviews .mt-review-cover .mt-cover-art-symbol {font-size:17px}
+html.mt-winter-site .mt-profile-reviews .mt-review-copy {display:grid;flex:1;gap:3px;min-width:0}
+html.mt-winter-site .mt-profile-reviews .mt-review-copy strong {font:750 13px/1.3 var(--w-type);color:#eaf7ff}
+html.mt-winter-site .mt-profile-reviews .mt-review-copy small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:#b9d8e8;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+html.mt-winter-site .mt-profile-reviews .mt-profile-review > b {flex:none;padding:6px 7px;border:1px solid #f1d38c54;border-radius:10px;background:#ffd98014;color:#ffdc94;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+html.mt-winter-site .mt-profile-reviews details {margin-top:7px;border-top:1px solid #91c8e526}
+html.mt-winter-site .mt-profile-reviews details summary {display:flex;align-items:center;gap:8px;min-height:48px;color:#d9effc;font-weight:750;list-style:none}
+html.mt-winter-site .mt-profile-reviews details summary::-webkit-details-marker {display:none}
+html.mt-winter-site .mt-profile-reviews details summary::after {content:'⌄';margin-left:auto;color:#a9d8f1;font-size:18px;transition:transform .18s ease}
+html.mt-winter-site .mt-profile-reviews details[open] summary::after {transform:rotate(180deg)}
+html.mt-winter-site .mt-profile-reviews details[open] .mt-personal-rating-list {gap:6px}
+html.mt-winter-site .mt-profile-reviews #profile-review-search {min-height:44px;border-color:#78b9df55;background:#0e2235;color:#edf8ff}
+html.mt-winter-site .mt-profile-reviews > p {margin:8px 0 0;line-height:1.55}

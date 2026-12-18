@@ -582,7 +582,7 @@
   ];
 
   // AniList's genre list comes back in English — translate the common ones so
-  // they read consistently next to the app's Russian genre tags. Anything not
+  // they read consistently next to the app's Russian genre tags. Anything no
   // in this dict is used as-is rather than dropped.
   var ANILIST_GENRE_RU = {
     "Action": "Экшн",
@@ -833,7 +833,7 @@
   }
 
   // "legacy" — manhwa added before the emotion-pick system existed, skip straight to normal rating
-  // "phase1" — needs the quick emotional pick first
+  // "phase1" — needs the quick emotional pick firs
   // "phase2" — emotion picked (or legacy), full criteria available
   function ratingPhase(m) {
     if (m.emotionRating === undefined) return "legacy";
@@ -1082,7 +1082,7 @@
     "id title { romaji english native } coverImage { large color } genres countryOfOrigin format status averageScore chapters volumes description(asHtml:false) startDate{year} } } }";
 
   // Public AniList GraphQL endpoint — no API key needed, CORS-enabled for
-  // browser use. Fetches a shortlist of matches so the user picks the right
+  // browser use. Fetches a shortlist of matches so the user picks the righ
   // one instead of the app guessing from a single top result.
   // "type: MANGA" already covers manhwa/manhua too — AniList only splits
   // ANIME vs MANGA; manhwa/manhua are told apart by countryOfOrigin, not type.
@@ -1426,7 +1426,7 @@
     return typeof n === "number" && isFinite(n) ? n : fallback;
   }
 
-  // Returns a repaired copy of one imported title, or null when it is not
+  // Returns a repaired copy of one imported title, or null when it is no
   // usable at all (not an object / no title). Unknown fields are kept as-is;
   // only the fields the UI relies on are forced into a safe shape, so a
   // hand-edited or damaged backup can't crash render().
@@ -1741,7 +1741,7 @@
       })
       .then(function (migrated) {
         if (migrated) {
-          // Guard each read individually: one key failing to read shouldn't
+          // Guard each read individually: one key failing to read shouldn'
           // discard the whole IndexedDB dataset and roll back to whatever
           // stale snapshot localStorage had at migration time.
           var safe = function (p) { return p.catch(function () { return undefined; }); };
@@ -3457,7 +3457,7 @@
         '<span class="mt-emotion-recap-label">' + escapeHtml(EMOTION_LABELS[m.emotionRating - 1]) + "</span></div>";
     }
 
-    // In view mode the radar already carries every score, so the bar list
+    // In view mode the radar already carries every score, so the bar lis
     // below it would only repeat the same numbers. Fewer than 3 criteria have
     // no radar, so the bars stay as the only display there.
     var winter=winterAppearance();
@@ -4894,7 +4894,9 @@
       .sort(function(a,b){return ratingTs(b)-ratingTs(a);});
   }
   function reviewTile(m){
-    return '<button type="button" class="mt-ghost-btn mt-profile-review" data-profile-review="'+attrEsc(m.id)+'"><span><strong>'+escapeHtml(displayTitle(m))+'</strong>'+
+    return '<button type="button" class="mt-ghost-btn mt-profile-review" data-profile-review="'+attrEsc(m.id)+'">'+
+      (winterAppearance()?'<span class="mt-review-cover">'+journeyCover(m)+'</span>':'')+
+      '<span class="mt-review-copy"><strong>'+escapeHtml(displayTitle(m))+'</strong>'+
       '<small>'+escapeHtml(m.ratingReview.trim())+'</small></span><b>'+Math.round(ratedScore(m))+'/100</b></button>';
   }
   function reviewResults(reviews){
@@ -4907,10 +4909,10 @@
   function renderProfileReviews(){
     var reviews=profileReviews(),featured=reviews.filter(function(m){return m.favorite;});
     if(!featured.length)featured=reviews;
-    return '<section class="mt-paper mt-profile-reviews"><header><h2>Мои рецензии</h2><strong>'+reviews.length+'</strong></header>'+
+    return '<section class="mt-paper mt-profile-reviews"><header><h2>Мои рецензии</h2><strong aria-label="Рецензий '+reviews.length+'">'+reviews.length+'</strong></header>'+
       (reviews.length?'<div class="mt-personal-rating-list mt-review-preview">'+featured.slice(0,2).map(reviewTile).join('')+'</div>'+
-        '<details id="profile-review-list"'+(reviewsExpanded?' open':'')+'><summary>Все рецензии</summary>'+
-        '<label for="profile-review-search">Поиск по тайтлу или тексту</label><input id="profile-review-search" class="mt-input" type="search" maxlength="100" value="'+attrEsc(reviewSearch)+'">'+
+        '<details id="profile-review-list"'+(reviewsExpanded?' open':'')+'><summary><span>Все рецензии</span><small>'+reviews.length+'</small></summary>'+
+        '<label for="profile-review-search">Найти по тайтлу или тексту</label><input id="profile-review-search" class="mt-input" type="search" maxlength="100" placeholder="Например, название тайтла" value="'+attrEsc(reviewSearch)+'">'+
         '<div class="mt-personal-rating-list" id="profile-review-results">'+reviewResults(reviews)+'</div></details>':
         '<p>Здесь появятся рецензии, сохранённые вместе с оценками тайтлов.</p>')+'</section>';
   }
@@ -7896,7 +7898,7 @@
       winter:journey&&(state.journeyUI.section==='winter'||state.journeyUI.archiveEvent==='winter')?winterSubview:'',
       shop:state.tab==='profile'&&state.shopOpen,
       settings:state.tab==='profile'&&state.accountSettings,
-      editor:state.tab==='profile'&&state.accountSettings&&state.profileEdit
+      editor:state.tab==='profile'&&state.accountSettings&&state.profileEdi
     };
   }
   function sameRoute(a,b){
@@ -8329,7 +8331,7 @@
       });
     });
 
-    // sort
+    // sor
     var sortPicker=app.querySelector('.mt-sort-picker');
     if(sortPicker)sortPicker.ontoggle=function(){
       if(!sortPicker.isConnected)return;
@@ -8405,7 +8407,7 @@
       });
     });
 
-    // status picker: tap the badge to open a panel of all statuses, tap one to pick it
+    // status picker: tap the badge to open a panel of all statuses, tap one to pick i
     var statusPickerToggle = document.getElementById("status-picker-toggle");
     if (statusPickerToggle) statusPickerToggle.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -9563,7 +9565,7 @@
     state.winter = {opened:[],flakes:0,coins:0,freezes:0,owned:[],boosts:[],purchases:{},streak:0,lastDay:"",maxStreak:0,collected:0,spent:0,doubleNext:false,milestones:[],history:[],pouchClaimedAt:0};
     chapterWatch={};
     saveNotifState();
-    state.profile = emptyProfile(); // another person's nickname/avatar must not leak into a different account
+    state.profile = emptyProfile(); // another person's nickname/avatar must not leak into a different accoun
     state.selectedId = null;
     applyingRemote = true;
     try {
