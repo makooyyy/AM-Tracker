@@ -32,6 +32,7 @@ async function run() {
     await page.evaluate(()=>{
       const m=qa.newManhwa('Северный ветер','manhwa','assets/shop/theme-forest.webp');
       m.id='rated';m.genres=['Драма'];m.rated=true;m.lastRatedAt=new Date(2026,10,9).getTime();
+      m.ratingReview='Тёплая история с выразительными героями и неожиданным финалом. Эту рецензию удобно читать целиком в карточке.';
       m.criteria.forEach(c=>c.score=8);
       qa.state.manhwas=[m,qa.newManhwa('Без оценки')];
       qa.state.profile.library={collections:[{id:'one',name:'Лучшее'}]};
@@ -103,7 +104,23 @@ async function run() {
     await page.evaluate(()=>{qa.state.revealManhwaId=null;qa.render()});
     await click('#back-btn');
     await click('[data-tab=profile]');
+    await page.evaluate(()=>{qa.state.manhwas[0].coverUrl='';qa.render()});
     assert.equal(await page.locator('.mt-winter-wardrobe + .mt-profile-utilities + .mt-score-summary').count(),1);
+    assert.equal(await page.locator('.mt-profile-reviews .mt-review-preview .mt-profile-review').count(),1);
+    assert.ok(await page.locator('.mt-profile-reviews .mt-review-preview .mt-cover-art').count());
+    for(const width of [320,392,430]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const card=await page.locator('.mt-profile-reviews .mt-review-preview .mt-profile-review').boundingBox();
+      assert.ok(card.width<=width&&card.height>=76);
+    }
+    await page.setViewportSize({width:392,height:844});
+    await page.locator('#profile-review-list summary').click();
+    await page.locator('#profile-review-search').fill('неожиданным финалом');
+    assert.equal(await page.locator('#profile-review-results .mt-profile-review').count(),1);
+    await page.locator('#profile-review-search').fill('нет совпадений');
+    await page.getByText('По этому запросу рецензий нет.').waitFor();
+    await page.locator('#profile-review-search').fill('тёплая история');
     await page.locator('.mt-score-summary').scrollIntoViewIfNeeded();
     await shot('stats');
     await click('[data-period-choice=month]');
