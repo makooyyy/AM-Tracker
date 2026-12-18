@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
   href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
-  rel="stylesheet"
+  rel="stylesheet" media="print" onload="this.media='all'"
 />
 
 <link rel="stylesheet" href="styles.css" />
@@ -43,7 +43,74 @@
         <span class="am-launch-spark">✦</span>
         <span class="am-launch-spark">✦</span>
       </div>
-      <p class="am-launch-name">AM Tracker</p>
+      <svg class="am-launch-globe" viewBox="0 0 240 232" aria-hidden="true">
+        <defs>
+          <linearGradient id="am-night" x2="0" y2="1">
+            <stop stop-color="#0b213f"/><stop offset=".56" stop-color="#346d91"/><stop offset=".84" stop-color="#ffd1a4"/>
+          </linearGradient>
+          <linearGradient id="am-gilt">
+            <stop stop-color="#8e572b"/><stop offset=".24" stop-color="#f6be71"/><stop offset=".5" stop-color="#fff5c3"/>
+            <stop offset=".76" stop-color="#f6be71"/><stop offset="1" stop-color="#8e572b"/>
+          </linearGradient>
+          <radialGradient id="am-glass">
+            <stop offset=".76" stop-color="#8fcdfb" stop-opacity="0"/>
+            <stop offset=".96" stop-color="#8fcdfb" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#c5f6ff" stop-opacity=".66"/>
+          </radialGradient>
+          <radialGradient id="am-glow">
+            <stop stop-color="#fff4b7"/><stop offset=".18" stop-color="#ffc16a" stop-opacity=".58"/>
+            <stop offset="1" stop-color="#ff972c" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="am-orb"><circle cx="120" cy="106" r="95"/></clipPath>
+          <g id="am-pine">
+            <path fill="#123653" d="M0-80 14-50 9-51 20-30 14-31 27-6 0 0-27-6-14-31-20-30-9-51-14-50Z"/>
+            <path fill="#dbf6ff" d="M0-81 12-55 2-59-11-54ZM-8-50 0-53 9-50 17-34 2-41-17-33ZM-12-29 0-34 12-30 23-11 0-21-23-11Z"/>
+            <path fill="#7bb3d6" d="M0-81 12-55 2-59ZM0-53 9-50 17-34 2-41ZM0-34 12-30 23-11 0-21Z"/>
+          </g>
+          <path id="am-glint" fill="#ffebae" d="M0-9Q1-1 6 0 1 1 0 9-1 1-6 0-1-1 0-9"/>
+          <g id="am-bulb">
+            <circle r="9" fill="url(#am-glow)"/><circle r="1.8" fill="#fff3ba"/>
+          </g>
+        </defs>
+        <g clip-path="url(#am-orb)">
+          <path fill="url(#am-night)" d="M24 10h192v192H24z"/>
+          <circle cx="146" cy="58" r="41" fill="url(#am-glow)"/>
+          <path fill="#ffefc3" d="M153 43a17 17 0 1 0 10 24 16 16 0 0 1-10-24"/>
+          <use href="#am-glint" x="96" y="52"/><use href="#am-glint" transform="translate(173 77) scale(.65)"/>
+          <path stroke="#e8faff" stroke-width="2.4" stroke-linecap="round" d="M64 69h0M107 33h0M82 84h0M118 62h0M167 48h0M134 86h0M49 105h0M104 101h0M190 99h0M87 29h0M203 84h0"/>
+          <path fill="#7aa6c7" d="m22 112 32-19 22 12 28-29 36 40 33-27 46 28v49H22Z"/>
+          <path fill="#c6e4f9" d="m83 98 21-22 22 24-19-11 3 8-10-6Z"/>
+          <path fill="#254965" d="m15 106 86 31 116-29v65H15Z"/>
+          <use href="#am-pine" transform="translate(42 156) scale(.64)"/>
+          <use href="#am-pine" transform="translate(191 160) scale(.81)"/>
+          <path fill="#eaffff" d="M15 136Q82 162 215 136v66H15Z"/>
+          <path fill="#763f2b" d="M88 156v-32l27-29h35l27 30v31z"/>
+          <path fill="#452838" d="M139 126h38v30h-38z"/>
+          <path fill="#1c2e45" d="M151 111V87h11v33M82 127l31-35h39l31 35h-44l-25-26-24 26z"/>
+          <path fill="none" stroke="#fff9ee" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="m84 123 29-31h39l27 30h-39l-27-30m37-5h13"/>
+          <path fill="#ffdc82" d="M106 154v-24h14v24m28-21h8v11h-8zm12 0h8v11h-8z"/>
+          <circle fill="url(#am-glow)" cx="113" cy="143" r="34"/>
+          <circle fill="url(#am-glow)" cx="158" cy="139" r="23"/>
+          <circle fill="#fff1ba" cx="113" cy="116" r="4"/>
+          <use href="#am-pine" transform="translate(71 167) scale(1.11)"/>
+          <use href="#am-pine" transform="translate(180 172) scale(.55)"/>
+          <g class="am-launch-lights">
+            <use href="#am-glint" x="71" y="77"/>
+            <use href="#am-bulb" x="61" y="108"/><use href="#am-bulb" x="72" y="112"/><use href="#am-bulb" x="82" y="115"/>
+            <use href="#am-bulb" x="86" y="127"/><use href="#am-bulb" x="73" y="132"/><use href="#am-bulb" x="58" y="136"/>
+            <use href="#am-bulb" x="52" y="146"/><use href="#am-bulb" x="68" y="151"/><use href="#am-bulb" x="87" y="155"/>
+          </g>
+          <path fill="#a9d8f6" d="M35 173Q65 147 142 154T211 138v68H35Z"/>
+          <path fill="#e7f8ff" d="M31 159q55 4 92 14-46-15 0-20-19 7 28 12t58 23v17H31Z"/>
+          <circle cx="120" cy="106" r="95" fill="url(#am-glass)" stroke="#dcfaff" stroke-width="3"/>
+          <path stroke="#fff" stroke-opacity=".63" stroke-linecap="round" stroke-width="4" fill="none" d="M46 66q10-19 26-28M80 33l4-2m108 30q9 14 11 28"/>
+        </g>
+        <path fill="#183752" stroke="url(#am-gilt)" stroke-width="2" d="M62 184q58 9 116 0l11 26q-69 11-138 0z"/>
+        <path stroke="url(#am-gilt)" stroke-width="5" stroke-linecap="round" fill="none" d="M60 185q60 9 120 0M50 211q70 12 140 0"/>
+        <use href="#am-glint" x="120" y="203"/>
+        <use href="#am-glint" x="208" y="34"/><use href="#am-glint" x="14" y="141"/>
+      </svg>
+      <p class="am-launch-name" role="status">AM Tracker</p>
       <div class="am-launch-recovery">
         <p role="status">Загрузка занимает больше времени.</p>
         <button id="am-launch-retry" type="button">Повторить загрузку</button>

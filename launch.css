@@ -15,8 +15,13 @@
     #131216;
 }
 
-.am-launch-active:not(.am-launch-leaving) #app {
-  visibility: hidden;
+html.am-launch-active {
+  overflow: hidden;
+}
+
+.am-launch-active #app {
+  pointer-events: none;
+  interactivity: inert;
 }
 
 .am-launch-lockup {
@@ -102,13 +107,12 @@
   color: #f5ecff;
   font: 600 clamp(28px, 8vw, 36px)/1.1 Georgia, serif;
   letter-spacing: .035em;
-  animation: am-launch-wordmark 450ms 190ms ease-out both;
+  animation: am-launch-wordmark 230ms ease-out both;
 }
 
 .am-launch-leaving #am-launch {
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 210ms ease-out;
+  transition: opacity 170ms ease-out;
 }
 
 @keyframes am-launch-book {
@@ -133,10 +137,85 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.mt-reduce-motion #am-launch {
+.am-launch-globe,
+.am-launch-winter .am-launch-emblem {
   display: none;
 }
 
+.am-launch-winter #am-launch {
+  background: radial-gradient(ellipse at 50% 43%, #255575, #112b42 43%, #081524 86%);
+}
+
+.am-launch-winter #am-launch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20px 51px, #def8ffac 1px, transparent 1.8px) 0 0/143px 182px,
+    radial-gradient(circle at 93px 25px, #fff4bc9e 1px, transparent 2px) 0 0/213px 257px,
+    radial-gradient(circle at 42px 12px, #def8ff6b .6px, transparent 1.2px) 0 0/83px 107px;
+}
+
+.am-launch-winter .am-launch-lockup {
+  gap: 12px;
+}
+
+.am-launch-winter .am-launch-globe {
+  display: block;
+  width: min(65vw, 40vh, 268px);
+}
+
+.am-launch-lights {
+  animation: am-launch-twinkle 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes am-launch-twinkle {
+  to { opacity: .56; }
+}
+
+.am-launch-winter .am-launch-name {
+  color: #effaff;
+  font: bold clamp(29px, 8.6vw, 38px)/1.15 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  animation: none;
+}
+
+.am-launch-winter .am-launch-name::after {
+  content: "";
+  display: block;
+  width: 108px;
+  height: 7px;
+  margin: 18px auto 0;
+  background:
+    radial-gradient(circle, #ffdb91 3px, transparent 3.5px),
+    linear-gradient(90deg, transparent, #ffdb91 40%, transparent 40% 60%, #ffdb91 60%, transparent) center/100% 1px no-repeat;
+}
+
+.am-launch-winter .am-launch-recovery p { color: #d3ecff; }
+.am-launch-winter .am-launch-recovery button {
+  color: #0e2538;
+  background: #d3ecff;
+  border-color: #fff3cc;
+}
+
+@media (max-height: 490px) {
+  .am-launch-slow .am-launch-lockup { margin-bottom: 0; gap: 10px; }
+  .am-launch-slow .am-launch-recovery { position: static; margin-top: 0; }
+  .am-launch-slow .am-launch-emblem { display: none; }
+  .am-launch-slow .am-launch-globe { width: 35vh; }
+}
+
+:is(.mt-reduce-motion, .am-launch-still) #am-launch,
+:is(.mt-reduce-motion, .am-launch-still) #am-launch *,
+:is(.mt-reduce-motion, .am-launch-still) #am-launch *::before,
+:is(.mt-reduce-motion, .am-launch-still) #am-launch *::after {
+  animation: none;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .am-launch-active #am-launch { display: none; }
+  #am-launch, #am-launch *, #am-launch *::before, #am-launch *::after {
+    animation: none;
+    transition: none;
+  }
 }

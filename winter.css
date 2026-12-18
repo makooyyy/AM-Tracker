@@ -3406,3 +3406,41 @@ html body .mt-settings-page>header {margin-block:10px;padding-block:0}
 .mt-settings-card h2 .mt-fold-heading {display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;background:transparent;color:inherit;font:inherit;border:none}
 .mt-fold-heading::after {content:"−";font-size:20px}
 .mt-folded .mt-fold-heading::after {content:"+"}
+
+/* Keep the score and its confirmation together above the save actions. */
+.mt-live-save #live-score {font-variant-numeric:tabular-nums;line-height:1.05;padding-inline:5px}
+.mt-live-save .mt-score-caption {display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.mt-live-save .mt-score-change {font-size:12px;letter-spacing:0;margin-left:4px}
+.mt-live-save #live-score strong {font-size:26px;font-weight:800;letter-spacing:-.04em}
+.mt-live-save .mt-score-max {font-size:13px;font-weight:600;margin-left:3px;opacity:.8}
+.mt-live-save .mt-rating-confirm {
+  box-sizing:border-box;width:min(100%,216px);justify-content:center;gap:9px;padding:7px;
+  min-height:46px;font-size:clamp(13px,3.8vw,15px);border-radius:14px;background:#ffffff09;
+}
+.mt-live-save .mt-rating-confirm input {width:20px;height:20px;margin:0}
+.mt-live-save .mt-rating-confirm:has(:checked) {background:#ffffff18;border-color:currentColor}
+html.mt-winter-site body .mt-detail-body .mt-rating-save.mt-live-save {
+  background:linear-gradient(115deg,#203f55,#10283d 65%);border-color:#86c9ee66;
+  box-shadow:inset 0 1px #fff1,0 6px 22px #04142766;
+}
+html.mt-winter-site .mt-live-save .mt-score-caption {color:#bce6ff}
+html.mt-winter-site .mt-live-save :is(#live-score strong,.mt-score-change) {color:#ffdc91}
+html.mt-winter-site .mt-live-save .mt-rating-confirm {border-color:#97ceeb70;color:#eefaff}
+html.mt-winter-site .mt-live-save .mt-rating-confirm input {accent-color:#ffe0a2}
+@media(forced-colors:none) {
+  html.mt-winter-site .mt-live-save .mt-rating-confirm input {
+    appearance:none;box-sizing:border-box;display:grid;place-items:center;
+    background:#10273c;border:1.5px solid #a2dcfa;border-radius:6px;
+  }
+  html.mt-winter-site .mt-live-save .mt-rating-confirm input:checked {background:#ffe0a2;border-color:#ffe0a2}
+  html.mt-winter-site .mt-live-save .mt-rating-confirm input:checked::after {
+    content:"";width:9px;height:5px;border:solid #132d41;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg);
+  }
+}
+html.mt-winter-site .mt-live-save .mt-rating-confirm:has(:checked) {background:#ffcf731a;color:#ffe4aa;border-color:#ffd78399}
+@media(max-width:760px) {
+  .mt-rating-save.mt-live-save {gap:8px 12px;padding:9px 10px;border-radius:20px}
+  html.mt-winter-site body:has(.mt-tabbar) .mt-detail-body .mt-rating-save.mt-live-save {bottom:calc(74px + env(safe-area-inset-bottom))}
+  .mt-live-save .mt-form-row {gap:9px}
+  .mt-live-save :is(#finish-rating-btn,#finish-rating-review-btn) {min-height:46px;font-size:14px}
+}

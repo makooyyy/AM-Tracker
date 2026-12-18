@@ -124,8 +124,15 @@ async function main() {
         const matchMedia = window.matchMedia.bind(window);
         window.matchMedia = query => query === '(display-mode: '+display+')' ? {matches:true} : matchMedia(query);
       }, mode);
-      await page.goto(url);
+      let release;
+      const gate = new Promise(resolve => { release = resolve; });
+      await page.route('**/app.js', async route => { await gate; await route.continue(); });
+      await page.goto(url, {waitUntil:'commit'});
+      await page.locator('html.am-launch-winter #am-launch').waitFor();
+      if(mode==='reduced-motion')assert.equal(await page.locator('#am-launch').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      release();
       await page.locator('[data-tab="library"]').waitFor();
+      await page.locator('#am-launch').waitFor({state:'hidden'});
       assert.equal(await page.locator('#am-launch').isVisible(), false);
       assert.equal(await page.locator('html.am-launch-active').count(), 0);
       if(mode==='standalone'){
@@ -139,6 +146,38 @@ async function main() {
       }
       await context.close();
     }
+
+    // Hold a real first-row image past the intro, then simulate Firebase restoring a session.
+    const delayed = await launchPage({...android, serviceWorkers:'block'});
+    const screen = delayed.page;
+    await screen.addInitScript(() => {
+      localStorage.setItem('manhwa-tracker:data:v1',JSON.stringify([{
+        id:'one',title:'Зима',criteria:[],status:'reading',type:'manhwa',createdAt:Date.now(),coverUrl:'/first.svg'
+      }]));
+      window.AMSync = {
+        isConfigured:()=>false, start(){}, notifyLocalChange(){},
+        onStatus(cb){window.authChange=cb;}
+      };
+    });
+    let unblock;
+    const pending = new Promise(resolve=>{unblock=resolve;});
+    await screen.route('**/first.svg',async route=>{
+      await pending;
+      await route.fulfill({path:path.join(root,'icons/mark.svg')});
+    });
+    await screen.goto(url,{waitUntil:'domcontentloaded'});
+    await screen.waitForFunction(()=>window.authChange && document.querySelector('.mt-cover[data-open-id]'));
+    await screen.waitForTimeout(430);
+    assert.equal(await screen.locator('html.am-launch-active:not(.am-launch-leaving)').count(),1);
+    unblock();
+    await screen.locator('#am-launch').waitFor({state:'hidden'});
+    assert.ok(await screen.evaluate(()=>{
+      const card = document.querySelector('.mt-grid-card');
+      window.authChange({signedIn:true},{signedIn:false});
+      window.authChange({signedIn:true,verified:true},{signedIn:true});
+      return card.isConnected && getComputedStyle(card).opacity==='1';
+    }));
+    await delayed.context.close();
 
     const fallback = await launchPage({...android, serviceWorkers:'block'});
     await fallback.page.route('**/app.js', route => route.abort(), {times:1});

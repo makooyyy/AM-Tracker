@@ -58,6 +58,11 @@ body {
 .mt-paper, .mt-grid-card, .mt-mini-row, .mt-changelog-entry {
   animation: mtFadeIn .32s cubic-bezier(.22,.8,.36,1) both;
 }
+/* Initial content and same-screen refreshes are already in view. */
+.mt-stable-view :is(.mt-paper, .mt-grid-card, .mt-mini-row, .mt-changelog-entry, .mt-hero,
+  .mt-cover-score, .mt-cover-worst, .mt-cover-trophy, .mt-stamp) {
+  animation: none;
+}
 @keyframes mtPop {
   0% { transform: scale(0.85); opacity: 0; }
   60% { transform: scale(1.06); opacity: 1; }

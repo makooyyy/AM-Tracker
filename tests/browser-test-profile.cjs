@@ -49,6 +49,7 @@ async function main() {
       assert.equal(await page.locator('[data-tab]').count(),0);
       assert.equal(await page.evaluate(async()=>(await indexedDB.databases()).some(db=>db.name==='manhwa-tracker-test-db')),false);
       async function signIn(email='tester@example.invalid',password='fixture password'){
+        await page.locator('html:not(.am-launch-active) #mt-test-login-form').waitFor();
         await login.locator('[name=email]').fill(email);
         await login.locator('[name=password]').fill(password);
         await login.getByRole('button',{name:'Войти',exact:true}).click();

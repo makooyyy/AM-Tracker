@@ -753,10 +753,9 @@
     return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   }
 
+  var htmlEntities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;", "\u00a0":"&nbsp;"};
   function escapeHtml(s) {
-    var div = document.createElement("div");
-    div.textContent = s == null ? "" : String(s);
-    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    return s == null ? "" : String(s).replace(/[&<>"'\u00a0]/g, function(ch){return htmlEntities[ch];});
   }
 
   // Scoring formula: plain average of the 5 default criteria (equal weight,
@@ -2868,9 +2867,7 @@
     }).join("");
 
     var query = state.searchQuery || "";
-    var clearBtn = query
-      ? '<button class="mt-search-clear" id="search-clear-btn" aria-label="Очистить поиск">✕</button>'
-      : "";
+    var clearBtn = '<button class="mt-search-clear" id="search-clear-btn" aria-label="Очистить поиск"'+(query?'':' style="display:none"')+'>✕</button>';
 
     var genreList = allGenresSorted();
     var genreToggleLabel = "Жанры" + (state.filterGenre !== "all" ? ": " + state.filterGenre : "");
@@ -3226,6 +3223,11 @@
     sheet.showModal();
   }
 
+  function libraryNoResults(){
+    return '<div class="mt-paper mt-empty"><div class="mt-empty-title">Ничего не найдено</div>' +
+      '<div class="mt-empty-text">Попробуй изменить поиск или фильтр.</div></div>';
+  }
+
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
     var list = sortedManhwas();
@@ -3245,18 +3247,23 @@
       html += noneAtAll
         ? '<div class="mt-paper mt-empty"><div class="mt-empty-art" aria-hidden="true">' + ICON_BOOK + '</div><div class="mt-empty-title">Хорошая история начинается здесь</div>' +
           '<div class="mt-empty-text">Добавь первый тайтл. Сохраняй впечатления, оценивай любимые истории и собирай свою коллекцию.</div></div>'
-        : '<div class="mt-paper mt-empty"><div class="mt-empty-title">Ничего не найдено</div>' +
-          '<div class="mt-empty-text">Попробуй изменить поиск или фильтр.</div></div>';
+        : libraryNoResults();
     }
 
     if (list.length > 0) {
       html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'">';
       var winterCovers = winterAppearance();
+      var winners = new Set();
+      Object.values(state.awardWinners).forEach(function(picks){
+        Object.keys(picks).forEach(function(key){
+          if(key!=='worst')winners.add(winnerId(picks[key]));
+        });
+      });
       list.forEach(function (m, gridIdx) {
         var avg = ratedScore(m);
         var st = statusById(m.status);
         var ty = typeById(m.type || "manhwa");
-        var isWinnerTitle = positiveAwardsForManhwa(m).length > 0;
+        var isWinnerTitle = winners.has(m.id);
         var isRockBottom = m.rated === true && m.criteria.length > 0 && m.criteria.every(function (c) { return c.score === 1; });
         var coverStyle = m.coverUrl
           ? "background-image:url('" + escapeHtml(m.coverUrl).replace(/'/g, "%27") + "')"
@@ -3781,7 +3788,9 @@
   function liveScore(m){
     var score=average(m.criteria),draft=state.ratingDrafts[m.id];
     if(score===null)return 'Выставлено '+m.criteria.filter(function(c){return Number.isFinite(c.score);}).length+'/'+m.criteria.length;
-    return 'Итог '+Math.round(score)+'/100'+(draft?' ('+deltaText(Math.round(score)-Math.round(draft.snapshot.avg))+')':'');
+    var total=Math.round(score);
+    var delta=draft?' <span class="mt-score-change">'+deltaText(total-Math.round(draft.snapshot.avg))+'</span>':'';
+    return '<span class="mt-score-caption">Итог'+delta+'</span> <strong>'+total+'</strong><span class="mt-score-max">/100</span>';
   }
 
   function renderDetail(m) {
@@ -3856,9 +3865,9 @@
       if(rerateSnap)html+='<button class="mt-ghost-btn" id="cancel-rerate-btn" data-manhwa-id="'+attrEsc(m.id)+'">Отменить переоценку</button>';
       html+='<div class="mt-rating-save mt-live-save">'+
         (isNew||rerateSnap?'<button type="button" class="mt-ghost-btn" id="next-unrated">К критерию</button>':'')+'<output id="live-score" aria-live="polite">'+liveScore(m)+'</output>';
+      if(isNew||rerateSnap)html+='<label class="mt-rating-confirm"><input id="rating-confirm" type="checkbox" aria-describedby="live-score" />Подтверждаю итог</label><p id="rating-confirm-error" role="alert"></p>';
       if (isNew) {
         html +=
-          '<label class="mt-rating-confirm"><input id="rating-confirm" type="checkbox" /> Подтверждаю итог</label><p id="rating-confirm-error" role="alert"></p>' +
           '<div class="mt-form-row">' +
           '<button class="mt-ghost-btn" id="finish-rating-btn" data-manhwa-id="' + m.id +
           '" style="flex:1">Сохранить</button>' +
@@ -3868,7 +3877,6 @@
           '<div class="mt-ceremony-hint" style="text-align:center;margin-top:8px">' +
           "За рецензию начисляется больше опыта</div>";
       } else {
-        if(rerateSnap)html+='<label class="mt-rating-confirm"><input id="rating-confirm" type="checkbox" /> Подтверждаю итог</label><p id="rating-confirm-error" role="alert"></p>';
         html += '<button class="mt-primary-btn" id="finish-rating-btn" data-manhwa-id="' + m.id +
           '" style="width:100%">' + (rerateSnap ? 'Сохранить переоценку' : 'Готово') + '</button>';
 
@@ -4562,10 +4570,15 @@
   }
   function halloweenAppearance(){return activeAppearance()==='halloween';}
   function winterAppearance(){return activeAppearance()==='winter';}
+  var cachedLaunchTheme;
   function applyUiSettings(){
     var root=document.documentElement;
     if(!root)return;
     var appearance=activeAppearance();
+    if (cachedLaunchTheme !== uiSettings.appearance) {
+      cachedLaunchTheme = uiSettings.appearance;
+      try { appLocalStorage().setItem('mt-launch-theme', cachedLaunchTheme); } catch {}
+    }
     Object.keys(phoneFlags).forEach(function(k){root.classList.toggle('mt-'+k,uiSettings[k]);});
     root.classList.toggle('mt-reduce-motion',uiSettings.reduceMotion);
     root.classList.toggle('mt-large-text',uiSettings.largeText);
@@ -6988,7 +7001,7 @@
   var CATALOG_QUERY='query Catalog($page:Int,$search:String,$country:CountryCode,$genre:String,$status:MediaStatus,$sort:[MediaSort]){Page(page:$page,perPage:24){pageInfo{hasNextPage} media(type:MANGA,format_in:[MANGA,ONE_SHOT],search:$search,countryOfOrigin:$country,genre:$genre,status:$status,sort:$sort){'+CATALOG_FIELDS+'}}}';
   var CATALOG_AUTHOR_QUERY='query Author($search:String!,$page:Int,$sort:[MediaSort]){Page(perPage:1){staff(search:$search){name{full} staffMedia(type:MANGA,page:$page,perPage:24,sort:$sort){pageInfo{hasNextPage} nodes{'+CATALOG_FIELDS+'}}}}}';
   function catalogTitle(m){return m.title.english||m.title.romaji||m.title.native||'Без названия';}
-  function catalogMatch(media){return state.manhwas.find(function(m){return (media&&Number.isInteger(media.id)&&Number(m.anilistId)===media.id)||!Features.unseenMedia([media],[m]).length;});}
+  function catalogMatch(media){return Features.mediaMatcher(state.manhwas,true)(media);}
   function catalogDescription(media){
     // Render API text as text, never as executable HTML.
     var doc=new DOMParser().parseFromString(String(media.description||'').replace(/<br\s*\/?\s*>/gi,'\n'),'text/html');
@@ -7100,7 +7113,8 @@
     var sheet=m?'<dialog class="mt-design-sheet mt-catalog-sheet" id="catalog-sheet" aria-labelledby="catalog-detail-title"><header><button class="mt-ghost-btn" type="button" id="catalog-back" autofocus>← Каталог</button></header>'+renderCatalogDetails(m)+'</dialog>':'';
     var filters=[['country',catalog.country,({'JP':'Манга','KR':'Манхва','CN':'Маньхуа'})[catalog.country]],['genre',catalog.genre,translateAniListGenre(catalog.genre)],['status',catalog.status,(CATALOG_STATUSES.find(function(x){return x[0]===catalog.status;})||[])[1]]].filter(function(x){return x[1];});
     var chips=filters.map(function(x){return '<button type="button" data-catalog-clear="'+x[0]+'">'+escapeHtml(x[2])+' <span aria-hidden="true">×</span><span class="mt-sr-only">Убрать фильтр</span></button>';}).join('');
-    var visible=catalog.items.map(function(media){return {media:media,owned:catalogMatch(media)};}).filter(function(entry){return !usability.hideOwned||!entry.owned;});
+    var match=catalog.items.length&&Features.mediaMatcher(state.manhwas,true);
+    var visible=catalog.items.map(function(media){return {media:media,owned:match(media)};}).filter(function(entry){return !usability.hideOwned||!entry.owned;});
     var hiddenOnly=!visible.length&&catalog.items.length>0;
     var winter=winterAppearance();
     return '<section class="mt-catalog-page mt-catalog-compact" aria-labelledby="catalog-title">'+renderCatalogToolbar(filters.length+(usability.hideOwned?1:0))+
@@ -7996,6 +8010,7 @@
       expand(!foldedSettings.has(button.textContent));
     });
     if(lastView&&lastView!==view)app.firstElementChild.classList.add('mt-view-enter');
+    else app.firstElementChild?.classList.add('mt-stable-view');
     patchStorageNotice();
     patchUpdateNotice();
     attachHandlers(selected);
@@ -8056,6 +8071,66 @@
     tick();
     if(target>Date.now()&&winterCountdownTimer===null)winterCountdownTimer=setInterval(tick,1000);
   }
+  // Keep the search field, covers and their handlers mounted across keystrokes.
+  // The cache belongs to this grid only and is discarded on any full render.
+  function bindLibrarySearch(input){
+    var grid=document.getElementById('library-titles');
+    var clear=document.getElementById('search-clear-btn');
+    var status=document.querySelector('#library-inline-search .mt-search-head [role=status]');
+    var heading=document.querySelector('.mt-collection-heading');
+    var cards,empty;
+    function applyQuery(){
+      if(state.searchQuery===input.value)return;
+      state.searchQuery=input.value;
+      if(!grid||!status||libraryUI.bulk){render();return;}
+      if(!cards){
+        cards=new Map();
+        Array.from(grid.children).forEach(function(card){
+          cards.set(card.querySelector('.mt-cover').dataset.openId,card);
+        });
+      }
+      var list=sortedManhwas();
+      if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+      // Reopening a filtered library can require cards that were never mounted.
+      if(list.some(function(m){return !cards.has(m.id);})){render();return;}
+      var visible=new Set(list.map(function(m){return m.id;}));
+      cards.forEach(function(card,id){
+        if(card.parentNode&&!visible.has(id))card.remove();
+      });
+      var next=null;
+      for(var i=list.length-1;i>=0;i--){
+        var card=cards.get(list[i].id);
+        if(!card.parentNode||card.nextSibling!==next)grid.insertBefore(card,next);
+        next=card;
+      }
+      if(!list.length&&!empty){
+        grid.style.display='none';
+        grid.insertAdjacentHTML('afterend',libraryNoResults());
+        empty=grid.nextElementSibling;
+      }else if(list.length&&empty){
+        empty.remove();empty=null;
+        grid.style.display='';
+      }
+      if((clear.style.display==='none')===!!input.value)clear.style.display=input.value?'':'none';
+      var found='Найдено: '+list.length;
+      if(status.textContent!==found)status.textContent=found;
+      if(heading){
+        var count=heading.querySelector('h2 span'),caption=heading.querySelector('p');
+        var label=state.searchQuery.trim()||state.filterStatus!=='all'||state.filterGenre!=='all'?'По выбранным фильтрам':'Каждая история — часть тебя';
+        if(count.textContent!==String(list.length))count.textContent=list.length;
+        if(caption.textContent!==label)caption.textContent=label;
+      }
+    }
+    input.addEventListener('compositionend',applyQuery);
+    input.addEventListener('input',function(e){if(!e.isComposing)applyQuery();});
+    clear.addEventListener('click',function(){
+      input.value='';
+      applyQuery();
+      var field=document.getElementById('search-input');
+      if(field)field.focus({preventScroll:true});
+    });
+  }
+
   function attachHandlers(selected) {
     var app = document.getElementById("app");
     startWinterCountdown();
@@ -8277,24 +8352,7 @@
     });
 
     var searchInput = document.getElementById("search-input");
-    if (searchInput) {
-      function applyQuery(){
-        if(state.searchQuery===searchInput.value)return;
-        state.searchQuery = searchInput.value;
-        render();
-      }
-      searchInput.addEventListener("compositionend",applyQuery);
-      searchInput.addEventListener("input",function(e){if(!e.isComposing)applyQuery();});
-    }
-    var searchClear = document.getElementById("search-clear-btn");
-    if (searchClear) {
-      searchClear.addEventListener("click", function () {
-        state.searchQuery = "";
-        render();
-        var el = document.getElementById("search-input");
-        if (el) el.focus();
-      });
-    }
+    if(searchInput)bindLibrarySearch(searchInput);
 
     var toggleSearchBtn = document.getElementById("toggle-search");
     if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", function () {
@@ -8729,7 +8787,7 @@
           var c = selected.criteria.find(function (cc) { return cc.id === critId; });
           if (c) { c.score = val; if(!selected.rated)selected.ratingCriteriaStarted=true; }
           var output=app.querySelector('#live-score');
-          if(output)output.textContent=liveScore(selected);
+          if(output)output.innerHTML=liveScore(selected);
           var check=app.querySelector('#rating-confirm');
           if(check)check.checked=false;
           if (state.ratingDrafts[selected.id]) saveRatingDrafts();
@@ -8805,6 +8863,7 @@
         if(incomplete||!confirmation||!confirmation.checked){
           var error=document.getElementById('rating-confirm-error');
           if(error){
+            reviewMissing=false;
             error.textContent=incomplete?'Выставь оценку по каждому критерию.':'Проверь критерии и подтверди итоговую оценку перед сохранением.';
             error.scrollIntoView({block:'center'});
           }
@@ -8848,6 +8907,11 @@
       var target=total+90<dock.getBoundingClientRect().top?first:row;
       window.scrollBy({top:target.getBoundingClientRect().top-78,behavior:'instant'});
     };
+    var reviewMissing=false;
+    var ratingConfirm=document.getElementById('rating-confirm');
+    if(ratingConfirm)ratingConfirm.addEventListener('change',function(){
+      if(this.checked&&!reviewMissing)document.getElementById('rating-confirm-error').textContent='';
+    });
     var finishBtn = document.getElementById("finish-rating-btn");
     if (finishBtn) finishBtn.addEventListener("click", function () {
       finalizeRating(finishBtn.getAttribute("data-manhwa-id"), false);
@@ -8856,6 +8920,8 @@
     var review = document.getElementById("rating-review");
     if(review&&selected)review.addEventListener("input",function(){
       selected.ratingReview=review.value.slice(0,500);
+      var error=document.getElementById('rating-confirm-error');
+      if(error&&review.value.trim()&&reviewMissing)error.textContent='';
       save();
     });
     var finishReviewBtn = document.getElementById("finish-rating-review-btn");
@@ -8864,7 +8930,9 @@
       var m = findManhwa(id);
       if (m && (!m.ratingReview || !m.ratingReview.trim())) {
         review.focus();
-        document.getElementById("rating-confirm-error").textContent="Напиши рецензию или сохрани оценку без неё.";
+        var error=document.getElementById("rating-confirm-error");
+        reviewMissing=true;
+        error.textContent="Напиши рецензию или сохрани оценку без неё.";
         return;
       }
       finalizeRating(id, true);
@@ -9656,7 +9724,9 @@
     document.addEventListener('am-tracker:launchend',function(){
       if(!state.accountSettings&&document.getElementById('data-status'))maybeShowWinterAdventPrompt();
     });
-    load().then(loadUiSettings).then(loadProfile).then(loadShop).then(loadRatingDrafts).then(loadRecentOpened).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
+    load().then(function(){
+      return Promise.all([loadUiSettings(),loadProfile(),loadShop(),loadRatingDrafts(),loadRecentOpened()]);
+    }).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
       if(!testProfile&&await loadSharedDesignTitle())return;
       var now=new Date();
       state.sortMode=uiSettings.defaultSort;
@@ -9677,10 +9747,14 @@
       document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){refreshAnnualSeason();updateReminderBadge();checkChapterUpdates();}});
       document.dispatchEvent(new Event('am-tracker:ready'));
       if (!window.AMSync) return;
-      // Repaint only the status line when the sync state changes (so a form the
-      // user is typing into is never wiped); a full render when signing in/out.
+      // Restoring auth emits several status changes. Keep the library and open forms mounted.
       window.AMSync.onStatus(function (st, prev) {
-        if (st.signedIn !== prev.signedIn || st.verified !== prev.verified || st.owner !== prev.owner) { render(); return; }
+        if ((state.accountSettings || state.tab === 'profile' || state.tab === 'journey') &&
+            !state.selectedId && !state.addingManhwa && !state.showChangelog &&
+            (st.signedIn !== prev.signedIn || st.verified !== prev.verified || st.owner !== prev.owner)) {
+          render();
+          return;
+        }
         patchAcctStatus(st);
       });
       window.AMSync.start(window.AMApp);
@@ -9690,14 +9764,16 @@
   if(testProfile){
     window.addEventListener('pagehide',function(){document.getElementById('app').style.visibility='hidden';});
     window.addEventListener('pageshow',function(event){if(event.persisted)window.location.reload();});
-    renderTestLogin(true);
-    document.dispatchEvent(new Event('am-tracker:ready'));
+    function showLogin(message){
+      renderTestLogin(false,message);
+      document.dispatchEvent(new Event('am-tracker:ready'));
+    }
     var auth=window.AMTestProfileAuth;
     if(auth)auth.restore().then(function(signedIn){
       if(signedIn)startApp();
-      else renderTestLogin(false);
-    }).catch(function(error){renderTestLogin(false,error.message);});
-    else renderTestLogin(false,'Сервис входа недоступен. Обнови приложение.');
+      else showLogin();
+    }).catch(function(error){showLogin(error.message);});
+    else showLogin('Сервис входа недоступен. Обнови приложение.');
   }else startApp();
 
   // IndexedDB is "best effort" by default: under storage pressure the browser
