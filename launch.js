@@ -2,7 +2,6 @@
   if (window.AndroidBridge?.nativeLaunch) return;
   const platform = navigator.userAgentData && navigator.userAgentData.platform;
   const isAndroid = platform === 'Android' || /\bAndroid\b/i.test(navigator.userAgent);
-  // An installed Android web app already gets a splash from its manifest.
   const installed = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches;
   const immersive = window.matchMedia('(display-mode: fullscreen)').matches;
@@ -23,68 +22,65 @@
       }
     }, true);
   }
-  if (isAndroid && installed) return;
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (motion.matches || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
-  try {
-    if ((window.AMTestProfile?.storage || localStorage).getItem('mt-reduce-motion-launch') === '1') return;
-  } catch {}
 
   const root = document.documentElement;
-  let ready = false;
-  let revealed = false;
-  let closing = false;
-  let readyTimeout;
-  const loadingTimeout = setTimeout(() => root.classList.add('am-launch-slow'), 5000);
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const today = new (window.AMTestProfile?.Date || Date)();
+  let theme = 'auto', still = motion.matches;
+  try {
+    const store = window.AMTestProfile?.storage || localStorage;
+    theme = store.getItem('mt-launch-theme') || theme;
+    still ||= store.getItem('mt-reduce-motion-launch') === '1';
+  } catch {}
+  const month = today.getMonth();
+  const winter = month <= 1 || month >= 10 && !(today.getFullYear() === 2026 && month === 10 && today.getDate() < 3);
+  root.classList.toggle('am-launch-winter', theme === 'winter' || (theme === 'auto' && winter));
+  root.classList.toggle('am-launch-still', still);
   root.classList.add('am-launch-active');
+  const loadingTimeout = setTimeout(() => root.classList.add('am-launch-slow'), 5000);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const minimalIntro = still ? Promise.resolve() : frame().then(() => wait(340));
 
-  function finish() {
-    if (!root.classList.contains('am-launch-active')) return;
-    clearTimeout(loadingTimeout);
-    clearTimeout(readyTimeout);
-    document.removeEventListener('animationend', onAnimation);
-    document.removeEventListener('am-tracker:ready', onReady);
-    document.removeEventListener('click', onRetry);
-    motion.removeEventListener?.('change', onMotionChange);
-    root.classList.remove('am-launch-active', 'am-launch-leaving', 'am-launch-slow');
-    document.dispatchEvent(new Event('am-tracker:launchend'));
-  }
-
-  function leave() {
-    if (closing || !root.classList.contains('am-launch-active')) return;
-    closing = true;
-    if (motion.matches || root.classList.contains('mt-reduce-motion')) {
-      finish();
-      return;
-    }
-    root.classList.add('am-launch-leaving');
-    setTimeout(finish, 240);
-  }
-
-  function onAnimation(event) {
-    if (event.animationName !== 'am-launch-wordmark' || !event.target.matches('#am-launch .am-launch-name')) return;
-    revealed = true;
-    if (ready) leave();
-  }
-
-  function onReady() {
-    ready = true;
-    clearTimeout(loadingTimeout);
-    if (root.classList.contains('mt-reduce-motion') || motion.matches) finish();
-    else if (revealed) leave();
-    else readyTimeout = setTimeout(leave, 680);
-  }
-
-  function onMotionChange(event) {
-    if (event.matches) finish();
+  // Decode only the first screen. Never gate entry on a slow CDN or all of sync.
+  async function prepare(app) {
+    await frame();
+    let shell;
+    do {
+      shell = app.firstElementChild;
+      const assets = [];
+      const candidates = app.querySelectorAll('.mt-cover[data-open-id], img');
+      for (let i = 0; i < Math.min(20, candidates.length) && assets.length < 10; i++) {
+        const el = candidates[i], rect = el.getBoundingClientRect();
+        if (!rect.width || rect.top >= innerHeight || rect.bottom <= 0 || rect.left >= innerWidth || rect.right <= 0) continue;
+        let img = el;
+        if (el.tagName !== 'IMG') {
+          const bg = el.style.backgroundImage;
+          if (!bg.startsWith('url("')) continue;
+          img = new Image();
+          img.src = bg.slice(5, -2);
+        }
+        if (img.decode) assets.push(img.decode());
+      }
+      await Promise.allSettled([...assets, document.fonts?.ready]);
+      await frame();
+    } while (shell !== app.firstElementChild && root.classList.contains('am-launch-active'));
   }
 
   function onRetry(event) {
     if (event.target.id === 'am-launch-retry') location.reload();
   }
-
-  document.addEventListener('animationend', onAnimation);
-  document.addEventListener('am-tracker:ready', onReady, { once: true });
   document.addEventListener('click', onRetry);
-  motion.addEventListener?.('change', onMotionChange);
+  document.addEventListener('am-tracker:ready', async () => {
+    clearTimeout(loadingTimeout);
+    const app = document.getElementById('app');
+    await Promise.allSettled([minimalIntro, Promise.race([prepare(app), wait(900)])]);
+    if (!still && !motion.matches && !root.classList.contains('mt-reduce-motion')) {
+      root.classList.add('am-launch-leaving');
+      await wait(175);
+    }
+    document.removeEventListener('click', onRetry);
+    root.classList.remove('am-launch-active','am-launch-leaving','am-launch-slow','am-launch-winter','am-launch-still');
+    document.dispatchEvent(new Event('am-tracker:launchend'));
+  }, {once:true});
 })();

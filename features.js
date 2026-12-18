@@ -479,10 +479,31 @@
     return top.map(function(x){return x.manhwa;});
   }
   function titleKey(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
+  // Build once per catalog page. Preserve the first library match, including
+  // when a synonym matches an earlier book than the exact AniList ID.
+  function mediaMatcher(list,matchNumericIds){
+    var ids=new Map(),numericIds=new Map(),names=new Map();
+    list.forEach(function(book,index){
+      var id=String(book.anilistId||''),numericId=Number(book.anilistId);
+      if(!ids.has(id))ids.set(id,index);
+      if(matchNumericIds&&Number.isInteger(numericId)&&!numericIds.has(numericId))numericIds.set(numericId,index);
+      [book.title].concat(Object.values(book.altTitles||{})).forEach(function(name){
+        var key=titleKey(name);
+        if(key&&!names.has(key))names.set(key,index);
+      });
+    });
+    return function(media){
+      var first=ids.get(String(media.id))??list.length;
+      if(matchNumericIds&&Number.isInteger(media.id))first=Math.min(first,numericIds.get(media.id)??list.length);
+      Object.values(media.title||{}).concat(media.synonyms||[]).forEach(function(name){
+        first=Math.min(first,names.get(titleKey(name))??list.length);
+      });
+      return list[first];
+    };
+  }
   function unseenMedia(media,list){
-    var ids=new Set(list.map(function(m){return String(m.anilistId||'');})),names=new Set();
-    list.forEach(function(m){[m.title].concat(Object.values(m.altTitles||{})).forEach(function(s){if(titleKey(s))names.add(titleKey(s));});});
-    return media.filter(function(m){return !ids.has(String(m.id)) && !Object.values(m.title||{}).concat(m.synonyms||[]).some(function(s){return names.has(titleKey(s));});});
+    var match=mediaMatcher(list,false);
+    return media.filter(function(m){return !match(m);});
   }
 
   var shopItems = [
@@ -682,7 +703,7 @@
   }
 
   var api = {coverImage:coverImage,coverFailureText:coverFailureText,chapterRating:chapterRating,formatChapterRating:formatChapterRating,goalGroups:goalGroups,GOAL_LIMIT:GOAL_LIMIT,goalDone:goalDone,listStatusToApp:listStatusToApp,parseMalXml:parseMalXml,splitKnownEntries:splitKnownEntries,importNote:importNote,readingProgress:readingProgress,readingUrl:readingUrl,chapterScores:chapterScores,hasChapterRating:hasChapterRating,cleanFeedback:cleanFeedback,aniListVariables:aniListVariables,halloweenQuests:halloweenQuests,halloweenWindow:halloweenWindow,halloweenProgress:halloweenProgress,winterQuests:winterQuests,winterWindow:winterWindow,winterFinalWindow:winterFinalWindow,winterProgress:winterProgress,adventRewards:adventRewards,winterShopItems:winterShopItems,winterFinalShopItems:winterFinalShopItems,streakBonus:function(d){return d>=30?20:d>=21?16:d>=14?12:d>=7?8:d>=3?4:2;},shopCollections:shopCollections,monthlyRecap:monthlyRecap,createMonthlyCard:createMonthlyCard,goalRewardXp:goalRewardXp,shopRarities:shopRarities, shopItems:shopItems, shopItem:shopItem, cleanShop:cleanShop, mergeShop:mergeShop, coinBalance:coinBalance, cleanStyle:cleanStyle, recentReading:recentReading, unseenMedia:unseenMedia, goalOptions:goalOptions, journal:journal, personalMetrics:personalMetrics,goalKeys:goalKeys, cleanJourney:cleanJourney,  duelPair:duelPair,  annualAwards: annualAwards, ratings: ratings, ratingInMonth: ratingInMonth, comparison: comparison, continueReading: continueReading,
-    awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
+    mediaMatcher: mediaMatcher, awardSnapshot: awardSnapshot, createShareCard: createShareCard, textLines: textLines };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AMFeatures = api;
 })(typeof window !== "undefined" ? window : globalThis, Date);

@@ -4,6 +4,23 @@ const assert = require("node:assert/strict");
 const { performance } = require("node:perf_hooks");
 const F = require("../features.js");
 
+test("catalog indexes library titles once and keeps the first matching book", () => {
+  let reads = 0;
+  const library = Array.from({length: 1500}, (_, i) => ({
+    anilistId: String(i).padStart(5, "0"),
+    get title() { reads++; return "Тайтл " + i; },
+    altTitles: {english: "Book " + i}
+  }));
+  const match = F.mediaMatcher(library, true);
+  for (let i = 0; i < 100; i++) {
+    assert.equal(match({id: 3000 + i, title: {english: "Another " + i}}), undefined);
+  }
+  assert.equal(match({id: 117}), library[117]);
+  assert.equal(match({id: 117, synonyms: ["BOOK-27"]}), library[27]);
+  assert.equal(match({id: 117, title: {native: "ТАЙТЛ-120"}}), library[117]);
+  assert.equal(reads, library.length);
+});
+
 test("recent-reading ranking remains responsive on a large library", () => {
   const library = Array.from({ length: 1500 }, (_, i) => ({
     id: String(i),

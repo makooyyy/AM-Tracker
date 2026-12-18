@@ -121,6 +121,7 @@ async function run() {
       await click('#finish-rating-btn');
       await click('#back-btn');
     }
+    await page.evaluate(()=>{qa.uiSettings.appearance='winter';qa.applyUiSettings();qa.render();});
     await first('.mt-cover:not([data-open-id=rated])').click();
     assert.equal(await first('#finish-rating-btn').isVisible(),false);
     await click('#next-unrated');
@@ -135,9 +136,21 @@ async function run() {
       await track.tap({position:{x:50,y:10}});
     }
     assert.equal(await page.locator('[data-unrated]').count(),0);
+    for(const width of [320,392]){
+      await page.setViewportSize({width,height:740});
+      await shot('save-'+width);
+      assert.ok(await page.locator('.mt-live-save').evaluate(dock=>{
+        const label=dock.querySelector('label').getBoundingClientRect();
+        return label.height>=44 && label.height<54 && dock.scrollWidth<=dock.clientWidth &&
+          dock.getBoundingClientRect().bottom<=document.querySelector('.mt-tabbar-inner').getBoundingClientRect().top+1;
+      }));
+    }
     await click('#finish-rating-btn');
     assert.match(await first('#rating-confirm-error').innerText(),/подтверди/);
-    await page.locator('#rating-confirm').check();await click('#finish-rating-btn');
+    await page.locator('.mt-rating-confirm').tap();
+    assert.equal(await first('#rating-confirm-error').innerText(),'');
+    await shot('confirmed');
+    await click('#finish-rating-btn');
     assert.equal(await page.evaluate(()=>qa.state.manhwas[1].rated),true);
     assert.deepEqual(errors,[]);
     console.log('PASS mobile rating, shortcuts, history and interactive stats');
