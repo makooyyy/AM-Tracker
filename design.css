@@ -2286,8 +2286,18 @@ html.mt-winter-site .mt-shop-cart-dialog .mt-shop-cart-message {color:#f4d3a0;}
   .mt-shell .mt-collection-heading>div {flex-basis:100%;}
   .mt-shell .mt-collection-heading .mt-add-btn {flex:1;}
 }
+@media (max-width:600px) {
+  html:not(.mt-reduce-motion) .mt-view-enter:not(.mt-shell-tabs) {animation:mt-mobile-enter .16s ease-out;}
+  /* Keep the tab bar still and skip layout of distant library rows. */
+  #library-titles .mt-grid-card {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto calc(47vw + 66px);
+    overflow-clip-margin:12px;
+  }
+  #library-titles.mt-library-list .mt-grid-card {contain-intrinsic-block-size:auto 91px}
+}
 @media (max-width:600px) and (prefers-reduced-motion:no-preference) {
-  html:not(.mt-reduce-motion) .mt-view-enter {animation:mt-mobile-enter .16s ease-out;}
+  .mt-shell-tabs :is(.mt-paper,.mt-grid-card,.mt-hero,.mt-mini-row,.mt-cover-score,.mt-cover-worst,.mt-cover-trophy) {animation:none}
 }
 @keyframes mt-mobile-enter {from{opacity:.68}to{opacity:1}}
 

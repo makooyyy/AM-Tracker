@@ -102,7 +102,8 @@ async function run() {
     assert.equal(await page.evaluate(()=>qa.state.manhwas[0].ratingHistory.length),1);
     await page.evaluate(()=>{qa.state.revealManhwaId=null;qa.render()});
     await click('#back-btn');
-    await click('[data-tab=profile]');assert.equal(await page.locator('.mt-winter-wardrobe + .mt-score-summary').count(),1);
+    await click('[data-tab=profile]');
+    assert.equal(await page.locator('.mt-winter-wardrobe + .mt-profile-utilities + .mt-score-summary').count(),1);
     await page.locator('.mt-score-summary').scrollIntoViewIfNeeded();
     await shot('stats');
     await click('[data-period-choice=month]');
@@ -152,6 +153,47 @@ async function run() {
     await shot('confirmed');
     await click('#finish-rating-btn');
     assert.equal(await page.evaluate(()=>qa.state.manhwas[1].rated),true);
+    await page.evaluate(()=>{
+      qa.state.revealManhwaId=null;
+      for(const score of [10,9,6,3]){
+        const m=qa.newManhwa('Длинное название без обложки, часть '+score);
+        m.rated=true;
+        m.criteria.forEach(c=>c.score=score);
+        qa.state.manhwas.push(m);
+      }
+      qa.render();
+    });
+    await click('#back-btn');
+    await click('[data-tab=profile]');
+    await page.locator('#shop-open.mt-profile-direct-link .mt-profile-link-icon svg').waitFor();
+    const groups=page.locator('.mt-profile-page .mt-paper:has(.mt-mini-row)');
+    assert.equal(await groups.count(),2);
+    for(const width of [320,392,430]){
+      await page.setViewportSize({width,height:800});
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await shot('profile-top-'+width);
+      const utilities=page.locator('.mt-profile-utilities');
+      await utilities.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await shot('profile-links-'+width);
+      const gaps=await utilities.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return [r.top-el.previousElementSibling.getBoundingClientRect().bottom,el.nextElementSibling.getBoundingClientRect().top-r.bottom];
+      });
+      assert.deepEqual(gaps.map(Math.round),[10,10]);
+      assert.ok(await page.locator('#shop-open').evaluate(el=>el.clientHeight>=44&&el.scrollWidth<=el.clientWidth));
+      await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+      await shot('profile-bottom-'+width);
+      for(const group of await groups.all()){
+        assert.equal(await group.locator('.mt-mini-row').count(),3);
+        const art=group.locator('.mt-winter-book .mt-cover-art').first();
+        assert.ok(await art.isVisible());
+        assert.ok(await group.locator('.mt-mini-score').evaluateAll(scores=>scores.every(el=>
+          getComputedStyle(el).color!=='rgb(214, 197, 235)' && el.getBoundingClientRect().right<=innerWidth)));
+      }
+    }
+    await click('#shop-open');
+    await click('#shop-back');
+    await page.locator('.mt-profile-utilities').waitFor();
     assert.deepEqual(errors,[]);
     console.log('PASS mobile rating, shortcuts, history and interactive stats');
   }finally{await browser.close();}

@@ -18,9 +18,15 @@
   }
   function ratingInMonth(m, key, score) {
     if (!m.rated) return null;
-    var found = ratings(m, score).filter(function (r) { return Number.isFinite(r.ts) && month(r.ts) === key; })
-      .sort(function (a, b) { return b.ts - a.ts; })[0];
-    return found ? Object.assign({}, m, { criteria: found.criteria, lastRatedAt: found.ts,
+    // Keep the first rating on equal timestamps, as in the stable sorted history.
+    // Only the chosen criteria need a detached copy for the monthly snapshot.
+    var found = null;
+    function consider(r) {
+      if (Number.isFinite(r.ts) && (!found || r.ts > found.ts) && month(r.ts) === key) found = r;
+    }
+    (m.ratingHistory || []).forEach(consider);
+    consider({ts:m.lastRatedAt || m.createdAt, criteria:m.criteria, notes:m.notes, reason:m.ratingReason});
+    return found ? Object.assign({}, m, { criteria: copy(found.criteria), lastRatedAt: found.ts,
       notes: found.notes || "", ratingReason: found.reason || "" }) : null;
   }
   function comparison(before, after) {

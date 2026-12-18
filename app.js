@@ -910,8 +910,8 @@
 
   // Full eligible pool for one category, sorted best-first (used both as the
   // pick-list for choosing candidates and to display their scores).
-  function eligiblePoolForCategory(monthKey, categoryKey) {
-    var eligible = eligibleForMonth(monthKey);
+  function eligiblePoolForCategory(monthKey, categoryKey, eligible) {
+    eligible = eligible || eligibleForMonth(monthKey);
     var scored = [];
     eligible.forEach(function (m) {
       if (categoryKey === "cover") {
@@ -948,18 +948,25 @@
   }
 
   // Chosen candidates for a category, resolved to manhwa+score, best-first.
-  function candidateEntries(monthKey, categoryKey) {
-    var ids = getCandidateIds(monthKey, categoryKey);
-    return eligiblePoolForCategory(monthKey, categoryKey).filter(function (e) {
-      return ids.indexOf(e.manhwa.id) !== -1;
+  function candidateEntries(monthKey, categoryKey, pool) {
+    var ids = new Set(getCandidateIds(monthKey, categoryKey));
+    if (!ids.size) return [];
+    return (pool || eligiblePoolForCategory(monthKey, categoryKey)).filter(function (e) {
+      return ids.has(e.manhwa.id);
     });
   }
 
   // Categories worth showing for a month — at least one eligible title exists for them.
-  function availableCategoriesForMonth(monthKey) {
+  function availableCategoriesForMonth(monthKey, eligible) {
     return AWARD_CATEGORY_KEYS.filter(function (ck) {
       if (ck === "worst" && !getWinner(monthKey, ck) && state.awardOptionalWorstMonth !== monthKey) return false;
-      return !!getWinner(monthKey, ck) || eligiblePoolForCategory(monthKey, ck).length > 0;
+      if (getWinner(monthKey, ck)) return true;
+      eligible = eligible || eligibleForMonth(monthKey);
+      return eligible.some(function(m){
+        if(ck==='cover')return !!m.coverUrl;
+        if(ck==='overall'||ck==='worst')return average(m.criteria)!==null;
+        return m.criteria.some(function(c){return c.name===ck;});
+      });
     });
   }
 
@@ -1311,9 +1318,15 @@
     keys[last] = true;
     if (/^\d{4}-(0[1-9]|1[0-2])$/.test(state.awardsMonth || '') && state.awardsMonth <= last) keys[state.awardsMonth] = true;
     Object.keys(state.awardWinners).concat(Object.keys(state.awardCandidates)).forEach(function (k) { if (k <= last) keys[k] = true; });
+    function addMonth(ts){
+      if(typeof ts!=='number')return;
+      var k=monthKeyOf(ts);
+      if(k<=last)keys[k]=true;
+    }
     state.manhwas.forEach(function (m) {
       if (!m.rated) return;
-      Features.ratings(m, average).forEach(function (r) { if (typeof r.ts === "number") { var k = monthKeyOf(r.ts); if (k <= last) keys[k] = true; } });
+      (m.ratingHistory||[]).forEach(function(r){addMonth(r.ts);});
+      addMonth(m.lastRatedAt||m.createdAt);
     });
     return Object.keys(keys).sort().reverse();
   }
@@ -2279,10 +2292,12 @@
   // the previous month's winners are all decided, so there's always something
   // to look forward to.
   function upcomingCandidateGroups(nextMonthKey) {
+    var eligible;
     return AWARD_CATEGORY_KEYS.filter(function(ck){
       return getCandidateIds(nextMonthKey,ck).length>0;
     }).map(function (ck) {
-      return { ck: ck, entries: candidateEntries(nextMonthKey, ck) };
+      eligible=eligible||eligibleForMonth(nextMonthKey);
+      return { ck: ck, entries: candidateEntries(nextMonthKey, ck, eligiblePoolForCategory(nextMonthKey,ck,eligible)) };
     }).filter(function (g) { return g.entries.length > 0; });
   }
 
@@ -2398,7 +2413,8 @@
       return html + awardHelp + '</div>';
     }
 
-    var availableCategories = availableCategoriesForMonth(monthKey);
+    var eligible = eligibleForMonth(monthKey);
+    var availableCategories = availableCategoriesForMonth(monthKey, eligible);
 
     if (!availableCategories.length) {
       html +=
@@ -2477,8 +2493,8 @@
 
     var ck = state.awardsCategory;
     var winner = getWinner(monthKey, ck);
-    var pool = eligiblePoolForCategory(monthKey, ck);
-    var candidates = candidateEntries(monthKey, ck);
+    var pool = eligiblePoolForCategory(monthKey, ck, eligible);
+    var candidates = candidateEntries(monthKey, ck, pool);
 
     if (winner) {
       // Locked — winner already chosen, nothing left to do here.
@@ -3928,7 +3944,7 @@
     var avg = average(m.criteria);
     return (
       '<button class="mt-mini-row" data-open-id="' + m.id + '">' +
-      (m.coverUrl ? '<img class="mt-profile-book" src="' + escapeHtml(m.coverUrl) + '" alt="" loading="lazy" />' : '<span class="mt-profile-book mt-profile-book-empty" aria-hidden="true">' + escapeHtml((displayTitle(m)[0] || '?').toUpperCase()) + '</span>') +
+      (m.coverUrl ? '<img class="mt-profile-book" src="' + escapeHtml(m.coverUrl) + '" alt="" loading="lazy" />' : winterAppearance()?'<span class="mt-profile-book mt-winter-book">'+coverArtPlaceholder(m)+'</span>':'<span class="mt-profile-book mt-profile-book-empty" aria-hidden="true">' + escapeHtml((displayTitle(m)[0] || '?').toUpperCase()) + '</span>') +
       '<div class="mt-mini-title">' + escapeHtml(displayTitle(m)) + "</div>" +
       '<span class="mt-mini-score" style="color:#C9BFA8">' +
       (avg === null ? "—" : Math.round(avg)) + "</span></button>"
@@ -4754,12 +4770,13 @@
     return '<div class="mt-profile-decor-links">'+collection+'</div>';
   }
   function renderProfileUtilities(){
-    var links=[['data-profile-shop="owned"','gift','Мои украшения'],['data-open-updates','book','Журнал обновлений'],
+    var balance=Features.coinBalance(state.totalXp,state.shop,state.winter.coins);
+    var links=[['data-profile-shop="owned"','gift','Мои украшения'],['id="shop-open"','bag','Магазин','<small>◈ '+balance+'</small>'],['data-open-updates','book','Журнал обновлений'],
       ['data-profile-achievements','trophy','Достижения']].map(function(link){
       return '<button type="button" class="mt-ghost-btn mt-profile-direct-link" '+link[0]+'><span class="mt-profile-link-icon">'+
-        winterIcon(link[1])+'</span><span>'+link[2]+'</span><span class="mt-profile-link-arrow">'+winterNavIcon('m9 6 6 6-6 6')+'</span></button>';
+        winterIcon(link[1])+'</span><span>'+link[2]+(link[3]||'')+'</span><span class="mt-profile-link-arrow">'+winterNavIcon('m9 6 6 6-6 6')+'</span></button>';
     }).join('');
-    return '<section class="mt-winter-wardrobe mt-profile-utilities"><div class="mt-profile-direct">'+links+renderShopEntry()+'</div><button class="mt-settings-entry" id="account-settings-open">'+winterIcon('settings')+' Настройки</button></section>';
+    return '<section class="mt-winter-wardrobe mt-profile-utilities"><div class="mt-profile-direct">'+links+'</div>'+(state.shopNotice?'<p class="mt-feature-hint" role="status">'+escapeHtml(state.shopNotice)+'</p>':'')+'<button class="mt-settings-entry" id="account-settings-open">'+winterIcon('settings')+' Настройки</button></section>';
   }
   function renderWinterProfileStyle(){
     return '<section class="mt-winter-wardrobe"><h2>Моя коллекция</h2>'+renderProfileWinterLinks()+'</section>';
@@ -4910,9 +4927,9 @@
 
     var html =
       '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">'+(winterAppearance()?'Профиль':'Профиль читателя')+'</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
-      '<div class="mt-list" style="padding-top:16px">' +
-      (winterAppearance()?renderWinterProfileStyle():'')+
-      renderScoreSummary(rated,overallAvg,sample)+(winterAppearance()?renderProfileUtilities():renderShopEntry());
+      '<div class="mt-list">' +
+      (winterAppearance()?renderWinterProfileStyle()+renderProfileUtilities():'')+
+      renderScoreSummary(rated,overallAvg,sample)+(winterAppearance()?'':renderShopEntry());
 
     // status bar
     var total = state.manhwas.length || 1;
@@ -5819,7 +5836,7 @@
     }
     return html;
   }
-  function journeyCover(m) {return m.coverUrl ? '<img loading="lazy" src="'+escapeHtml(m.coverUrl)+'" alt="" />' : '<span class="mt-journey-placeholder">AM</span>';}
+  function journeyCover(m) {return m.coverUrl ? '<img loading="lazy" src="'+escapeHtml(m.coverUrl)+'" alt="" />' : winterAppearance()&&m.id?'<span class="mt-journey-placeholder mt-winter-book">'+coverArtPlaceholder(m)+'</span>':'<span class="mt-journey-placeholder">AM</span>';}
   /* ---------- seasonal events: live tab while running, archive afterwards ---------- */
   var EVENT_REGISTRY=[{
     id:'halloween',name:'Ночь историй',season:'Хэллоуин 2026',icon:'☾',dates:'18 октября — 2 ноября 2026',
@@ -6489,11 +6506,10 @@
   }
 
   function renderJourney() {
-    var data=journeyData(),ui=state.journeyUI;
+    var ui=state.journeyUI;
     var live=liveEvent();
     if((ui.section==='halloween'||ui.section==='winter')&&!live)ui.section='archive';
     if(!['achievements','goals','halloween','winter','archive'].includes(ui.section))ui.section='achievements';
-    var genres=Array.from(new Set(state.manhwas.filter(function(m){return m.rated;}).flatMap(function(m){return m.genres||[];}))).sort();
     var winterTab=ui.section==='winter',winterView=winterAppearance();
     var heading=winterView
       ? '<header class="mt-journey-heading"><h1>Прогресс</h1><span class="mt-winter-chip gold">'+winterIcon('flame')+' '+(state.winter.streak||0)+' дн.</span></header>'
