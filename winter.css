@@ -3444,3 +3444,20 @@ html.mt-winter-site .mt-live-save .mt-rating-confirm:has(:checked) {background:#
   .mt-live-save .mt-form-row {gap:9px}
   .mt-live-save :is(#finish-rating-btn,#finish-rating-review-btn) {min-height:46px;font-size:14px}
 }
+
+/* Consistent spacing for the profile header and each section. */
+.mt-profile-page > .mt-list {padding-top:10px;gap:10px}
+.mt-profile-page > .mt-list > * {margin-block:0}
+.mt-profile-utilities .mt-profile-direct {margin:0}
+html.mt-winter-site .mt-profile-utilities .mt-profile-direct-link {
+  grid-template-columns:auto minmax(0,1fr);gap:7px;min-height:56px;
+  overflow-wrap:anywhere;line-height:1.25
+}
+html.mt-winter-site .mt-profile-utilities #shop-open {--profile-link-accent:#ffda92}
+.mt-profile-utilities #shop-open small {display:block;margin-top:2px;color:#ffda92;font-size:12px;font-variant-numeric:tabular-nums}
+html.mt-winter-site .mt-profile-page .mt-mini-score {
+  color:#ffdc94!important;font:800 21px/1.1 var(--w-type);font-variant-numeric:tabular-nums
+}
+html.mt-winter-site .mt-winter-book {position:relative;display:block;overflow:hidden;background:#142b40}
+html.mt-winter-site .mt-winter-book .mt-cover-art-symbol {font-size:16px}
+html.mt-winter-site .mt-profile-page .mt-profile-book {border-radius:8px;box-shadow:0 2px 6px #03142655}
