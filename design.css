@@ -2307,7 +2307,34 @@ body #library-add-sheet[open] {
   display:flex;flex-direction:column;max-height:calc(var(--app-visible-height,100dvh) - 16px);
   overflow:hidden;--sheet-pad:clamp(15px,5vw,24px);
 }
-#library-add-sheet::backdrop {background:#060914b8;backdrop-filter:blur(6px);}
+#library-add-sheet::backdrop {background:#060914b8;backdrop-filter:blur(3px);}
+html:has(#library-add-sheet[open]) {overflow:hidden;}
+/* Follow the visible bottom edge through the whole keyboard animation, including viewport pan. */
+@media(max-width:600px), (pointer:coarse) {
+  body #library-add-sheet[open] {
+    position:fixed;box-sizing:border-box;height:fit-content;
+    inset:auto 0 max(0px,calc(100% - var(--app-visible-height,100dvh) - var(--app-visible-top,0px)));
+    margin:0 auto;overflow-anchor:none;
+  }
+  #library-add-sheet,#library-add-sheet::backdrop {-webkit-backdrop-filter:none;backdrop-filter:none;}
+  /* Shrink the padding progressively instead of jumping at the keyboard threshold. */
+  #library-add-sheet {
+    --add-space:clamp(0px,calc((var(--app-visible-height,100dvh) - 520px) / 16),10px);
+  }
+  body #library-add-sheet .mt-add-head {padding-block:calc(7px + var(--add-space))}
+  body #library-add-sheet footer {padding-block:calc(7px + var(--add-space)) max(calc(7px + var(--add-space)),env(safe-area-inset-bottom))}
+  #library-add-sheet .mt-add-fields {padding-block:calc(10px + var(--add-space)) 4px}
+  #library-add-sheet footer #add-and-rate {min-height:calc(44px + var(--add-space) * .8)}
+}
+html.mt-keyboard-open #library-add-sheet[open] {
+  position:fixed;top:auto;margin:0 auto;
+  bottom:max(0px,calc(100% - var(--app-visible-height,100dvh) - var(--app-visible-top,0px)));
+}
+#library-add-sheet .mt-add-fields {touch-action:pan-y pinch-zoom;}
+#library-add-sheet #add-search-results:empty {display:none;}
+#library-add-sheet #anilist-search-btn:disabled {opacity:.72;}
+#library-add-sheet #add-cover-fields:not([hidden]) {padding-top:12px;}
+#library-add-sheet #add-preview {pointer-events:none;}
 #library-add-sheet svg {width:18px;height:18px;flex-shrink:0;}
 #library-add-sheet button {
   display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
@@ -2350,7 +2377,7 @@ html.mt-winter-site #library-add-sheet #add-and-rate {background:linear-gradient
   #library-add-sheet header small {display:none;}
   #library-add-sheet #add-and-rate {min-height:44px;}
 }
-html.mt-keyboard-open #library-add-sheet .mt-add-head,html.mt-keyboard-open #library-add-sheet footer {padding-block:7px;}
+html.mt-keyboard-open #library-add-sheet footer {padding-bottom:calc(7px + var(--add-space,0px))}
 #library-add-sheet .mt-add-book {display:grid;grid-template-columns:clamp(82px,24vw,105px) minmax(0,1fr);align-items:stretch;gap:14px;}
 #library-add-sheet #add-cover-toggle {
   position:relative;overflow:hidden;padding:0;border:1px solid var(--add-line);
@@ -2366,7 +2393,7 @@ html.mt-keyboard-open #library-add-sheet .mt-add-head,html.mt-keyboard-open #lib
 #library-add-sheet #add-preview-error {margin-top:8px;color:var(--amber);font-size:13px;}
 #library-add-sheet .mt-anilist-applied {display:flex;align-items:center;gap:6px;color:var(--add-accent);}
 #library-add-sheet #add-unpick {margin-left:auto;color:inherit;font-size:12px;}
-#library-add-sheet .mt-anilist-row {text-align:left;background:#ffffff06;border:1px solid var(--add-line);padding:9px;}
+#library-add-sheet .mt-anilist-row {flex-shrink:0;text-align:left;background:#ffffff06;border:1px solid var(--add-line);padding:9px;}
 #library-add-sheet .mt-anilist-row:hover {background:var(--add-line);}
 #library-add-sheet .mt-anilist-results {max-height:200px;overscroll-behavior:contain;}
 #library-add-sheet .mt-add-discovery svg {width:16px;height:16px;}
