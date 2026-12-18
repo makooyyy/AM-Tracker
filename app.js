@@ -717,7 +717,6 @@
     pendingGenreDraft: "",
     pendingGenresDraft: [],
     pendingAltTitlesDraft: null,
-    aniListSearching: false,
     aniListError: null,
     aniListResults: null,
     aniListPickedIndex: null,
@@ -1081,47 +1080,20 @@
   // one instead of the app guessing from a single top result.
   // "type: MANGA" already covers manhwa/manhua too — AniList only splits
   // ANIME vs MANGA; manhwa/manhua are told apart by countryOfOrigin, not type.
-  var aniListRequestId = 0;
-  function searchAniList(query) {
-    var requestId = ++aniListRequestId;
-    state.aniListSearching = true;
-    state.aniListError = null;
-    state.aniListResults = null;
-    state.aniListPickedIndex = null;
-    render();
-
-    fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ query: ANILIST_QUERY, variables: { search: query } })
-    })
-      .then(function (res) {
-        return res.json()
-          .catch(function () { return null; })
-          .then(function (data) {
-            if (!res.ok) {
-              var apiMsg = data && data.errors && data.errors[0] && data.errors[0].message;
-              throw new Error(apiMsg || ("AniList вернул ошибку " + res.status));
-            }
-            return data;
-          });
-      })
-      .then(function (data) {
-        if(requestId !== aniListRequestId || !state.addingManhwa)return;
-        if (!data) throw new Error("AniList прислал пустой/некорректный ответ");
-        if (data.errors && data.errors.length) throw new Error(data.errors[0].message || "ошибка AniList");
-        var page = data.data && data.data.Page;
-        state.aniListResults = (page && page.media) || [];
-        state.aniListSearching = false;
-        render();
-      })
-      .catch(function (err) {
-        if(requestId !== aniListRequestId || !state.addingManhwa)return;
-        console.error("AniList search failed:", err);
-        state.aniListSearching = false;
-        state.aniListError = (err && err.message) ? err.message : "Не удалось найти на AniList — проверь соединение с интернетом.";
-        render();
-      });
+  async function fetchAniList(query,signal){
+    var res=await fetch("https://graphql.anilist.co",{
+      method:"POST",signal:signal,
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({query:ANILIST_QUERY,variables:{search:query}})
+    });
+    var data=await res.json().catch(function(){return null;});
+    if(res.status===429)throw new Error('Слишком много запросов. Повтори поиск чуть позже.');
+    if(!res.ok || (data && data.errors && data.errors.length)){
+      throw new Error('AniList временно недоступен. Повтори поиск или добавь тайтл вручную.');
+    }
+    var media=data && data.data && data.data.Page && data.data.Page.media;
+    if(!Array.isArray(media))throw new Error('Не удалось получить результаты AniList. Попробуй ещё раз.');
+    return media.filter(function(item){return item && item.title && (!item.genres || Array.isArray(item.genres));});
   }
 
   // Glow colour of a title: the AniList average cover colour, lifted so dull averages still glow;
@@ -2868,7 +2840,7 @@
       '<div class="mt-library-status-strip" role="group" aria-label="Статус тайтла">'+parts.filters+'</div>'+
       '<div class="mt-winter-library-actions'+(widget?' has-winter-widget':'')+'">'+widget+
       '<button class="mt-ghost-btn mt-library-action" type="button" id="toggle-search" aria-expanded="'+state.showSearch+'" aria-controls="library-inline-search">'+ICON_SEARCH+' <span>Поиск</span></button>'+
-      '<button class="mt-primary-btn mt-library-action" type="button" id="start-add-manhwa"'+(state.addingManhwa?' disabled':'')+'>'+winterNavIcon('M12 5v14M5 12h14')+' <span>Добавить</span></button></div>'+
+      '<button class="mt-primary-btn mt-library-action" type="button" id="start-add-manhwa">'+winterNavIcon('M12 5v14M5 12h14')+' <span>Добавить</span></button></div>'+
       librarySearchPanel(parts,list,true)+'</header>';
   }
 
@@ -3016,6 +2988,244 @@
     var todayAvailable=!!(reward&&!state.winter.opened.includes(day)),days=w.active?Math.max(0,Math.ceil((w.end-now)/86400000)):Math.max(1,Math.ceil((w.start-now)/86400000));
     return '<details class="mt-winter-widget"><summary><span>❄ Зимняя сказка<small>'+winterFlakeLabel(state.winter.flakes||0)+'</small></span><span>Серия '+winterDays(state.winter.streak||0)+'<small>'+(w.active?'До конца ':'Старт через ')+winterDays(days)+'</small></span></summary><div class="mt-winter-widget-body"><span>🧊 Заморозки: '+(state.winter.freezes||0)+'/3</span>'+(todayAvailable?'<button class="mt-ghost-btn" data-winter-open-today>🎁 Открыть ячейку '+day+'</button>':'<span>'+(w.active?'Сегодняшняя ячейка уже открыта':'Календарь откроется 1 декабря')+'</span>')+'<button class="mt-ghost-btn" data-winter-go>Открыть событие →</button></div></details>';
   }
+  function addSheetMarkup(){
+    var typeBtns = TYPES.map(function (t) {
+      var active = state.pendingType === t.id;
+      return (
+        '<button type="button" class="mt-type-choice" data-pick-type="'+t.id+'" aria-pressed="'+active+'">'+t.label+'</button>'
+      );
+    }).join("");
+    return '<dialog id="library-add-sheet" class="mt-design-sheet" aria-labelledby="library-add-title">'+
+      '<header class="mt-add-head"><div><small>Моя библиотека</small><h2 id="library-add-title">Добавить тайтл</h2></div>'+
+      '<button type="button" id="cancel-add-manhwa" aria-label="Закрыть">'+winterNavIcon('M6 6l12 12M6 18 18 6')+'</button></header>'+
+      '<div class="mt-add-fields"><div class="mt-add-book">'+
+      '<button type="button" id="add-cover-toggle" aria-expanded="false" aria-controls="add-cover-fields" aria-label="Обложка по ссылке">'+
+      coverArtPlaceholder({title:'AM Tracker'})+'<img id="add-preview" alt="" referrerpolicy="no-referrer" hidden>'+
+      '<span class="mt-add-caption">'+winterNavIcon('M12 5v14M5 12h14')+'Обложка</span></button>'+
+      '<div class="mt-add-main"><label for="new-title-input">Название</label>'+
+      '<input class="mt-input" id="new-title-input" autofocus enterkeyhint="done" autocomplete="off" placeholder="Например, Башня Бога" required value="'+escapeHtml(state.pendingTitleDraft)+'">'+
+      '<div class="mt-add-discovery"><button type="button" id="anilist-search-btn" aria-label="Найти на AniList">'+ICON_SEARCH+'<span>AniList</span></button>'+
+      '<button type="button" data-library-catalog>Каталог '+winterNavIcon('M4 12h16m-6-6 6 6-6 6')+'</button></div></div></div>'+
+      '<div id="add-cover-fields" hidden><label for="new-cover-input">Ссылка на обложку</label>'+
+      '<input class="mt-input" id="new-cover-input" inputmode="url" autocomplete="off" placeholder="https://…" value="'+escapeHtml(state.pendingCoverDraft)+'"></div>'+
+      '<div role="status" id="add-preview-error" hidden>Не удалось загрузить обложку. Проверь ссылку.</div>'+
+      '<div id="add-search-results" aria-live="polite"></div>'+
+      '<div class="mt-add-label" id="add-type-label">Тип тайтла</div><div class="mt-type-row" role="group" aria-labelledby="add-type-label">'+typeBtns+'</div></div>'+
+      '<footer><button type="button" id="confirm-add-manhwa">Добавить</button>'+
+      '<button type="button" id="add-and-rate">'+winterNavIcon('M12 2l3 6.4 7 1-5 5 .9 7-5.9-3.3L6 21.4l1-7-5-5 7-1Z')+'Добавить и оценить</button></footer></dialog>';
+  }
+
+  function renderAddResults(){
+    var appliedBits=[];
+    if (state.pendingCoverDraft) appliedBits.push("обложка");
+    if (state.pendingGenresDraft.length) appliedBits.push(state.pendingGenresDraft.length+' '+notifPlural(state.pendingGenresDraft.length,['жанр','жанра','жанров']));
+    if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.en) appliedBits.push("англ. название");
+    if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.ko) appliedBits.push("кор. название");
+    if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.ja) appliedBits.push("яп. название");
+    return (state.aniListError?'<div class="mt-anilist-error" role="alert">'+escapeHtml(state.aniListError)+'</div>':'')+
+        (state.aniListResults&&state.aniListPickedIndex===null?renderAniListResults():'')+
+        (state.aniListPickedIndex!=null?'<div class="mt-anilist-applied">✓ AniList · '+escapeHtml(appliedBits.join(', ')||'Тайтл выбран')+'<button type="button" id="add-unpick">Заменить</button></div>':'');
+  }
+
+  // Keep the modal outside #app. Library updates must not replace the input or restart the keyboard.
+  var closeAddSheet=null;
+  function openAddSheet(){
+    if(closeAddSheet)return;
+    state.addingManhwa=true;
+    state.pendingTitleDraft='';
+    state.pendingCoverDraft='';
+    state.pendingType='manhwa';
+    state.pendingGenresDraft=[];
+    state.pendingAltTitlesDraft=null;
+    state.aniListPickedIndex=null;
+    state.aniListResults=null;
+    state.aniListError=null;
+    document.body.insertAdjacentHTML('beforeend',addSheetMarkup());
+    var sheet=document.getElementById('library-add-sheet');
+    var title=sheet.querySelector('#new-title-input'),cover=sheet.querySelector('#new-cover-input');
+    var preview=sheet.querySelector('#add-preview'),warning=sheet.querySelector('#add-preview-error');
+    var toggle=sheet.querySelector('#add-cover-toggle'),fields=sheet.querySelector('#add-cover-fields');
+    var results=sheet.querySelector('#add-search-results'),search=sheet.querySelector('#anilist-search-btn');
+    var request=null,previewTimer,original=null,submitting=false;
+
+    function stopSearch(){
+      if(request){clearTimeout(request.timer);request.abort();request=null;}
+      search.disabled=false;
+      search.querySelector('span').textContent='AniList';
+      results.removeAttribute('aria-busy');
+    }
+    function dispose(){
+      if(!sheet.isConnected)return;
+      stopSearch();
+      clearTimeout(previewTimer);
+      state.addingManhwa=false;
+      state.pendingTitleDraft=state.pendingCoverDraft='';
+      state.pendingGenresDraft=[];
+      state.pendingAltTitlesDraft=state.aniListPickedIndex=state.aniListResults=state.aniListError=null;
+      closeAddSheet=null;
+      sheet.close();
+      sheet.remove();
+    }
+    closeAddSheet=dispose;
+    function cancel(){
+      if(!confirmDiscardTitleDraft())return false;
+      dispose();
+      return true;
+    }
+    sheet.querySelector('#cancel-add-manhwa').onclick=cancel;
+    sheet.oncancel=function(e){e.preventDefault();cancel();};
+    sheet.onclick=function(e){
+      if(e.target!==sheet)return;
+      var rect=sheet.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)cancel();
+    };
+    sheet.querySelector('[data-library-catalog]').onclick=function(){
+      if(cancel())document.querySelector('.mt-tabbar [data-tab="catalog"]').click();
+    };
+    function chooseType(type){
+      state.pendingType=type;
+      sheet.querySelectorAll('[data-pick-type]').forEach(function(btn){
+        btn.setAttribute('aria-pressed',String(btn.dataset.pickType===type));
+      });
+    }
+    sheet.querySelectorAll('[data-pick-type]').forEach(function(btn){
+      btn.onclick=function(){chooseType(btn.dataset.pickType);};
+    });
+
+    function updatePreview(){
+      clearTimeout(previewTimer);
+      var url=cover.value.trim();
+      if(url && preview.getAttribute('src')===url && preview.naturalWidth){preview.hidden=false;return;}
+      preview.hidden=warning.hidden=true;
+      preview.removeAttribute('src');
+      if(!url)return;
+      try{
+        if(!['https:','http:'].includes(new URL(url).protocol))throw new Error();
+      }catch(e){warning.hidden=false;return;}
+      preview.src=url;
+    }
+    preview.onload=function(){if(preview.getAttribute('src')===cover.value.trim())preview.hidden=false;};
+    preview.onerror=function(){warning.hidden=preview.getAttribute('src')!==cover.value.trim();};
+    cover.oninput=function(){
+      state.pendingCoverDraft=cover.value;
+      preview.hidden=warning.hidden=true;
+      clearTimeout(previewTimer);
+      previewTimer=setTimeout(updatePreview,250);
+    };
+    cover.onchange=updatePreview;
+    toggle.onclick=function(){
+      fields.hidden=!fields.hidden;
+      toggle.setAttribute('aria-expanded',String(!fields.hidden));
+      if(!fields.hidden){cover.focus({preventScroll:true});cover.scrollIntoView({block:'nearest'});}
+    };
+    function clearPick(){
+      if(!original)return;
+      if(cover.value===original.imported){
+        state.pendingCoverDraft=cover.value=original.cover;
+        updatePreview();
+      }
+      if(state.pendingType===original.mappedType)chooseType(original.type);
+      state.aniListPickedIndex=null;
+      state.pendingGenresDraft=[];
+      state.pendingAltTitlesDraft=null;
+      original=null;
+    }
+    function validTitle(){
+      if(title.value.trim())return true;
+      state.pendingTitleDraft=title.value='';
+      title.focus({preventScroll:true});
+      title.reportValidity();
+      return false;
+    }
+    title.oninput=function(){
+      state.pendingTitleDraft=title.value;
+      // A chosen title may be renamed locally. Unchosen results belong to the old query.
+      if(!original && (request||state.aniListResults||state.aniListError)){
+        stopSearch();
+        state.aniListResults=state.aniListError=null;
+        results.replaceChildren();
+      }
+    };
+    search.onclick=async function(){
+      if(request||!validTitle())return;
+      clearPick();
+      var controller=request=new AbortController();
+      controller.timer=setTimeout(function(){controller.abort();},12000);
+      search.disabled=true;
+      search.querySelector('span').textContent='Ищу…';
+      state.aniListResults=state.aniListError=null;
+      results.replaceChildren();
+      results.setAttribute('aria-busy','true');
+      try{
+        var matches=await fetchAniList(title.value.trim(),controller.signal);
+        if(request!==controller)return;
+        state.aniListResults=matches;
+      }catch(err){
+        if(request!==controller)return;
+        state.aniListError=controller.signal.aborted?'AniList долго не отвечает. Повтори поиск или добавь тайтл вручную.':
+          (err instanceof TypeError?'Нет связи с AniList. Проверь интернет или добавь тайтл вручную.':err.message);
+      }
+      stopSearch();
+      results.innerHTML=renderAddResults();
+    };
+    results.onclick=function(e){
+      if(e.target.closest('#add-unpick')){
+        clearPick();
+        results.innerHTML=renderAddResults();
+        return;
+      }
+      var row=e.target.closest('[data-anilist-pick]');
+      if(!row||!state.aniListResults)return;
+      var index=Number(row.dataset.anilistPick),media=state.aniListResults[index];
+      if(!media)return;
+      var type=typeFromCountryOfOrigin(media.countryOfOrigin);
+      var image=media.coverImage && media.coverImage.large;
+      original={cover:cover.value,type:state.pendingType,imported:image,mappedType:type};
+      state.aniListPickedIndex=index;
+      if(image){state.pendingCoverDraft=cover.value=image;updatePreview();}
+      if(type)chooseType(type);
+      state.pendingGenresDraft=(media.genres||[]).map(translateAniListGenre);
+      var nativeTitle=media.title.native||'';
+      state.pendingAltTitlesDraft={en:media.title.english||'',ja:type==='manga'?nativeTitle:'',ko:type==='manhwa'?nativeTitle:'',ru:''};
+      results.innerHTML=renderAddResults();
+      sheet.querySelector('.mt-add-fields').scrollTop=0;
+    };
+
+    function submit(andRate){
+      if(submitting||!sheet.isConnected||!validTitle())return;
+      var val=title.value.trim();
+      var pickedMedia = state.aniListResults && state.aniListResults[state.aniListPickedIndex];
+      var dupe = findManhwaByTitle(val) || (pickedMedia && pickedMedia.id && state.manhwas.find(function(item){
+        return Number(item.anilistId)===pickedMedia.id;
+      }));
+      if (dupe && !window.confirm("«" + displayTitle(dupe) + "» уже есть в списке. Всё равно добавить ещё раз?")) {
+        return;
+      }
+      var coverVal = cover.value.trim();
+      var m = newManhwa(val, state.pendingType, coverVal);
+      if (pickedMedia) { m.anilistId = pickedMedia.id; m.catalogInfo=catalogTitleMetadata(pickedMedia); m.coverColor = /^#[0-9a-f]{6}$/i.test(pickedMedia.coverImage && pickedMedia.coverImage.color || "") ? pickedMedia.coverImage.color.toLowerCase() : ""; }
+      if (state.pendingGenresDraft.length) m.genres = state.pendingGenresDraft.slice();
+      if (state.pendingAltTitlesDraft) {
+        m.altTitles.en = state.pendingAltTitlesDraft.en || "";
+        m.altTitles.ja = state.pendingAltTitlesDraft.ja || "";
+        m.altTitles.ko = state.pendingAltTitlesDraft.ko || "";
+      }
+      submitting=true;
+      dispose();
+      state.manhwas.push(m);
+      logActivity("add",m.id,displayTitle(m),{type:m.type});
+      save();
+      if(andRate){openTitle(m.id,'rating');window.scrollTo(0,0);}
+      else render();
+    }
+    sheet.querySelector('#confirm-add-manhwa').onclick=function(){submit(false);};
+    sheet.querySelector('#add-and-rate').onclick=function(){submit(true);};
+    title.onkeydown=function(e){
+      if(e.key==='Enter'&&!e.isComposing&&!e.repeat&&e.keyCode!==229){e.preventDefault();submit(false);}
+    };
+    sheet.showModal();
+  }
+
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
     var list = sortedManhwas();
@@ -3024,47 +3234,13 @@
 
     html += '<div class="mt-list">'+renderLibraryTools(list)+libraryFiltersHtml();
 
-    if (state.addingManhwa) {
-      var typeBtns = TYPES.map(function (t) {
-        var active = state.pendingType === t.id;
-        return (
-          '<button type="button" class="mt-type-choice" data-pick-type="'+t.id+'" aria-pressed="'+active+'">'+t.label+'</button>'
-        );
-      }).join("");
-      var appliedBits = [];
-      if (state.pendingCoverDraft) appliedBits.push("обложка");
-      if (state.pendingGenresDraft.length) appliedBits.push(state.pendingGenresDraft.length+' '+notifPlural(state.pendingGenresDraft.length,['жанр','жанра','жанров']));
-      if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.en) appliedBits.push("англ. название");
-      if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.ko) appliedBits.push("кор. название");
-      if (state.pendingAltTitlesDraft && state.pendingAltTitlesDraft.ja) appliedBits.push("яп. название");
-      html +=
-        '<dialog id="library-add-sheet" class="mt-design-sheet" aria-labelledby="library-add-title">'+
-        '<header class="mt-add-head"><div><small>Моя библиотека</small><h2 id="library-add-title">Добавить тайтл</h2></div>'+
-        '<button type="button" id="cancel-add-manhwa" aria-label="Закрыть">'+winterNavIcon('M6 6l12 12M6 18 18 6')+'</button></header>'+
-        '<div class="mt-add-fields"><div class="mt-add-book">'+
-        '<button type="button" id="add-cover-toggle" aria-expanded="false" aria-controls="add-cover-fields" aria-label="Обложка по ссылке">'+
-        coverArtPlaceholder({title:'AM Tracker'})+'<img id="add-preview" alt="" referrerpolicy="no-referrer" hidden>'+
-        '<span class="mt-add-caption">'+winterNavIcon('M12 5v14M5 12h14')+'Обложка</span></button>'+
-        '<div class="mt-add-main"><label for="new-title-input">Название</label>'+
-        '<input class="mt-input" id="new-title-input" autocomplete="off" placeholder="Например, Башня Бога" required value="'+escapeHtml(state.pendingTitleDraft)+'">'+
-        '<div class="mt-add-discovery"><button type="button" id="anilist-search-btn" aria-label="Найти на AniList"'+(state.aniListSearching?' disabled':'')+'>'+ICON_SEARCH+(state.aniListSearching?'Ищу…':'AniList')+'</button>'+
-        '<button type="button" data-library-catalog>Каталог '+winterNavIcon('M4 12h16m-6-6 6 6-6 6')+'</button></div></div></div>'+
-        '<div id="add-cover-fields" hidden><label for="new-cover-input">Ссылка на обложку</label>'+
-        '<input class="mt-input" id="new-cover-input" inputmode="url" autocomplete="off" placeholder="https://…" value="'+escapeHtml(state.pendingCoverDraft)+'"></div>'+
-        '<div role="status" id="add-preview-error" hidden>Не удалось загрузить обложку. Проверь ссылку.</div>'+
-        (state.aniListError?'<div class="mt-anilist-error" role="alert">'+escapeHtml(state.aniListError)+'</div>':'')+
-        (state.aniListResults&&state.aniListPickedIndex===null?renderAniListResults():'')+
-        (state.aniListPickedIndex!=null?'<div class="mt-anilist-applied">✓ AniList · '+escapeHtml(appliedBits.join(', ')||'Тайтл выбран')+'<button type="button" id="add-unpick">Заменить</button></div>':'')+
-        '<div class="mt-add-label" id="add-type-label">Тип тайтла</div><div class="mt-type-row" role="group" aria-labelledby="add-type-label">'+typeBtns+'</div></div>'+
-        '<footer><button type="button" id="confirm-add-manhwa">Добавить</button>'+
-        '<button type="button" id="add-and-rate">'+winterNavIcon('M12 2l3 6.4 7 1-5 5 .9 7-5.9-3.3L6 21.4l1-7-5-5 7-1Z')+'Добавить и оценить</button></footer></dialog>';
-    } else if(!winterAppearance()) {
+    if (!winterAppearance()) {
       html += '<div class="mt-collection-heading"><div><h2>'+(winterAppearance()?'Коллекция':'Библиотека')+' <span>' + list.length + '</span></h2><p>' +
         (state.searchQuery.trim() || state.filterStatus !== "all" || state.filterGenre !== "all" ? 'По выбранным фильтрам' : 'Каждая история — часть тебя') +
         '</p></div>'+libraryLayoutButton()+'<button class="mt-add-btn" id="start-add-manhwa"><span aria-hidden="true">+</span> Добавить</button></div>';
     }
 
-    if (list.length === 0 && !state.addingManhwa) {
+    if (list.length === 0) {
       var noneAtAll = state.manhwas.length === 0;
       html += noneAtAll
         ? '<div class="mt-paper mt-empty"><div class="mt-empty-art" aria-hidden="true">' + ICON_BOOK + '</div><div class="mt-empty-title">Хорошая история начинается здесь</div>' +
@@ -7130,7 +7306,7 @@
     return !hasDraft||window.confirm('Закрыть форму добавления? Введённые данные будут удалены.');
   }
   function activateDesignSheets(){
-    [['catalog-sheet','catalog-back'],['library-add-sheet','cancel-add-manhwa'],['winter-day-sheet','winter-day-close']].forEach(function(ids){
+    [['catalog-sheet','catalog-back'],['winter-day-sheet','winter-day-close']].forEach(function(ids){
       var sheet=document.getElementById(ids[0]),close=document.getElementById(ids[1]);
       if(!sheet||!close)return;
       var done=sheet.querySelector('[data-winter-day-done]');if(done)done.addEventListener('click',function(){close.click();});
@@ -7832,6 +8008,7 @@
     attachLibraryExtras();
     attachPolishHandlers(selected);
     attachUsability(selected);
+    if(closeAddSheet && (!state.addingManhwa || view!=='library'))closeAddSheet();
     activateDesignSheets();
     attachTestProfileHandlers();
 
@@ -8144,13 +8321,6 @@
       toggleSearchBtn.click();
     });
 
-    var catalogFromLibrary=app.querySelector('[data-library-catalog]');
-    if(catalogFromLibrary)catalogFromLibrary.addEventListener('click',function(){
-      if(!confirmDiscardTitleDraft())return;
-      aniListRequestId++;
-      state.addingManhwa=false;
-      document.querySelector('.mt-tabbar [data-tab="catalog"]').click();
-    });
     if(!libraryUI.bulk)app.querySelectorAll('#library-titles [data-open-id]').forEach(bindTitleHold);
     // open manhwa
     app.querySelectorAll("[data-open-id]").forEach(function (el) {
@@ -8214,160 +8384,8 @@
       });
     });
 
-    // add manhwa flow
-    var startAdd = document.getElementById("start-add-manhwa");
-    if (startAdd) startAdd.addEventListener("click", function () {
-      state.addingManhwa = true;
-      state.pendingType = "manhwa";
-      state.pendingTitleDraft = "";
-      state.pendingCoverDraft = "";
-      state.pendingGenresDraft = [];
-      state.pendingAltTitlesDraft = null;
-      state.aniListSearching = false;
-      state.aniListError = null;
-      state.aniListResults = null;
-      state.aniListPickedIndex = null;
-      render();
-      var inp = document.getElementById("new-title-input");
-      if (inp) inp.focus();
-    });
-
-    var cancelAdd = document.getElementById("cancel-add-manhwa");
-    if (cancelAdd) cancelAdd.addEventListener("click", function () {
-      if(!confirmDiscardTitleDraft())return;
-      aniListRequestId++;
-      state.addingManhwa = false;
-      state.pendingTitleDraft = "";
-      state.pendingCoverDraft = "";
-      state.pendingGenresDraft = [];
-      state.pendingAltTitlesDraft = null;
-      state.aniListSearching = false;
-      state.aniListError = null;
-      state.aniListResults = null;
-      state.aniListPickedIndex = null;
-      render();
-    });
-
-    var anilistSearchBtn = document.getElementById("anilist-search-btn");
-    if (anilistSearchBtn) anilistSearchBtn.addEventListener("click", function () {
-      var draftInput = document.getElementById("new-title-input");
-      var q = draftInput ? draftInput.value.trim() : "";
-      state.pendingTitleDraft = draftInput ? draftInput.value : "";
-      if (!q) { draftInput.focus();draftInput.reportValidity();return; }
-      searchAniList(q);
-    });
-
-    app.querySelectorAll("[data-anilist-pick]").forEach(function (row) {
-      row.addEventListener("click", function () {
-        var i = parseInt(row.getAttribute("data-anilist-pick"), 10);
-        var media = state.aniListResults && state.aniListResults[i];
-        if (!media) return;
-        state.aniListPickedIndex = i;
-        state.pendingCoverDraft = (media.coverImage && media.coverImage.large) || "";
-        var mappedType = typeFromCountryOfOrigin(media.countryOfOrigin);
-        if (mappedType) state.pendingType = mappedType;
-        state.pendingGenresDraft = (media.genres || []).map(translateAniListGenre);
-        var altTitles = { en: "", ja: "", ko: "", ru: "" };
-        if (media.title && media.title.english) altTitles.en = media.title.english;
-        // Native title only means something in its own script — only fill "ja"
-        // for manga (JP origin) and "ko" for manhwa (KR origin), never cross them.
-        if (mappedType === "manga" && media.title && media.title.native) altTitles.ja = media.title.native;
-        if (mappedType === "manhwa" && media.title && media.title.native) altTitles.ko = media.title.native;
-        state.pendingAltTitlesDraft = altTitles;
-        render();
-      });
-    });
-
-    app.querySelectorAll("[data-pick-type]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var draftInput = document.getElementById("new-title-input");
-        var coverInput = document.getElementById("new-cover-input");
-        state.pendingTitleDraft = draftInput ? draftInput.value : "";
-        state.pendingCoverDraft = coverInput ? coverInput.value : "";
-        state.pendingType = btn.getAttribute("data-pick-type");
-        app.querySelectorAll('[data-pick-type]').forEach(function(choice){
-          choice.setAttribute('aria-pressed',String(choice===btn));
-        });
-      });
-    });
-
-    var unpick=document.getElementById('add-unpick');
-    if(unpick)unpick.onclick=function(){
-      state.aniListPickedIndex=null;
-      state.pendingGenresDraft=[];state.pendingAltTitlesDraft=null;state.pendingCoverDraft='';
-      render();
-    };
-    var confirmAdd = document.getElementById("confirm-add-manhwa");
-    var titleInput = document.getElementById("new-title-input");
-    if(titleInput)titleInput.addEventListener("input",function(){state.pendingTitleDraft=titleInput.value;});
-    var coverInputEl = document.getElementById("new-cover-input");
-    if(coverInputEl){
-      var toggle=document.getElementById('add-cover-toggle'),fields=document.getElementById('add-cover-fields');
-      var preview=document.getElementById('add-preview'),warning=document.getElementById('add-preview-error');
-      toggle.onclick=function(){
-        fields.hidden=!fields.hidden;
-        toggle.setAttribute('aria-expanded',String(!fields.hidden));
-        if(!fields.hidden){
-          coverInputEl.focus();
-          coverInputEl.scrollIntoView({block:'nearest'});
-        }
-      };
-      function updatePreview(){
-        var url=coverInputEl.value.trim();
-        preview.hidden=true;warning.hidden=true;
-        preview.removeAttribute('src');
-        if(!url)return;
-        if(!/^https?:\/\//i.test(url)){warning.hidden=false;return;}
-        preview.src=url;
-      }
-      preview.onload=function(){preview.hidden=false;};
-      preview.onerror=function(){warning.hidden=!preview.hasAttribute('src');};
-      coverInputEl.oninput=function(){state.pendingCoverDraft=coverInputEl.value;warning.hidden=true;};
-      coverInputEl.onchange=updatePreview;
-      coverInputEl.onpaste=function(){setTimeout(updatePreview,0);};
-      updatePreview();
-    }
-    function submitNewManhwa(andRate) {
-      var val = titleInput ? titleInput.value.trim() : "";
-      if (!val) { titleInput.value='';titleInput.focus();titleInput.reportValidity();return; }
-      var dupe = findManhwaByTitle(val);
-      if (dupe && !window.confirm("«" + displayTitle(dupe) + "» уже есть в списке. Всё равно добавить ещё раз?")) {
-        return;
-      }
-      var coverVal = coverInputEl ? coverInputEl.value.trim() : "";
-      var m = newManhwa(val, state.pendingType, coverVal);
-      var pickedMedia = state.aniListResults && state.aniListResults[state.aniListPickedIndex];
-      if (pickedMedia) { m.anilistId = pickedMedia.id; m.catalogInfo=catalogTitleMetadata(pickedMedia); m.coverColor = /^#[0-9a-f]{6}$/i.test(pickedMedia.coverImage && pickedMedia.coverImage.color || "") ? pickedMedia.coverImage.color.toLowerCase() : ""; }
-      if (state.pendingGenresDraft.length) m.genres = state.pendingGenresDraft.slice();
-      if (state.pendingAltTitlesDraft) {
-        m.altTitles.en = state.pendingAltTitlesDraft.en || "";
-        m.altTitles.ja = state.pendingAltTitlesDraft.ja || "";
-        m.altTitles.ko = state.pendingAltTitlesDraft.ko || "";
-      }
-      aniListRequestId++;
-      state.manhwas.push(m);
-      logActivity("add", m.id, displayTitle(m), { type: m.type });
-      state.addingManhwa = false;
-      state.pendingTitleDraft = "";
-      state.pendingCoverDraft = "";
-      state.pendingType = "manhwa";
-      state.pendingGenresDraft = [];
-      state.pendingAltTitlesDraft = null;
-      state.aniListSearching = false;
-      state.aniListError = null;
-      state.aniListResults = null;
-      state.aniListPickedIndex = null;
-      save();
-      if(andRate===true){openTitle(m.id,'rating');window.scrollTo(0,0);}
-      else render();
-    }
-    if(confirmAdd){
-      confirmAdd.onclick=function(){submitNewManhwa(false);};
-      document.getElementById('add-and-rate').onclick=function(){submitNewManhwa(true);};
-    }
-    if (titleInput) titleInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter"&&!e.isComposing) submitNewManhwa();
-    });
+    var startAdd=document.getElementById('start-add-manhwa');
+    if(startAdd)startAdd.onclick=openAddSheet;
 
     // back button
     var backBtn = document.getElementById("back-btn");
@@ -8449,7 +8467,7 @@
         } else if (act === "settings") {
           openAccountSettings();
         } else if (act === "add") {
-          state.tab = "library"; state.addingManhwa = true; render(); window.scrollTo(0, 0);
+          state.tab = "library"; render(); window.scrollTo(0, 0); openAddSheet();
         } else {
           render();
         }
@@ -9608,12 +9626,26 @@
   if(window.visualViewport){
     function updateVisibleViewport(){
       var viewport=window.visualViewport,root=document.documentElement;
-      root.style.setProperty('--app-visible-height',viewport.height+'px');
-      root.style.setProperty('--app-visible-top',viewport.offsetTop+'px');
+      root.style.setProperty('--app-visible-height',Math.round(viewport.height)+'px');
+      root.style.setProperty('--app-visible-top',Math.round(viewport.offsetTop)+'px');
       root.classList.toggle('mt-keyboard-open',window.innerHeight-viewport.height>140&&viewport.scale===1);
     }
-    window.visualViewport.addEventListener('resize',updateVisibleViewport);
-    window.visualViewport.addEventListener('scroll',updateVisibleViewport);
+    var viewportFrame=0;
+    function scheduleViewportUpdate(){
+      if(viewportFrame)return;
+      viewportFrame=requestAnimationFrame(function(){
+        viewportFrame=0;
+        updateVisibleViewport();
+        var input=document.activeElement;
+        if(!input || !input.matches('#new-title-input,#new-cover-input'))return;
+        var panel=input.closest('.mt-add-fields');
+        var area=panel.getBoundingClientRect(),box=input.getBoundingClientRect();
+        if(box.bottom>area.bottom-6)panel.scrollTop+=box.bottom-area.bottom+6;
+        else if(box.top<area.top+6)panel.scrollTop+=box.top-area.top-6;
+      });
+    }
+    window.visualViewport.addEventListener('resize',scheduleViewportUpdate);
+    window.visualViewport.addEventListener('scroll',scheduleViewportUpdate);
     updateVisibleViewport();
   }
   window.addEventListener('beforeunload',function(e){if(profileIsDirty()){e.preventDefault();e.returnValue='';}});

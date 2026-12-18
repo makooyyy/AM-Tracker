@@ -137,6 +137,103 @@ async function run() {
     await page.locator('#new-title-input').fill('Моя оценка');
     await click('#confirm-add-manhwa');
     await page.getByRole('button',{name:'Открыть: Моя оценка'}).waitFor();
+    // The bottom edge must track the IME even when Android pans the visual viewport.
+    await page.evaluate(()=>{window.gridBeforeAdd=document.querySelector('#library-titles');});
+    await click('#start-add-manhwa');
+    const title=page.locator('#new-title-input');
+    await title.pressSequentially('Новый тайтл');
+    await page.evaluate(()=>{window.editingTitle=document.activeElement;});
+    async function keyboard(height,top){
+      await page.evaluate(async ({height,top})=>{
+        Object.defineProperties(visualViewport,{
+          height:{value:height,configurable:true},offsetTop:{value:top,configurable:true}
+        });
+        visualViewport.dispatchEvent(new Event('resize'));
+        visualViewport.dispatchEvent(new Event('scroll'));
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      },{height,top});
+      const box=await page.locator('#library-add-sheet').boundingBox();
+      assert.ok(Math.abs(box.y+box.height-top-height)<1,'sheet attached to keyboard at '+height+' + '+top);
+      assert.ok(box.y>=top,'header in the visible viewport');
+      assert.ok(await page.evaluate(()=>{
+        const input=document.activeElement;
+        const rect=input.getBoundingClientRect();
+        const fields=document.querySelector('.mt-add-fields').getBoundingClientRect();
+        return input.matches('#new-title-input,#new-cover-input') && rect.top>=fields.top-1 && rect.bottom<=fields.bottom+1;
+      }),'focused input above footer');
+    }
+    for(const h of [810,710,680,600,532])await keyboard(h,0);
+    await shot('keyboard-title');
+    assert.ok((await page.locator('#library-add-sheet').boundingBox()).y>100);
+    await keyboard(468,52);
+    await click('#add-cover-toggle');
+    await keyboard(338,42);
+    await shot('keyboard-cover');
+    await keyboard(532,0);
+    await click('#add-cover-toggle');
+    await title.focus();
+    await keyboard(844,0);
+    await page.evaluate(()=>{
+      delete visualViewport.height;
+      delete visualViewport.offsetTop;
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    let release,seen;
+    const pending=new Promise(resolve=>release=resolve);
+    const started=new Promise(resolve=>seen=resolve);
+    await page.route('https://graphql.anilist.co',async route=>{
+      seen();
+      await pending;
+      await route.fulfill({json:{data:{Page:{media:[]}}}}).catch(()=>{});
+    },{times:1});
+    await click('#anilist-search-btn');await started;
+    await title.fill('Исправленное название');
+    assert.ok(await page.locator('#anilist-search-btn').isEnabled());
+    await click('#anilist-search-btn');
+    await click('[data-anilist-pick="0"]');
+    release();
+    page.once('dialog',dialog=>dialog.dismiss());
+    await click('#confirm-add-manhwa');
+    assert.equal(await title.inputValue(),'Исправленное название','duplicate AniList ID with another title');
+    await click('#add-unpick');
+    assert.equal(await page.locator('[data-pick-type=manhwa]').getAttribute('aria-pressed'),'true');
+    assert.ok(await page.evaluate(()=>editingTitle===document.querySelector('#new-title-input')&&gridBeforeAdd===document.querySelector('#library-titles')));
+    await title.fill('Сохранить один раз');
+    await page.evaluate(()=>{
+      const input=document.querySelector('#new-title-input');
+      input.focus(); input.setSelectionRange(3,3);
+      qa.render();
+      if(document.activeElement!==input||input.selectionStart!==3)throw new Error('lost caret');
+      input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true}));
+    });
+    assert.ok(await title.isVisible());
+    await page.evaluate(()=>{
+      const button=document.querySelector('#confirm-add-manhwa');
+      button.click();button.click();
+    });
+    assert.equal(await page.evaluate(()=>qa.state.manhwas.filter(m=>m.title==='Сохранить один раз'&&!m.anilistId).length),1);
+    await click('#start-add-manhwa');
+    await title.fill('Сохранить один раз');
+    page.once('dialog',dialog=>dialog.dismiss());
+    await title.press('Enter');
+    assert.equal(await title.inputValue(),'Сохранить один раз');
+    await page.route('https://graphql.anilist.co',route=>route.fulfill({status:429,json:{}}),{times:1});
+    await click('#anilist-search-btn');
+    await page.locator('.mt-anilist-error').waitFor();
+    assert.ok(await page.locator('#anilist-search-btn').isEnabled());
+    await title.fill('Добавление без сети');
+    await title.press('Enter');
+    assert.equal(await page.evaluate(()=>qa.state.manhwas.filter(m=>m.title==='Добавление без сети').length),1);
+    await click('#start-add-manhwa');
+    await title.fill('Проверка выхода');
+    page.once('dialog',d=>d.dismiss());
+    await click('[data-library-catalog]');
+    assert.equal(await title.inputValue(),'Проверка выхода');
+    page.once('dialog',d=>d.accept());
+    await click('[data-library-catalog]');
+    await page.locator('#catalog-search-toggle').waitFor();
+    assert.equal(await page.locator('#library-add-sheet').count(),0);
+    await click('[data-tab=library]');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.waitForFunction(()=>!document.querySelector('#mt-winter-snow'));
     console.log('PASS mobile sheets, keyboard, cover preview, AniList, rating, manual add and reduced motion');

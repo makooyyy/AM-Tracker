@@ -2126,7 +2126,7 @@ html.mt-winter-site body .mt-library-controls .mt-sort-btn.active::after {bottom
 html.mt-winter-site.mt-large-text .mt-winter-event :is(.mt-winter-legend,.mt-winter-shop-item-main small,.mt-winter-history-row time,.mt-winter-shortcut) {font-size:13px;}
 @media (max-width:600px) {
   html.mt-winter-site body dialog {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-  html.mt-winter-site body dialog::backdrop,
+  html.mt-winter-site body dialog:not(#library-add-sheet)::backdrop,
   html.mt-winter-site body :is(.mt-reveal-backdrop,.mt-feature-backdrop,.mt-tabbar-inner,.mt-library-menu-content,.mt-bulk-dock) {
     backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
   }
@@ -2798,7 +2798,7 @@ html:not(.mt-winter-site) :is(.mt-profile-page .mt-winter-stats h3,.mt-profile-p
     max-height:calc(var(--app-visible-height,100dvh) - 20px);
     overflow-y:auto;scroll-padding-block:16px;overscroll-behavior:contain;
   }
-  html.mt-keyboard-open body dialog.mt-design-sheet {top:var(--app-visible-top,0px);bottom:auto;margin-top:10px;}
+  html.mt-keyboard-open body dialog.mt-design-sheet:not(#library-add-sheet) {top:var(--app-visible-top,0px);bottom:auto;margin-top:10px;}
 }
 @media(max-width:360px) {
   .mt-detail-nav.mt-title-v2-tabs button {flex-direction:column;gap:4px;padding-block:6px;}
