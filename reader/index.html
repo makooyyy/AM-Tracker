@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111016">
+  <meta name="description" content="AM - Reader — личная библиотека и дневник чтения.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>AM - Reader</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="AM Reader — главная">
+        <span class="brand-mark">A<span>M</span></span>
+        <span><strong>AM - Reader</strong><small>YOUR READING SPACE</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Основная навигация">
+        <button class="nav-item active" data-page="home"><span>⌂</span>Главная</button>
+        <button class="nav-item" data-page="catalog"><span>▦</span>Моя библиотека</button>
+        <button class="nav-item" data-page="history"><span>◷</span>История чтения</button>
+        <button class="nav-item" data-page="sources"><span>⇄</span>Источники</button>
+        <button class="nav-item" data-page="sync"><span>⤴</span>Синхронизация</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        <span>Локальное хранение включено</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-brand" data-page="home"><span class="brand-mark small">A<span>M</span></span><strong>AM - Reader</strong></button>
+        <div class="topbar-spacer"></div>
+        <span class="local-pill"><i></i>Моя библиотека</span>
+        <button class="avatar" data-page="sync" aria-label="Синхронизация">AM</button>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="welcome">
+          <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО ДЛЯ ЧТЕНИЯ</div>
+          <h1>Истории, к которым<br><em>хочется возвращаться.</em></h1>
+          <p>Собирай библиотеку, сохраняй прогресс и открывай любимые источники в одном месте.</p>
+          <div class="welcome-actions">
+            <button class="button primary" data-action="add-title">＋ Добавить тайтл</button>
+            <button class="button secondary" data-page="catalog">Моя библиотека <span>→</span></button>
+          </div>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-glow"></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">▤</span><span class="stat-label">В библиотеке</span><strong id="stat-total">0</strong><small>произведений</small></article>
+          <article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Читаю сейчас</span><strong id="stat-reading">0</strong><small>активных историй</small></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Завершено</span><strong id="stat-completed">0</strong><small>прочитанных историй</small></article>
+          <article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Прочитано глав</span><strong id="stat-chapters">0</strong><small>по твоим отметкам</small></article>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">ТВОЯ ПОЛКА</span><h2>Продолжить чтение</h2></div><button class="text-button" data-page="catalog">Вся библиотека →</button></div>
+        <div class="title-grid" id="continue-grid"></div>
+        <div class="section-heading source-heading"><div><span class="eyebrow">ПОДКЛЮЧЁННЫЕ ПЛОЩАДКИ</span><h2>Источники</h2></div><button class="text-button" data-page="sources">Настроить →</button></div>
+        <div class="source-cards compact">
+          <a class="source-card" href="https://senkuro.com/" target="_blank" rel="noopener noreferrer"><span class="source-logo fox">S</span><span><strong>Senkuro</strong><small>Открыть оригинальный сайт</small></span><b>↗</b></a>
+          <a class="source-card" href="https://remanga.org/" target="_blank" rel="noopener noreferrer"><span class="source-logo re">R</span><span><strong>Remanga</strong><small>Открыть оригинальный сайт</small></span><b>↗</b></a>
+        </div>
+      </section>
+
+      <section class="page" id="page-catalog">
+        <div class="page-heading"><div><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h1>Моя библиотека</h1><p>Все истории и ссылки на оригинальные источники.</p></div><button class="button primary" data-action="add-title">＋ Добавить</button></div>
+        <div class="toolbar"><label class="search"><span>⌕</span><input id="search-input" type="search" placeholder="Поиск по названию..." autocomplete="off"></label><select id="status-filter" aria-label="Фильтр по статусу"><option value="all">Все статусы</option><option value="reading">Читаю</option><option value="planned">В планах</option><option value="completed">Завершено</option><option value="paused">Отложено</option></select><select id="source-filter" aria-label="Фильтр по источнику"><option value="all">Все источники</option><option value="senkuro">Senkuro</option><option value="remanga">Remanga</option><option value="other">Другой</option></select></div>
+        <div class="title-grid library-grid" id="library-grid"></div>
+        <div class="empty-state" id="library-empty"><span>✧</span><h3>Здесь пока тихо</h3><p>Добавь первый тайтл, чтобы собрать свою библиотеку.</p><button class="button primary" data-action="add-title">Добавить тайтл</button></div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-heading"><div><span class="eyebrow">ТВОЙ ПУТЬ</span><h1>История чтения</h1><p>Недавно обновлённые произведения и твои отметки.</p></div></div>
+        <div class="history-list" id="history-list"></div>
+        <div class="empty-state" id="history-empty"><span>◷</span><h3>История появится здесь</h3><p>Обновляй прогресс в карточках тайтлов — записи сохранятся автоматически.</p></div>
+      </section>
+
+      <section class="page" id="page-sources">
+        <div class="page-heading"><div><span class="eyebrow">ВНЕШНИЕ ПЛОЩАДКИ</span><h1>Источники</h1><p>AM - Reader хранит ссылки и открывает чтение на оригинальных сайтах.</p></div></div>
+        <div class="source-list">
+          <article class="source-panel"><span class="source-logo fox">S</span><div class="source-copy"><h3>Senkuro</h3><p>Оригинальный сайт откроется в отдельной вкладке. Для каждого произведения можно сохранить прямую ссылку.</p><a href="https://senkuro.com/" target="_blank" rel="noopener noreferrer">Открыть Senkuro ↗</a></div><span class="source-state">Внешний переход</span></article>
+          <article class="source-panel"><span class="source-logo re">R</span><div class="source-copy"><h3>Remanga</h3><p>Оригинальный сайт откроется в отдельной вкладке. Для каждого произведения можно сохранить прямую ссылку.</p><a href="https://remanga.org/" target="_blank" rel="noopener noreferrer">Открыть Remanga ↗</a></div><span class="source-state">Внешний переход</span></article>
+        </div>
+        <div class="notice"><strong>Почему чтение открывается отдельно?</strong><p>Сайты могут запрещать встраивание в другие страницы. Поэтому прототип не перехватывает их содержимое, не обходит ограничения и не запрашивает пароли. Он хранит твою ссылку и открывает оригинальный сайт.</p></div>
+      </section>
+
+      <section class="page" id="page-sync">
+        <div class="page-heading"><div><span class="eyebrow">ЕДИНАЯ ЭКОСИСТЕМА</span><h1>Синхронизация</h1><p>Подготовка связи между AM - Reader и AM-Tracker.</p></div></div>
+        <div class="sync-hero"><div class="sync-symbol">⇄</div><div><span class="eyebrow">AM CONNECT</span><h2>Два приложения. Одна библиотека.</h2><p>Следующий этап — двусторонний обмен статусами, прогрессом и оценками.</p></div><span class="coming-soon">Подготовка</span></div>
+        <div class="sync-columns">
+          <article class="sync-card"><span class="sync-icon">↗</span><h3>Экспорт библиотеки</h3><p>Сохрани резервную копию AM - Reader в JSON. Её можно будет использовать для переноса данных.</p><button class="button secondary full" id="export-button">Экспортировать JSON</button></article>
+          <article class="sync-card"><span class="sync-icon">↙</span><h3>Импорт библиотеки</h3><p>Восстанови ранее экспортированную копию AM - Reader на этом устройстве.</p><label class="button secondary full file-button">Импортировать JSON<input id="import-file" type="file" accept="application/json,.json"></label></article>
+        </div>
+        <div class="notice"><strong>Прямое подключение пока не включено</strong><p>В текущем AM-Tracker нет публичного API для сторонней записи в библиотеку. Поэтому прототип не будет выдавать локальный импорт за автоматическую синхронизацию и не будет напрямую менять базу AM-Tracker. Для следующего этапа потребуется согласованный API и отдельные правила доступа.</p><a href="../" target="_blank" rel="noopener noreferrer">Открыть AM-Tracker ↗</a></div>
+        <div class="sync-status"><span class="status-dot"></span><span>Локальная библиотека сохраняется автоматически на этом устройстве.</span></div>
+      </section>
+
+      <footer class="footer">AM - Reader <span>Пробная версия · 0.1.0</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Нижняя навигация">
+    <button class="active" data-page="home"><span>⌂</span><small>Главная</small></button>
+    <button data-page="catalog"><span>▦</span><small>Библиотека</small></button>
+    <button data-page="history"><span>◷</span><small>История</small></button>
+    <button data-page="sources"><span>⇄</span><small>Источники</small></button>
+    <button data-page="sync"><span>⤴</span><small>Связь</small></button>
+  </nav>
+
+  <dialog id="title-dialog" class="modal">
+    <form id="title-form" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">НОВАЯ ЗАПИСЬ</span><h2 id="dialog-title">Добавить тайтл</h2></div><button type="button" class="close-button" data-close-dialog aria-label="Закрыть">×</button></div>
+      <input type="hidden" id="edit-id">
+      <label class="field-label">Название произведения<input id="title-name" required maxlength="120" placeholder="Например, название манхвы"></label>
+      <div class="form-row"><label class="field-label">Источник<select id="title-source"><option value="senkuro">Senkuro</option><option value="remanga">Remanga</option><option value="other">Другой</option></select></label><label class="field-label">Статус<select id="title-status"><option value="reading">Читаю</option><option value="planned">В планах</option><option value="completed">Завершено</option><option value="paused">Отложено</option></select></label></div>
+      <label class="field-label">Ссылка на оригинальную страницу<input id="title-url" type="url" required placeholder="https://..."></label>
+      <label class="field-label">Ссылка на обложку <span class="optional">необязательно</span><input id="title-cover" type="url" placeholder="https://..."></label>
+      <label class="field-label">Последняя прочитанная глава<input id="title-chapter" type="number" min="0" max="100000" step="0.1" value="0"></label>
+      <p class="form-hint">Указывай ссылку на конкретную страницу тайтла. AM - Reader не загружает главы и не встраивает содержимое источника.</p>
+      <div class="modal-actions"><button type="button" class="button danger" id="delete-title-button" hidden>Удалить</button><button type="button" class="button secondary" data-close-dialog>Отмена</button><button type="submit" class="button primary">Сохранить</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
