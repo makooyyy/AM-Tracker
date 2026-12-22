@@ -14,6 +14,8 @@ AM Tracker — личный дневник чтения манги, манхвы
 
 ### [↓ Скачать APK для Android](https://github.com/makooyyy/AM-Tracker/releases)
 
+### [✦ Открыть AM - Reader (пробная версия)](https://makooyyy.github.io/AM-Tracker/reader/)
+
 [![Сборка и публикация](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment)
 ![PWA](https://img.shields.io/badge/PWA-устанавливается-7b5cff?style=flat-square)
 ![Офлайн](https://img.shields.io/badge/работает-офлайн-3fa56b?style=flat-square)
