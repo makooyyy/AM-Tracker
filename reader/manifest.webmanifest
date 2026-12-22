@@ -1,0 +1,11 @@
+{
+  "name": "AM - Reader",
+  "short_name": "AM Reader",
+  "description": "Личная библиотека и дневник чтения",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111016",
+  "theme_color": "#111016",
+  "icons": []
+}
