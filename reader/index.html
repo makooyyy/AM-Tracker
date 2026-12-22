@@ -88,14 +88,14 @@
       </section>
 
       <section class="page" id="page-sync">
-        <div class="page-heading"><div><span class="eyebrow">ЕДИНАЯ ЭКОСИСТЕМА</span><h1>Синхронизация</h1><p>Подготовка связи между AM - Reader и AM-Tracker.</p></div></div>
-        <div class="sync-hero"><div class="sync-symbol">⇄</div><div><span class="eyebrow">AM CONNECT</span><h2>Два приложения. Одна библиотека.</h2><p>Следующий этап — двусторонний обмен статусами, прогрессом и оценками.</p></div><span class="coming-soon">Подготовка</span></div>
+        <div class="page-heading"><div><span class="eyebrow">ЕДИНАЯ ЭКОСИСТЕМА</span><h1>Синхронизация</h1><p>Обмен прогрессом чтения между AM - Reader и AM-Tracker в открытых вкладках.</p></div></div>
+        <div class="sync-hero"><div class="sync-symbol">⇄</div><div><span class="eyebrow">AM CONNECT</span><h2>Два приложения. Одна библиотека.</h2><p>Отметки о прочитанных главах можно передавать между приложениями в обе стороны.</p></div><span class="coming-soon">Локальная связь</span></div>
         <div class="tracker-connection"><button class="button primary full" id="connect-tracker-button">Подключить AM-Tracker</button><p id="tracker-connect-status" role="status">Открой AM-Tracker в соседней вкладке, затем нажми кнопку для сверки прогресса.</p></div>
         <div class="sync-columns">
           <article class="sync-card"><span class="sync-icon">↗</span><h3>Экспорт библиотеки</h3><p>Сохрани резервную копию AM - Reader в JSON. Её можно будет использовать для переноса данных.</p><button class="button secondary full" id="export-button">Экспортировать JSON</button></article>
           <article class="sync-card"><span class="sync-icon">↙</span><h3>Импорт библиотеки</h3><p>Восстанови ранее экспортированную копию AM - Reader на этом устройстве.</p><label class="button secondary full file-button">Импортировать JSON<input id="import-file" type="file" accept="application/json,.json"></label></article>
         </div>
-        <div class="notice"><strong>Прямое подключение пока не включено</strong><p>В текущем AM-Tracker нет публичного API для сторонней записи в библиотеку. Поэтому прототип не будет выдавать локальный импорт за автоматическую синхронизацию и не будет напрямую менять базу AM-Tracker. Для следующего этапа потребуется согласованный API и отдельные правила доступа.</p><a href="../" target="_blank" rel="noopener noreferrer">Открыть AM-Tracker ↗</a></div>
+        <div class="notice"><strong>Ограничения синхронизации</strong><p>Связь работает между открытыми вкладками одного браузера на одном домене. Передаётся прогресс по главам; для первоначальной привязки используется точное совпадение названий. Это не облачная синхронизация между устройствами, а статусы, оценки и остальные данные пока не синхронизируются.</p><a href="../" target="_blank" rel="noopener noreferrer">Открыть AM-Tracker ↗</a></div>
         <div class="sync-status"><span class="status-dot"></span><span>Локальная библиотека сохраняется автоматически на этом устройстве.</span></div>
       </section>
 

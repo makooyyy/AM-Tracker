@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: 22
       - name: Run regression and project smoke tests
-        run: node --test tests/*.test.cjs
+        run: node --check reader/app.js && node --test tests/*.test.cjs
