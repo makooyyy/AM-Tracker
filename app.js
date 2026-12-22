@@ -1788,6 +1788,35 @@
       });
   }
 
+  // Переносит закладки и прогресс из AM - Reader. Удалённое в трекере не возвращается.
+  function importFromReader() {
+    if (testProfile) return;
+    try {
+      var list = JSON.parse(localStorage.getItem('am-reader:library:v1') || '[]');
+      var links = JSON.parse(localStorage.getItem('am-reader:links:v1') || '{}');
+      var changed = false;
+      list.forEach(function (t) {
+        if (!t || !t.id || !String(t.name || '').trim()) return;
+        var m = links[t.id] ? findManhwa(links[t.id]) : findManhwaByTitle(t.name);
+        if (!m && links[t.id]) return;
+        if (!m) {
+          m = newManhwa(String(t.name).trim(), 'manhwa', String(t.cover || ''));
+          state.manhwas.push(m);
+          logActivity('add', m.id, displayTitle(m), { type: m.type });
+          changed = true;
+        }
+        links[t.id] = m.id;
+        var progress = Features.readingProgress(m), chapter = Number(t.chapter) || 0;
+        if (chapter > progress.chapter && chapter <= 1000000) {
+          progress.chapter = chapter; progress.updatedAt = Date.now();
+          m.reading = progress; m.updatedAt = Date.now(); changed = true;
+        }
+      });
+      if (changed) save();
+      localStorage.setItem('am-reader:links:v1', JSON.stringify(links));
+    } catch (e) { /* повреждённые данные читалки не должны ломать трекер */ }
+  }
+
   function save() {
     state.error = null;
     persistKey(STORAGE_KEY, state.manhwas).catch(function () {});
@@ -9751,6 +9780,8 @@
       if(!state.accountSettings&&document.getElementById('data-status'))maybeShowWinterAdventPrompt();
     });
     load().then(function(){
+      importFromReader();
+      window.addEventListener('storage',function(e){if(e.key==='am-reader:library:v1'){importFromReader();render();}});
       return Promise.all([loadUiSettings(),loadProfile(),loadShop(),loadRatingDrafts(),loadRecentOpened()]);
     }).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
       if(!testProfile&&await loadSharedDesignTitle())return;
