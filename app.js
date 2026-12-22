@@ -1794,6 +1794,12 @@
 
     updateGoals();
     syncPing();
+    if (readerBridge) {
+      readerBridge.postMessage({ type: "progress-changed", titles: state.manhwas.map(function (m) {
+        var progress = Features.readingProgress(m);
+        return { id: String(m.id), title: String(m.title || ""), chapter: Number(progress.chapter) || 0 };
+      }) });
+    }
   }
 
   function syncPing() {
