@@ -37,7 +37,15 @@
     if(!trackerChannel){
       trackerChannel=new BroadcastChannel("am-tracker-reader-v1");
       trackerChannel.onmessage=function(event){
-        var msg=event.data||{};if(msg.type!=="library"||msg.requestId!==trackerRequestId)return;
+        var msg=event.data||{};if(msg.type==="progress-changed"){
+          var changed=Array.isArray(msg.titles)?msg.titles:[];
+          changed.forEach(function(item){
+            var linked=state.titles.find(function(title){return String(title.trackerId||"")===String(item.id);});
+            if(linked&&Number(item.chapter)>Number(linked.chapter||0)){linked.chapter=Number(item.chapter);linked.updatedAt=Date.now();}
+          });
+          save();render();return;
+        }
+        if(msg.type!=="library"||msg.requestId!==trackerRequestId)return;
         var list=Array.isArray(msg.titles)?msg.titles:[],linked=0,updated=0;
         function norm(value){return String(value||"").trim().toLocaleLowerCase().replace(/\s+/g," ");}
         state.titles.forEach(function(title){
