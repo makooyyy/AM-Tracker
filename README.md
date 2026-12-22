@@ -250,6 +250,8 @@ python -m http.server 8000
 
 Открой **http://localhost:8000**. Для PWA используй localhost при разработке и HTTPS при публикации.
 
+Автоматические регрессионные проверки запускаются командой `node --test tests/regressions.test.cjs`.
+
 ### Настройка Firebase
 
 Для собственной синхронизации создай проект в [Firebase Console](https://console.firebase.google.com/) и зарегистрируй веб-приложение. Затем укажи параметры проекта в `firebase-config.js`:
