@@ -170,6 +170,20 @@ class MainActivity : ComponentActivity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
+                    // Ссылки из читалки: сайты-источники и трекер остаются в приложении
+                    if (isUserGesture && view.url?.contains("/AM-Tracker/reader") == true) {
+                        val popup = WebView(view.context)
+                        popup.webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
+                                if (trusted(request.url)) web.loadUrl(request.url.toString()) else openExternal(request.url)
+                                v.post { v.destroy() }
+                                return true
+                            }
+                        }
+                        (resultMsg.obj as WebView.WebViewTransport).webView = popup
+                        resultMsg.sendToTarget()
+                        return true
+                    }
                     toast("В Android доступен вход по почте. Вход через Google используй в браузере.")
                     return false
                 }
@@ -219,6 +233,10 @@ class MainActivity : ComponentActivity() {
             uri.path.orEmpty().split('/').none { it == ".." || it == "." }
 
     private fun openExternal(uri: Uri) {
+        if (uri.userInfo == null && SiteActivity.allowed(uri)) {
+            startActivityForResult(Intent(this, SiteActivity::class.java).setData(uri), SITE)
+            return
+        }
         val intent = when (uri.scheme) {
             "https", "http" -> {
                 if (uri.host.isNullOrBlank() || uri.userInfo != null) return
@@ -344,6 +362,10 @@ class MainActivity : ComponentActivity() {
 
     @Deprecated("Used for system pickers across Android 8 and later")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SITE) {
+            data?.getStringExtra("title")?.let { saveFromSite(it) }
+            return
+        }
         super.onActivityResult(requestCode,resultCode,data)
         val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
         when (requestCode) {
@@ -441,5 +463,19 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    companion object { private const val PICK = 41; private const val SAVE = 42 }
+    companion object {
+        private const val SITE = 7301; private const val PICK = 41; private const val SAVE = 42 }
+
+    private fun saveFromSite(json: String) {
+        if (!trusted(Uri.parse(web.url ?: return))) return
+        web.evaluateJavascript("""(function(n){
+            var K='am-reader:library:v1',a=JSON.parse(localStorage.getItem(K)||'[]');
+            var t=a.find(function(x){return x.name.trim().toLowerCase()===n.name.toLowerCase()});
+            if(!t){t={id:'r_'+Date.now().toString(36),name:n.name,status:'reading',chapter:0,cover:''};a.push(t)}
+            t.source=n.source;t.url=n.url;t.chapter=Math.max(Number(t.chapter)||0,n.chapter);t.updatedAt=Date.now();
+            localStorage.setItem(K,JSON.stringify(a));location.reload();
+        })($json)""", null)
+    }
+
+
 }
