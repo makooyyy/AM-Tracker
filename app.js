@@ -27,6 +27,8 @@
   var ACTIVITY_LOG_STORAGE_KEY = "manhwa-tracker:activity-log:v1";
   var ACTIVITY_LOG_MAX = 3000;
   var applyingRemote = false; // true while cloud changes are being written into state (must not trigger a sync)
+  // Optional cross-tab reader integration; declared before save() so test and non-reader contexts are safe.
+  var readerBridge = null;
   var SYNC_META_KEY = "manhwa-tracker:sync:v1";
   var SHOP_STORAGE_KEY = "manhwa-tracker:shop:v1";
   var SHOP_CART_STORAGE_KEY = "manhwa-tracker:shop-cart:v1";
@@ -9823,7 +9825,7 @@
   // reading progress; authentication and cloud writes remain inside AM-Tracker.
   if ("BroadcastChannel" in window) {
     try {
-      var readerBridge = new BroadcastChannel("am-tracker-reader-v1");
+      readerBridge = new BroadcastChannel("am-tracker-reader-v1");
       readerBridge.onmessage = function (event) {
         var msg = event.data || {};
         if (msg.type === "get-library") {
