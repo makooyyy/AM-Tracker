@@ -66,6 +66,12 @@ function harness(saved = new Map()) {
   vm.runInContext(source, context);
   return { api: context.window.testApi, saved, fail, app, elements, setTime(date) { fixedNow=date.getTime(); } };
 }
+test('save remains safe when the optional Reader bridge is unavailable', () => {
+  const h = harness();
+  assert.doesNotThrow(() => h.api.save());
+  assert.equal(h.api.state.error, null);
+});
+
 function addRated(api, score = 8) {
   const m = api.newManhwa('Rated title');
   m.rated = true; m.emotionRating = 4; m.lastRatedAt = 1700000000000;
