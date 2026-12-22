@@ -120,7 +120,7 @@
       <label class="field-label">Ссылка на обложку <span class="optional">необязательно</span><input id="title-cover" type="url" placeholder="https://..."></label>
       <label class="field-label">Последняя прочитанная глава<input id="title-chapter" type="number" min="0" max="100000" step="0.1" value="0"></label>
       <p class="form-hint">Указывай ссылку на конкретную страницу тайтла. AM - Reader не загружает главы и не встраивает содержимое источника.</p>
-      <div class="modal-actions"><button type="button" class="button secondary" data-close-dialog>Отмена</button><button type="submit" class="button primary">Сохранить</button></div>
+      <div class="modal-actions"><button type="button" class="button danger" id="delete-title-button" hidden>Удалить</button><button type="button" class="button secondary" data-close-dialog>Отмена</button><button type="submit" class="button primary">Сохранить</button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
