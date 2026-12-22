@@ -9812,4 +9812,40 @@
       }).catch(function () {});
     });
   }
+
+  // Same-origin bridge for AM - Reader. It only exchanges title IDs and
+  // reading progress; authentication and cloud writes remain inside AM-Tracker.
+  if ("BroadcastChannel" in window) {
+    try {
+      var readerBridge = new BroadcastChannel("am-tracker-reader-v1");
+      readerBridge.onmessage = function (event) {
+        var msg = event.data || {};
+        if (msg.type === "get-library") {
+          readerBridge.postMessage({
+            type: "library",
+            requestId: msg.requestId,
+            titles: state.manhwas.map(function (m) {
+              var progress = Features.readingProgress(m);
+              return { id: String(m.id), title: String(m.title || ""), cover: String(m.coverUrl || ""),
+                chapter: Number(progress.chapter) || 0, status: String(m.status || "") };
+            })
+          });
+          return;
+        }
+        if (msg.type === "update-progress") {
+          var id = String(msg.trackerId || ""), chapter = Number(msg.chapter), m = findManhwa(id);
+          if (!m || !Number.isFinite(chapter) || chapter < 0 || chapter > 1000000) {
+            readerBridge.postMessage({ type: "progress-result", requestId: msg.requestId, ok: false });
+            return;
+          }
+          var progress = Features.readingProgress(m);
+          if (chapter > progress.chapter) {
+            progress.chapter = chapter; progress.updatedAt = Date.now();
+            m.reading = progress; m.updatedAt = Date.now(); save(); render();
+          }
+          readerBridge.postMessage({ type: "progress-result", requestId: msg.requestId, ok: true, chapter: progress.chapter });
+        }
+      };
+    } catch (error) { /* Optional integration. */ }
+  }
 })();
