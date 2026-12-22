@@ -250,7 +250,7 @@ python -m http.server 8000
 
 Открой **http://localhost:8000**. Для PWA используй localhost при разработке и HTTPS при публикации.
 
-Автоматические регрессионные проверки запускаются командой `node --test tests/regressions.test.cjs`.
+Проверка синтаксиса AM - Reader и регрессионные тесты запускаются командами `node --check reader/app.js` и `node --test tests/*.test.cjs`.
 
 ### Настройка Firebase
 
