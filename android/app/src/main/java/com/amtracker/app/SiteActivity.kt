@@ -1,6 +1,7 @@
 package com.amtracker.app
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
@@ -15,7 +16,7 @@ import android.widget.LinearLayout
 import org.json.JSONObject
 
 /** Сайт-источник внутри приложения. JS-мостов здесь нет намеренно. */
-class SiteActivity : Activity() {
+class SiteActivity : ComponentActivity() {
     private lateinit var web: WebView
 
     companion object {
@@ -49,6 +50,11 @@ class SiteActivity : Activity() {
             addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
             addView(bar)
         })
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else finish()
+            }
+        })
         web.loadUrl(start.toString())
     }
 
@@ -73,10 +79,5 @@ class SiteActivity : Activity() {
                     finish()
                 }
             }.show()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else finish()
     }
 }
