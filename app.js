@@ -112,8 +112,17 @@
 
   // Snapshot and serialize writes per key. A slow older write must never
   // overwrite a newer value, including after a failed write is retried.
+  function cloneStorageValue(value) {
+    // Native structured cloning avoids the stringify/parse round trip on
+    // supported browsers; JSON remains the compatibility fallback.
+    if (typeof structuredClone === "function") {
+      try { return structuredClone(value); } catch (e) {}
+    }
+    return JSON.parse(JSON.stringify(value));
+  }
+
   function persistKey(key, value) {
-    var snapshot = JSON.parse(JSON.stringify(value));
+    var snapshot = cloneStorageValue(value);
     pendingStorageWrites++;
     patchDataStatus();
     var version = (storageVersions[key] || 0) + 1;
@@ -656,6 +665,29 @@
 
   // The list of releases lives in changelog.js (newest first).
   var CHANGELOG = window.AM_CHANGELOG || [];
+  var changelogLoadPromise = null;
+
+  function ensureChangelogLoaded() {
+    if (Array.isArray(window.AM_CHANGELOG)) {
+      CHANGELOG = window.AM_CHANGELOG;
+      return Promise.resolve();
+    }
+    if (changelogLoadPromise) return changelogLoadPromise;
+    changelogLoadPromise = new Promise(function (resolve) {
+      var script = document.createElement("script");
+      script.src = "changelog.js";
+      script.onload = function () {
+        CHANGELOG = Array.isArray(window.AM_CHANGELOG) ? window.AM_CHANGELOG : [];
+        resolve();
+      };
+      script.onerror = function () {
+        CHANGELOG = [];
+        resolve();
+      };
+      document.head.appendChild(script);
+    });
+    return changelogLoadPromise;
+  }
 
   var ICON_BELL =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -1788,6 +1820,7 @@
 
   function save() {
     state.error = null;
+    goalsRevision++;
     persistKey(STORAGE_KEY, state.manhwas).catch(function () {});
     saveRatingDrafts();
     checkAchievements();
@@ -1818,6 +1851,7 @@
   }
 
   function saveAchievements() {
+    goalsRevision++;
     persistKey(ACHIEVEMENTS_STORAGE_KEY, state.unlockedAchievements).catch(function () {});
     syncPing();
   }
@@ -5087,6 +5121,7 @@
   }
 
   function saveProfile() {
+    goalsRevision++;
     var pending=persistKey(PROFILE_STORAGE_KEY, state.profile);
     pending.catch(function () {});
     syncPing();
@@ -5798,9 +5833,15 @@
     each('[data-compare-pick]','change',function(el){libraryUI.compareIds[Number(el.dataset.comparePick)]=el.value;render();});
     each('[data-reread]','click',function(el){var m=findManhwa(el.dataset.reread);if(!m||currentRun(m)>=10000)return;if(!window.confirm('Начать новое прочтение? Прогресс начнётся с 0, прежние записи и оценки останутся в истории.'))return;var run=currentRun(m),p=Features.readingProgress(m);m.readingRuns=(m.readingRuns||[]).concat({run:run,ended:Date.now(),chapter:p.chapter,score:ratedScore(m)}).slice(-100);m.readingRun=run+1;m.reading={chapter:0,url:p.url,updatedAt:Date.now()};m.status='reading';delete chapterDrafts[m.id];persistChapterDrafts();journalView[m.id]={query:'',sort:'recent'};save();render();});
   }
+  var goalsRevision = 0;
+  var goalsProcessedRevision = -1;
   function journeyData() { return Features.cleanJourney(state.profile.journey); }
   function goalScoreOf(m){return average(m.criteria);}
   function updateGoals() {
+    // Rendering happens after many UI-only actions. Re-scan the library only
+    // after a title, goal configuration or achievement actually changes.
+    if (goalsProcessedRevision === goalsRevision) return;
+    goalsProcessedRevision = goalsRevision;
     var data=journeyData(), changed=false;
     data.personal.forEach(function(g){
       if(g.earned.length>=g.target)return;
@@ -8013,6 +8054,12 @@
     recordNavigation();
     updateGoals();
     if(state.tab==='journey'&&(state.journeyUI.section==='halloween'||state.journeyUI.archiveEvent==='halloween'))checkAchievements();
+    if (state.showChangelog && !Array.isArray(window.AM_CHANGELOG)) {
+      var loadingRoot = document.getElementById("app");
+      loadingRoot.innerHTML = '<div class="mt-list" role="status">Загружаем журнал обновлений…</div>';
+      ensureChangelogLoaded().then(function () { render(); });
+      return;
+    }
     var app = document.getElementById("app");
     var selected = state.selectedId ? editableManhwa(state.selectedId) : null;
     if (state.selectedId && !selected) state.selectedId = null;
@@ -8054,6 +8101,10 @@
     app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '" data-view="'+view+'"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + renderTestProfileBar() + seasonHeader + winterMasthead + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
       (selected?'<dialog id="chapter-quick-dialog" class="mt-chapter-sheet" aria-labelledby="chapter-sheet-title"><header><div><span class="mt-composer-eyebrow">МАЛЕНЬКАЯ ИСТОРИЯ · ТВОЯ ОЦЕНКА</span><h2 id="chapter-sheet-title">Оценить главу</h2></div><button class="mt-ghost-btn" id="chapter-sheet-close" aria-label="Закрыть">×</button></header><div id="chapter-sheet-body"></div></dialog>':'')+
       (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs() + renderTestProfilePanel();
+    app.querySelectorAll("img").forEach(function (img) {
+      img.decoding = "async";
+      if (!img.hasAttribute("loading")) img.loading = "lazy";
+    });
     app.querySelectorAll('.mt-settings-page .mt-settings-card > h2').forEach(function(heading){
       var button=document.createElement('button');
       button.type='button';
@@ -9653,6 +9704,7 @@
           });
           ch.titles.put.forEach(function (o) { if (!placed[String(o.id)]) next.push(o); });
           state.manhwas = next;
+          goalsRevision++;
           persistKey(STORAGE_KEY, state.manhwas).catch(function () {});
         }
         if (ch.awards) {
