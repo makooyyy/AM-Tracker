@@ -44,7 +44,11 @@ create policy "Users can insert their own sync items"
 drop policy if exists "Users can update their own sync items" on public.sync_items;
 create policy "Users can update their own sync items"
   on public.sync_items for update to anon, authenticated
-  using ((select auth.jwt()->>'sub') = user_id)
+  using (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  )
   with check (
     (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
     and (select auth.jwt()->>'aud') = 'am--tracker-41212'
@@ -60,8 +64,8 @@ create policy "Users can delete their own sync items"
     and (select auth.jwt()->>'sub') = user_id
   );
 
-grant select, insert, update, delete on public.sync_items to anon, authenticated;
 revoke all on public.sync_items from anon;
+grant select, insert, update, delete on public.sync_items to anon, authenticated;
 
 do $$
 begin
