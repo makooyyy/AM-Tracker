@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "272";
+var CACHE_NAME = CACHE_PREFIX + "273";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -28,6 +28,9 @@ var CORE_ASSETS = [
   "./app.js",
   "./features.js",
   "./firebase-config.js",
+  "./supabase-config.js",
+  "./supabase-auth.js",
+  "./supabase-remote.js",
   "./sync.js",
   "./changelog.js",
   "./manifest.json"
