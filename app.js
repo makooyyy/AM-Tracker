@@ -4740,8 +4740,7 @@
   }
   function renderBackupSettings(){
     return '<section class="mt-settings-card"><h2>Сохранение и синхронизация</h2><div id="data-health"></div></section><div class="mt-paper mt-profile-backup"><div class="mt-panel-title">Резервная копия</div>' +
-      '<div class="mt-backup-text">Сохрани файл с оценками себе на телефон — так данные ' +
-      'не потеряются при очистке браузера, и их можно перенести на другое устройство.</div>' +
+      '<div class="mt-backup-text">Сохрани JSON-файл, чтобы перенести данные на другое устройство или восстановить их после очистки браузера. В копии могут быть личные заметки, рецензии и аватар; файл не зашифрован — храни его приватно.</div>' +
       renderBackupButtons() +
       "</div>" + renderListImport();
   }
