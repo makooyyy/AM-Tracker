@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "275";
+var CACHE_NAME = CACHE_PREFIX + "276";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -33,7 +33,6 @@ var CORE_ASSETS = [
   "./supabase-diagnostics.js",
   "./supabase-remote.js",
   "./sync.js",
-  "./changelog.js",
   "./manifest.json"
 ];
 
@@ -182,15 +181,12 @@ function offlineResponse() {
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      var core = CORE_ASSETS.map(function (url) {
+      // Install only the assets required to launch the app. Optional artwork is
+      // cached naturally on first use by the network-first fetch handler below.
+      // This avoids dozens of simultaneous requests delaying SW installation.
+      return Promise.all(CORE_ASSETS.map(function (url) {
         return fetchFresh(url).then(function (response) { return cache.put(url, response); });
-      });
-      var optional = OPTIONAL_ASSETS.map(function (url) {
-        return fetchFresh(url)
-          .then(function (response) { return cache.put(url, response); })
-          .catch(function () { /* ignore */ });
-      });
-      return Promise.all(core.concat(optional));
+      }));
     })
   );
   // Existing tabs keep their version until the user accepts the update.
