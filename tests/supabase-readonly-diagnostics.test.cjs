@@ -16,7 +16,8 @@ test('read-only Supabase probe selects only metadata for the matching Firebase U
   const mock = queryResult({ data: [], error: null });
   const result = await auth.probeReadOnly(mock.client, 'firebase-user-123');
   assert.deepEqual(result, {
-    ok: true, table: 'sync_items', uidMatched: true, readable: true, visibleRows: 0
+    ok: true, table: 'sync_items', uidMatched: true, readable: true, visibleRows: 0,
+    rowVisibilityConfirmed: false
   });
   assert.deepEqual(mock.calls, [
     ['from', 'sync_items'],
