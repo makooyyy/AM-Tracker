@@ -10,6 +10,9 @@
   var trackerChannel=null;
   var trackerRequests={};
   var trackerRequestSeq=0;
+  var TRACKER_BRIDGE_REQUEST_KEY="am-reader:bridge:request:v1";
+  var TRACKER_BRIDGE_RESPONSE_KEY="am-reader:bridge:response:v1";
+  var TRACKER_BRIDGE_PROGRESS_KEY="am-reader:bridge:progress:v1";
   var $=function(id){return document.getElementById(id);};
   function uid(){return "r_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);}
   function safeUrl(value){try{var u=new URL(value);if(u.protocol!=="https:"&&u.protocol!=="http:")return "";if(u.hostname==="senkuro.com"||u.hostname==="www.senkuro.com")u.hostname="senkuro.me";return u.href;}catch(e){return "";}}
@@ -51,35 +54,43 @@
     if(trackerChannel)return trackerChannel;
     if(!("BroadcastChannel" in window))throw new Error("Этот браузер не поддерживает связь между вкладками.");
     trackerChannel=new BroadcastChannel("am-tracker-reader-v1");
-    trackerChannel.onmessage=function(event){
-      var msg=event.data||{};
-      if(msg.type==="library"||msg.type==="progress-result"){
-        var pending=trackerRequests[msg.requestId];
-        if(pending){delete trackerRequests[msg.requestId];clearTimeout(pending.timer);pending.resolve(msg);}
-        return;
-      }
-      if(msg.type==="progress-changed"&&Array.isArray(msg.titles)){
-        var changed=false;
-        msg.titles.forEach(function(remote){
-          var t=state.titles.find(function(item){return item.trackerId&&item.trackerId===String(remote.id);});
-          var chapter=Number(remote.chapter);
-          if(t&&Number.isFinite(chapter)&&chapter>=0&&chapter!==Number(t.chapter)){
-            t.chapter=chapter;t.updatedAt=Date.now();changed=true;
-          }
-        });
-        if(changed){save();render();setTrackerStatus("Прогресс обновлён из AM-Tracker.");notify("Получен прогресс из AM-Tracker","Изменения глав обновлены в Reader.","success");}
-      }
-    };
+    trackerChannel.onmessage=function(event){handleTrackerMessage(event.data||{});};
     return trackerChannel;
   }
+  function handleTrackerMessage(msg){
+    if(msg.type==="library"||msg.type==="progress-result"){
+      var pending=trackerRequests[msg.requestId];
+      if(pending){delete trackerRequests[msg.requestId];clearTimeout(pending.timer);pending.resolve(msg);}
+      return;
+    }
+    if(msg.type==="progress-changed"&&Array.isArray(msg.titles)){
+      var changed=false;
+      msg.titles.forEach(function(remote){
+        var t=state.titles.find(function(item){return item.trackerId&&item.trackerId===String(remote.id);});
+        var chapter=Number(remote.chapter);
+        if(t&&Number.isFinite(chapter)&&chapter>=0&&chapter!==Number(t.chapter)){
+          t.chapter=chapter;t.updatedAt=Date.now();changed=true;
+        }
+      });
+      if(changed){save();render();setTrackerStatus("Прогресс обновлён из AM-Tracker.");notify("Получен прогресс из AM-Tracker","Изменения глав обновлены в Reader.","success");}
+    }
+  }
+  window.addEventListener("storage",function(event){
+    if(!event.newValue)return;
+    if(event.key===TRACKER_BRIDGE_RESPONSE_KEY||event.key===TRACKER_BRIDGE_PROGRESS_KEY){
+      try{handleTrackerMessage(JSON.parse(event.newValue));}catch(e){}
+    }
+  });
   function trackerRequest(type,payload){
     var channel;
     try{channel=ensureTrackerChannel();}catch(error){return Promise.reject(error);}
     var requestId="reader_"+(++trackerRequestSeq)+"_"+Date.now();
     return new Promise(function(resolve,reject){
-      var timer=setTimeout(function(){delete trackerRequests[requestId];reject(new Error("AM-Tracker не ответил. Открой обе вкладки на одном домене и повтори подключение."));},5000);
+      var timer=setTimeout(function(){delete trackerRequests[requestId];reject(new Error("AM-Tracker не ответил за 12 секунд. Проверь, что обе вкладки открыты в одном браузере и Tracker уже полностью загрузился."));},12000);
       trackerRequests[requestId]={resolve:resolve,timer:timer};
-      channel.postMessage(Object.assign({type:type,requestId:requestId},payload||{}));
+      var message=Object.assign({type:type,requestId:requestId},payload||{});
+      try{channel.postMessage(message);}catch(e){}
+      try{localStorage.setItem(TRACKER_BRIDGE_REQUEST_KEY,JSON.stringify(Object.assign({},message,{nonce:Date.now()+"_"+Math.random().toString(36).slice(2)})));}catch(e){}
     });
   }
   function connectTracker(){
