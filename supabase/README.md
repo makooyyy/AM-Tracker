@@ -18,7 +18,7 @@ Supabase's hosted Firebase integration validates the registered Firebase project
 
 ## Adapter implementation status
 
-The repository now contains an isolated `supabase-remote.js` adapter for the existing Tracker sync engine. It maps internal `t` / `log` kinds to `title` / `activity_log`, preserves JSON payloads, tombstones and epoch values, scopes all operations to the Firebase UID, and paginates reads. Unit tests cover the mapping and data-access contract. The adapter is intentionally not loaded by either app yet.
+The repository contains two isolated adapters: `supabase-remote.js` for the existing Tracker sync engine and `reader/supabase-remote.js` for Reader records. Tracker maps internal `t` / `log` kinds to `title` / `activity_log`, preserving JSON, tombstones and epoch. Reader uses only `reader_title` and `reader_notification`, keeping its data separate from Tracker title documents; it supports per-record merge rules, tombstones, paginated reads and Realtime notifications. Both adapters scope requests to the Firebase UID and have unit tests. Neither adapter is loaded by the production apps yet.
 
 The `updated_at` trigger is required because the sync engine uses the database timestamp as its incremental-pull watermark. It is included in both SQL setup paths; the regression suite checks that both SQL functions use valid dollar-quoted bodies.
 
