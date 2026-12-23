@@ -1418,6 +1418,12 @@
     return null;
   }
 
+  function findManhwasByTitle(title) {
+    function key(v){v=String(v||'').toLowerCase().replace(/ё/g,'е');return v.replace(/[^\p{L}\p{N}]/gu,'')||v.trim();}
+    var norm = key(title);
+    return state.manhwas.filter(function (m) { return key(m.title) === norm; });
+  }
+
   /* ---------- backup import validation ---------- */
 
   function isPlainObject(v) {
@@ -1800,19 +1806,36 @@
     try {
       var list = JSON.parse(localStorage.getItem('am-reader:library:v1') || '[]');
       var links = JSON.parse(localStorage.getItem('am-reader:links:v1') || '{}');
+      var readerToTrackerStatus = { reading: 'reading', completed: 'done', planned: 'plan', paused: 'dropped' };
       var changed = false;
       list.forEach(function (t) {
         if (!t || !t.id || !String(t.name || '').trim()) return;
-        var m = links[t.id] ? findManhwa(links[t.id]) : [t.name].concat(Array.isArray(t.alt) ? t.alt : []).map(findManhwaByTitle).find(Boolean);
+        var m = links[t.id] ? findManhwa(links[t.id]) : null;
         if (!m && links[t.id]) return;
         if (!m) {
+          var matches = [];
+          [t.name].concat(Array.isArray(t.alt) ? t.alt : []).forEach(function (name) {
+            findManhwasByTitle(name).forEach(function (candidate) {
+              if (matches.indexOf(candidate) < 0) matches.push(candidate);
+            });
+          });
+          // Different Tracker titles can share an alias; never guess which one to update.
+          if (matches.length > 1) return;
+          m = matches[0] || null;
+        }
+        if (!m) {
           m = newManhwa(String(t.name).trim(), 'manhwa', String(t.cover || ''));
-          m.status = t.status === 'completed' ? 'done' : t.status === 'planned' ? 'plan' : 'reading';
           state.manhwas.push(m);
           logActivity('add', m.id, displayTitle(m), { type: m.type });
           changed = true;
         }
         links[t.id] = m.id;
+        var readerStatus = readerToTrackerStatus[t.status];
+        if (readerStatus && m.status !== readerStatus) {
+          m.status = readerStatus;
+          m.updatedAt = Date.now();
+          changed = true;
+        }
         var progress = Features.readingProgress(m), chapter = Number(t.chapter) || 0;
         if (chapter > progress.chapter && chapter <= 1000000) {
           progress.chapter = chapter; progress.updatedAt = Date.now();
