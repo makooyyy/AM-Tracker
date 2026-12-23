@@ -41,6 +41,9 @@ test('Supabase schema enforces RLS before granting narrowly scoped anon/authenti
   assert.ok(sql.includes('enable row level security'));
   assert.ok(sql.includes('force row level security'));
   assert.ok(migration.includes('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
+  for (const source of [sql, migration]) {
+    assert.match(source, /for update to anon, authenticated\\s+using \\([\\s\\S]*?auth\\.jwt\\(\\)->>'iss'[\\s\\S]*?auth\\.jwt\\(\\)->>'aud'[\\s\\S]*?auth\\.jwt\\(\\)->>'sub'[\\s\\S]*?\\)\\s+with check \\([\\s\\S]*?auth\\.jwt\\(\\)->>'iss'[\\s\\S]*?auth\\.jwt\\(\\)->>'aud'[\\s\\S]*?auth\\.jwt\\(\\)->>'sub'/);
+  }
 });
 
 test('Supabase Realtime publication and server watermark trigger are configured', () => {
