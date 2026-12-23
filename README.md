@@ -289,7 +289,10 @@ window.AM_FIREBASE_CONFIG = {};
 | [`cover-art.css`](cover-art.css) | Стили обложек и визуальных карточек |
 | [`launch.js`](launch.js), [`launch.css`](launch.css) | Экран запуска |
 | [`sync.js`](sync.js) | Авторизация и синхронизация облачного хранилища |
-| [`firebase-config.js`](firebase-config.js) | Конфигурация Firebase Authentication |\n| [`supabase-config.js`](supabase-config.js), [`supabase-auth.js`](supabase-auth.js) | Настройки Supabase и безопасная передача Firebase ID token |\n| [`supabase-remote.js`](supabase-remote.js), [`supabase-diagnostics.js`](supabase-diagnostics.js) | Облачный адаптер Tracker и диагностика |\n| [`supabase/`](supabase/) | SQL-схема и инструкции облачной синхронизации |
+| [`firebase-config.js`](firebase-config.js) | Конфигурация Firebase Authentication |
+| [`supabase-config.js`](supabase-config.js), [`supabase-auth.js`](supabase-auth.js) | Настройки Supabase и безопасная передача Firebase ID token |
+| [`supabase-remote.js`](supabase-remote.js), [`supabase-diagnostics.js`](supabase-diagnostics.js) | Облачный адаптер Tracker и диагностика |
+| [`supabase/`](supabase/) | SQL-схема и инструкции облачной синхронизации |
 | [`firestore.rules`](firestore.rules) | Правила доступа к облачным данным |
 | [`service-worker.js`](service-worker.js) | Кэширование ресурсов и офлайн-запуск |
 | [`manifest.json`](manifest.json) | Параметры установки PWA |
