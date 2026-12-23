@@ -170,20 +170,6 @@ class MainActivity : ComponentActivity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: android.os.Message): Boolean {
-                    // Ссылки из читалки: сайты-источники и трекер остаются в приложении
-                    if (isUserGesture && view.url?.contains("/AM-Tracker/reader") == true) {
-                        val popup = WebView(view.context)
-                        popup.webViewClient = object : WebViewClient() {
-                            override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
-                                if (trusted(request.url)) web.loadUrl(request.url.toString()) else openExternal(request.url)
-                                v.post { v.destroy() }
-                                return true
-                            }
-                        }
-                        (resultMsg.obj as WebView.WebViewTransport).webView = popup
-                        resultMsg.sendToTarget()
-                        return true
-                    }
                     toast("В Android доступен вход по почте. Вход через Google используй в браузере.")
                     return false
                 }
@@ -233,10 +219,6 @@ class MainActivity : ComponentActivity() {
             uri.path.orEmpty().split('/').none { it == ".." || it == "." }
 
     private fun openExternal(uri: Uri) {
-        if (uri.userInfo == null && SiteActivity.allowed(uri)) {
-            startActivityForResult(Intent(this, SiteActivity::class.java).setData(uri), SITE)
-            return
-        }
         val intent = when (uri.scheme) {
             "https", "http" -> {
                 if (uri.host.isNullOrBlank() || uri.userInfo != null) return
@@ -362,10 +344,6 @@ class MainActivity : ComponentActivity() {
 
     @Deprecated("Used for system pickers across Android 8 and later")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == SITE) {
-            data?.getStringExtra("title")?.let { saveFromSite(it) }
-            return
-        }
         super.onActivityResult(requestCode,resultCode,data)
         val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
         when (requestCode) {
@@ -463,27 +441,5 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    companion object {
-        private const val SITE = 7301; private const val PICK = 41; private const val SAVE = 42 }
-
-    private fun saveFromSite(json: String) {
-        if (!trusted(Uri.parse(web.url ?: return))) return
-        web.evaluateJavascript("""(function(n){
-            var K='am-reader:library:v1',a=JSON.parse(localStorage.getItem(K)||'[]'),changed=false;
-            function norm(v){v=String(v||'').toLowerCase().replace(/ё/g,'е');return v.replace(/[^a-z0-9а-я\u3040-\u9fff\uac00-\ud7af]/g,'')||v.trim();}
-            n.forEach(function(x){
-                var names=[x.name].concat(x.alt||[]).map(norm).filter(Boolean);
-                var exact=x.url?a.filter(function(y){return y.url===x.url;}):[];
-                var matches=a.filter(function(y){return [y.name].concat(y.alt||[]).some(function(v){return names.indexOf(norm(v))>=0});});
-                if(exact.length>1||(!exact.length&&matches.length>1))return;
-                var t=exact[0]||(matches.length===1?matches[0]:null);
-                if(!t){if(!x.add)return;t={id:'r_'+Date.now().toString(36)+a.length,name:x.name,status:x.status||'reading',chapter:0,cover:x.cover||'',source:x.source,url:x.url,alt:x.alt,updatedAt:Date.now()};a.push(t);changed=true;}
-                var chapter=Math.max(Number(t.chapter)||0,x.chapter),status=x.status||t.status;
-                if(chapter!==Number(t.chapter)||status!==t.status){t.chapter=chapter;t.status=status;t.url=x.url;t.updatedAt=Date.now();changed=true;}
-            });
-            if(changed){localStorage.setItem(K,JSON.stringify(a));location.reload();}
-        })($json)""", null)
-    }
-
-
+    companion object { private const val PICK = 41; private const val SAVE = 42 }
 }
