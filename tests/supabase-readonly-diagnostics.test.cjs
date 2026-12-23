@@ -51,3 +51,59 @@ test('read-only probe rejects missing identity before making a request', async (
   await assert.rejects(auth.probeReadOnly({ from() { requested = true; } }, ''), /Firebase UID/);
   assert.equal(requested, false);
 });
+
+
+test('write-read-delete probe creates, reads and removes only its unique sync_meta row', async () => {
+  const calls = [];
+  let row = null;
+  const client = {
+    from(table) {
+      assert.equal(table, 'sync_items');
+      return {
+        insert(value) { calls.push(['insert', value]); row = value; return Promise.resolve({ error: null }); },
+        select() { calls.push(['select']); return this; },
+        eq(column, value) { calls.push(['eq', column, value]); return this; },
+        limit() { return Promise.resolve({ data: row ? [row] : [], error: null }); },
+        delete() { calls.push(['delete']); return { eq: (column, value) => {
+          calls.push(['eq-delete', column, value]);
+          return { eq: (column2, value2) => {
+            calls.push(['eq-delete', column2, value2]);
+            return { eq: (column3, value3) => {
+              calls.push(['eq-delete', column3, value3]);
+              row = null;
+              return Promise.resolve({ error: null });
+            }};
+          }};
+        }}; }
+      };
+    }
+  };
+  const result = await auth.probeWriteReadDelete(client, 'firebase-user-123');
+  assert.deepEqual(result, { ok: true, inserted: true, readable: true, deleted: true });
+  assert.equal(calls[0][0], 'insert');
+  assert.equal(calls[0][1].user_id, 'firebase-user-123');
+  assert.equal(calls[0][1].kind, 'sync_meta');
+  assert.match(calls[0][1].item_id, /^am-diagnostic-/);
+  assert.ok(calls.some(call => call[0] === 'delete'));
+  assert.equal(row, null);
+});
+
+test('write-read-delete probe cleans up its temporary row if the read fails', async () => {
+  let row = null, removed = false;
+  const client = {
+    from() {
+      return {
+        insert(value) { row = value; return Promise.resolve({ error: null }); },
+        select() { return this; },
+        eq() { return this; },
+        limit() { return Promise.resolve({ data: null, error: { code: '42501' } }); },
+        delete() { return { eq() { return { eq() { return { eq() {
+          removed = true; row = null; return Promise.resolve({ error: null });
+        } }; } }; } }; }
+      };
+    }
+  };
+  await assert.rejects(auth.probeWriteReadDelete(client, 'uid'));
+  assert.equal(removed, true);
+  assert.equal(row, null);
+});
