@@ -5391,7 +5391,9 @@
         '<div class="mt-form-row">' +
         '<button class="mt-ghost-btn" id="acct-sync" style="flex:1">Синхронизировать</button>' +
         '<button class="mt-ghost-btn" id="acct-signout" style="flex:1">Выйти</button>' +
-        "</div>";
+        "</div>" +
+        '<button class="mt-ghost-btn" id="acct-supabase-check" style="width:100%;margin-top:8px">Проверить Supabase (только чтение)</button>' +
+        '<div class="mt-acct-detail" id="acct-supabase-check-status" role="status" aria-live="polite">Проверка не запускается автоматически и не изменяет данные.</div>';
       if (a.confirmDelete) {
         var needPass = st.hasPassword !== false;
         html +=
@@ -5536,6 +5538,23 @@
     var syncBtn = $("acct-sync");
     if (syncBtn) syncBtn.addEventListener("click", function () {
       run(syncBtn, "Синхронизирую…", function () { return S.syncNow(); }, function () {});
+    });
+
+    var supabaseCheck = $("acct-supabase-check");
+    if (supabaseCheck) supabaseCheck.addEventListener("click", async function () {
+      var status = $("acct-supabase-check-status");
+      supabaseCheck.disabled = true;
+      supabaseCheck.textContent = "Проверяем только чтение…";
+      if (status) status.textContent = "Проверяем Firebase-вход и доступ к таблице sync_items. Запись и удаление не выполняются.";
+      try {
+        var result = await window.AMSupabaseDiagnostics.check();
+        if (status) status.textContent = result.message + " Supabase-синхронизация по-прежнему выключена.";
+      } catch (error) {
+        if (status) status.textContent = error.message || "Проверка не пройдена. Данные не изменялись.";
+      } finally {
+        supabaseCheck.disabled = false;
+        supabaseCheck.textContent = "Повторить проверку Supabase (только чтение)";
+      }
     });
 
     var signout = $("acct-signout");
