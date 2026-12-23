@@ -15,18 +15,34 @@ alter table public.sync_items alter column user_id type text using user_id::text
 alter table public.sync_items alter column user_id set default (auth.jwt()->>'sub');
 
 create policy "Users can read their own sync items"
-  on public.sync_items for select to authenticated
-  using ((select auth.jwt()->>'sub') = user_id);
+  on public.sync_items for select to anon, authenticated
+  using (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  );
 create policy "Users can insert their own sync items"
-  on public.sync_items for insert to authenticated
-  with check ((select auth.jwt()->>'sub') = user_id);
+  on public.sync_items for insert to anon, authenticated
+  with check (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  );
 create policy "Users can update their own sync items"
-  on public.sync_items for update to authenticated
+  on public.sync_items for update to anon, authenticated
   using ((select auth.jwt()->>'sub') = user_id)
-  with check ((select auth.jwt()->>'sub') = user_id);
+  with check (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  );
 create policy "Users can delete their own sync items"
-  on public.sync_items for delete to authenticated
-  using ((select auth.jwt()->>'sub') = user_id);
+  on public.sync_items for delete to anon, authenticated
+  using (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  );
 
 -- Keep the server-side watermark moving on every upsert conflict/update.
 create or replace function public.set_sync_items_updated_at()
