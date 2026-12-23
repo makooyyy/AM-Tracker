@@ -69,3 +69,11 @@ test('Reader backup import validates before replacement and rolls back failed lo
   assert.ok(reader.includes('oldNotifications===null'));
   assert.ok(reader.includes('Notification.permission==="granted"'));
 });
+
+
+test('Reader import maps statuses and skips ambiguous Tracker title matches', () => {
+  assert.ok(tracker.includes('function findManhwasByTitle(title)'));
+  assert.ok(tracker.includes("paused: 'dropped'"));
+  assert.match(tracker, /if \(matches\.length > 1\) return;/);
+  assert.ok(tracker.includes('var readerStatus = readerToTrackerStatus[t.status]'));
+});
