@@ -5393,7 +5393,9 @@
         '<button class="mt-ghost-btn" id="acct-signout" style="flex:1">Выйти</button>' +
         "</div>" +
         '<button class="mt-ghost-btn" id="acct-supabase-check" style="width:100%;margin-top:8px">Проверить Supabase (только чтение)</button>' +
-        '<div class="mt-acct-detail" id="acct-supabase-check-status" role="status" aria-live="polite">Проверка не запускается автоматически и не изменяет данные.</div>';
+        '<div class="mt-acct-detail" id="acct-supabase-check-status" role="status" aria-live="polite">Проверка не запускается автоматически и не изменяет данные.</div>' +
+        '<button class="mt-ghost-btn" id="acct-supabase-write-check" style="width:100%;margin-top:8px">Проверить запись и удаление тестовой записи</button>' +
+        '<div class="mt-acct-detail" id="acct-supabase-write-check-status" role="status" aria-live="polite">По нажатию будет создана одна временная запись sync_meta, прочитана и сразу удалена.</div>';
       if (a.confirmDelete) {
         var needPass = st.hasPassword !== false;
         html +=
@@ -5554,6 +5556,24 @@
       } finally {
         supabaseCheck.disabled = false;
         supabaseCheck.textContent = "Повторить проверку Supabase (только чтение)";
+      }
+    });
+
+    var supabaseWriteCheck = $("acct-supabase-write-check");
+    if (supabaseWriteCheck) supabaseWriteCheck.addEventListener("click", async function () {
+      var status = $("acct-supabase-write-check-status");
+      if (!window.confirm("Проверка создаст одну временную запись в Supabase, прочитает её и сразу удалит. Продолжить?")) return;
+      supabaseWriteCheck.disabled = true;
+      supabaseWriteCheck.textContent = "Проверяем запись, чтение и удаление…";
+      if (status) status.textContent = "Выполняется контролируемый тест. Существующие данные не затрагиваются.";
+      try {
+        var result = await window.AMSupabaseDiagnostics.checkWriteReadDelete();
+        if (status) status.textContent = result.message + " Основная синхронизация остаётся выключенной.";
+      } catch (error) {
+        if (status) status.textContent = (error.message || "Тест не пройден.") + " Не включай синхронизацию; если удаление не подтвердилось, сообщи мне.";
+      } finally {
+        supabaseWriteCheck.disabled = false;
+        supabaseWriteCheck.textContent = "Повторить проверку записи и удаления";
       }
     });
 
