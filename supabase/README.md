@@ -30,6 +30,6 @@ The Supabase project and table may contain records created during earlier integr
 
 - Row Level Security is enabled and forced.
 - Every row is isolated by Firebase UID and verified issuer/audience claims.
-- Keep Firebase Authentication enabled; it remains the sign-in provider.
+- Do not disable Firebase Authentication; it remains the sign-in provider.
 - Keep a fresh JSON backup of AM-Tracker before any future migration or backend change.
 - Do not delete Firestore or change the Supabase feature flag without first verifying the current cloud state and a recovery path.
