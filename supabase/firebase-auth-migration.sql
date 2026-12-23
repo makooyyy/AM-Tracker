@@ -17,6 +17,10 @@ alter table public.sync_items drop constraint if exists sync_items_user_id_fkey;
 alter table public.sync_items alter column user_id type text using user_id::text;
 alter table public.sync_items alter column user_id set default (auth.jwt()->>'sub');
 
+-- Reassert row-level protection on the existing table as part of the migration.
+alter table public.sync_items enable row level security;
+alter table public.sync_items force row level security;
+
 create policy "Users can read their own sync items"
   on public.sync_items for select to anon, authenticated
   using (
