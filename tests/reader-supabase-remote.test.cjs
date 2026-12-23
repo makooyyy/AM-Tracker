@@ -119,3 +119,16 @@ test("Realtime listens only to the current UID and ignores Tracker-only rows", a
   await remote.close(channel);
   assert.deepEqual(state.removed, [channel]);
 });
+
+
+test("pull paginates Reader history without dropping older records", async () => {
+  const rows = Array.from({ length: Remote.pageSize + 1 }, (_, index) => ({
+    user_id: "uid", kind: "reader_notification", item_id: String(index).padStart(4, "0"),
+    payload: { data: { title: "N" + index }, updatedAt: index }, deleted: false,
+    updated_at: new Date(1760000000000 + index * 1000).toISOString()
+  }));
+  const { client, state } = fakeClient(rows);
+  const result = await Remote.create(client, "uid").pull("reader_notification", 0);
+  assert.equal(result.records.length, Remote.pageSize + 1);
+  assert.equal(state.calls.length, 2);
+});
