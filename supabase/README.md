@@ -36,7 +36,7 @@ After the read-only check, either app offers an explicit, confirmation-gated tes
 
 On 2026-12-23, the signed-in account passed the read-only `sync_items` check in both Tracker and Reader. Tracker also passed the controlled temporary `sync_meta` insert/read/delete check, including verified cleanup. The table returned no rows for this UID after cleanup, so real Tracker and Reader data has not been migrated to Supabase.
 
-The app integration remains disabled by default in `supabase-config.js` (`enabled: false`). Tracker continues using Firebase/Firestore and Reader remains local-first; Supabase is not yet the active sync backend. Fresh local exports were created before migration. The remaining step is the controlled first migration of the existing libraries, followed by a read-back comparison and cross-app verification. Do not enable the Supabase backend or disable Firebase/Firestore until that migration is explicitly authorized and verified.
+The app integration remains disabled by default in `supabase-config.js` (`enabled: false`). Tracker continues using Firebase/Firestore and Reader remains local-first; Supabase is not yet the active sync backend. Fresh local exports were created before migration. The remaining step is the controlled first migration of the existing libraries, followed by a read-back comparison and cross-app verification. Do not enable the Supabase backend until that migration is explicitly authorized and verified. Do not disable Firebase or delete Firestore.
 
 ## Security and recovery
 
