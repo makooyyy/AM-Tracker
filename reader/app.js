@@ -46,8 +46,70 @@
   function openSource(id){var t=state.titles.find(function(x){return x.id===id;});if(!t)return;var url=safeUrl(t.url);if(!url){toast("Ссылка недействительна.");return;}t.updatedAt=Date.now();if(!save())return;render();notify("Открываем "+SOURCE[t.source],"Переход к «"+t.name+"» на исходном сайте.","info");var a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.click();}
   function deleteCurrentTitle(){var id=$("edit-id").value;if(!id)return;var t=state.titles.find(function(x){return x.id===id;});if(!t||!confirm("Удалить «"+t.name+"» из библиотеки AM - Reader?"))return;state.titles=state.titles.filter(function(x){return x.id!==id;});if(!save())return;$("title-dialog").close();render();notify("Тайтл удалён","«"+t.name+"» удалён из библиотеки Reader.","info");}
   function handleAction(button){var action=button.dataset.action,id=button.dataset.id;if(action==="open"){var o=state.titles.find(function(x){return x.id===id;});if(o&&!o.url){window.open(o.source==="remanga"?"https://remanga.org/":"https://senkuro.me/","_blank","noopener");return;}}if(action==="add-title")openDialog(null);if(action==="edit"){var t=state.titles.find(function(x){return x.id===id;});if(t)openDialog(t);}if(action==="progress")updateChapter(id);if(action==="open")openSource(id);}
-  function exportData(){var payload={format:"am-reader-backup",version:1,exportedAt:new Date().toISOString(),titles:state.titles};var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="am-reader-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},30000);notify("Экспорт готов","Резервная копия библиотеки подготовлена.","success");}
-  function importData(file){if(!file)return;var reader=new FileReader();reader.onload=function(){try{var data=JSON.parse(reader.result);if(!data||data.format!=="am-reader-backup"||!Array.isArray(data.titles))throw new Error("format");var incoming=data.titles.filter(validTitle);if(incoming.length!==data.titles.length)throw new Error("records");if(!confirm("Заменить текущую библиотеку импортированными данными?"))return;state.titles=incoming;if(!save())return;render();notify("Библиотека импортирована","Загружено тайтлов: "+incoming.length+".","success");}catch(e){notify("Ошибка импорта","Не удалось импортировать этот файл AM - Reader.","error");}};reader.readAsText(file);}
+  function exportData(){
+    var payload={
+      format:"am-reader-backup",
+      version:2,
+      exportedAt:new Date().toISOString(),
+      titles:state.titles,
+      notifications:notifications,
+      browserNotificationsEnabled:browserNotificationsEnabled
+    };
+    var date=new Date().toISOString().slice(0,10);
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="am-reader-backup-"+date+".json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);},30000);
+    notify("Экспорт готов","Резервная копия Reader подготовлена: "+state.titles.length+" тайтлов и "+notifications.length+" уведомлений.","success");
+  }
+  function importData(file){
+    if(!file)return;
+    var fileReader=new FileReader();
+    fileReader.onload=function(){
+      try{
+        var data=JSON.parse(fileReader.result);
+        if(!data||data.format!=="am-reader-backup"||!Array.isArray(data.titles)||(data.version!==1&&data.version!==2))throw new Error("format");
+        var incoming=data.titles.filter(validTitle);
+        if(incoming.length!==data.titles.length)throw new Error("records");
+        var incomingNotifications=notifications.slice();
+        if(data.version>=2){
+          if(!Array.isArray(data.notifications))throw new Error("notifications");
+          incomingNotifications=data.notifications.filter(function(n){
+            return n&&typeof n.id==="string"&&typeof n.title==="string"&&typeof n.message==="string"&&
+              (n.createdAt===undefined||Number.isFinite(Number(n.createdAt)))&&
+              (n.read===undefined||typeof n.read==="boolean");
+          });
+          if(incomingNotifications.length!==data.notifications.length)throw new Error("notification-records");
+          incomingNotifications=incomingNotifications.slice(0,80);
+        }
+        var replaceBrowserSetting=data.version>=2&&typeof data.browserNotificationsEnabled==="boolean";
+        var browserSetting=replaceBrowserSetting?data.browserNotificationsEnabled:browserNotificationsEnabled;
+        var countMessage="Заменить текущие данные Reader? Тайтлы: "+incoming.length+". Уведомления: "+incomingNotifications.length+".";
+        if(!confirm(countMessage))return;
+        var oldTitles=localStorage.getItem(KEY),oldNotifications=localStorage.getItem(NOTIFICATION_KEY),oldBrowser=localStorage.getItem(NOTIFICATION_KEY+":browser");
+        try{
+          localStorage.setItem(KEY,JSON.stringify(incoming));
+          localStorage.setItem(NOTIFICATION_KEY,JSON.stringify(incomingNotifications));
+          if(replaceBrowserSetting){
+            if(browserSetting&&("Notification" in window)&&Notification.permission==="granted")localStorage.setItem(NOTIFICATION_KEY+":browser","1");
+            else localStorage.removeItem(NOTIFICATION_KEY+":browser");
+          }
+        }catch(storageError){
+          try{if(oldTitles===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,oldTitles);}catch(ignoreTitles){}
+          try{if(oldNotifications===null)localStorage.removeItem(NOTIFICATION_KEY);else localStorage.setItem(NOTIFICATION_KEY,oldNotifications);}catch(ignoreNotifications){}
+          try{if(oldBrowser===null)localStorage.removeItem(NOTIFICATION_KEY+":browser");else localStorage.setItem(NOTIFICATION_KEY+":browser",oldBrowser);}catch(ignoreBrowser){}
+          throw storageError;
+        }
+        state.titles=incoming;
+        notifications=incomingNotifications;
+        browserNotificationsEnabled=browserSetting&&("Notification" in window)&&Notification.permission==="granted";
+        if(cloudSync)cloudSync.notifyLocalChange();
+        render();renderNotifications();
+        notify("Резервная копия восстановлена","Загружено тайтлов: "+incoming.length+", уведомлений: "+incomingNotifications.length+".","success");
+      }catch(e){notify("Ошибка импорта","Файл не изменён: резервная копия не прошла проверку или не удалось сохранить данные.","error");}
+    };
+    fileReader.readAsText(file);
+  }
 
   // Двусторонняя связь с AM-Tracker через BroadcastChannel на одном origin.
   function setTrackerStatus(message){var el=$("tracker-connect-status");if(el)el.textContent=message;}
