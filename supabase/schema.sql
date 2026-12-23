@@ -60,3 +60,19 @@ begin
 end $$;
 
 alter table public.sync_items replica identity full;
+
+-- Keep the server-side watermark moving on every upsert conflict/update.
+create or replace function public.set_sync_items_updated_at()
+returns trigger
+language plpgsql
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+drop trigger if exists sync_items_set_updated_at on public.sync_items;
+create trigger sync_items_set_updated_at
+  before update on public.sync_items
+  for each row execute function public.set_sync_items_updated_at();
