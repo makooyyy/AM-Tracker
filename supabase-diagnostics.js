@@ -49,8 +49,11 @@
       backendEnabled: config.enabled === true,
       identityMatched: result.uidMatched,
       tableReadable: result.readable,
+      rowVisibilityConfirmed: result.rowVisibilityConfirmed,
       visibleRows: result.visibleRows,
-      message: "Подключение и чтение sync_items работают. Данные не изменялись."
+      message: result.rowVisibilityConfirmed
+        ? "Supabase принял запрос, и найдена запись, доступная текущему Firebase UID. Данные не изменялись."
+        : "Supabase принял read-only запрос к sync_items, ошибок схемы/API нет. Таблица пока не вернула строки; если она пуста, эта проверка не может отдельно подтвердить действие RLS для UID. Данные не изменялись."
     });
   }
 
