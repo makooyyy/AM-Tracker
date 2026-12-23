@@ -72,6 +72,8 @@ test("startup defers changelog, optional artwork and Supabase-unused Firestore c
   assert.match(app, /goalsProcessedRevision === goalsRevision/);
   assert.match(app, /img\.decoding = "async"/);
   assert.match(sync, /useSupabase \? Promise\.resolve\(null\) : import\(CDN_BASE \+ "firebase-firestore\.js"\)/);
+  assert.match(sync, /function noteChange\(\) \{ localChangesPending = true; \}/);
+  assert.match(sync, /if \(localChangesPending\) \{\s*detect\(\);\s*localChangesPending = false;/);
   const install = /self\.addEventListener\("install"[\s\S]*?self\.addEventListener\("activate"/.exec(sw);
   assert.ok(install, "service-worker install handler is present");
   assert.match(install[0], /CORE_ASSETS\.map/);
