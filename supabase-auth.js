@@ -86,6 +86,40 @@
     });
   }
 
+  async function probeWriteReadDelete(client, uid) {
+    if (typeof uid !== "string" || !uid) throw new TypeError("A signed-in Firebase UID is required.");
+    if (!client || typeof client.from !== "function") throw new TypeError("A Supabase client is required.");
+    var suffix = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    var itemId = "am-diagnostic-" + suffix;
+    var row = { user_id: uid, kind: "sync_meta", item_id: itemId,
+      payload: { purpose: "temporary-connectivity-check", version: 1 }, deleted: false };
+    var inserted = false, verified = false, deleted = false;
+    try {
+      var write = await client.from("sync_items").insert(row);
+      if (write && write.error) throw write.error;
+      inserted = true;
+      var read = await client.from("sync_items").select("user_id,kind,item_id,payload")
+        .eq("user_id", uid).eq("kind", "sync_meta").eq("item_id", itemId).limit(1);
+      if (read && read.error) throw read.error;
+      verified = !!(read && Array.isArray(read.data) && read.data.length === 1 &&
+        read.data[0].user_id === uid && read.data[0].item_id === itemId &&
+        read.data[0].payload && read.data[0].payload.purpose === "temporary-connectivity-check");
+      if (!verified) throw new Error("Supabase не вернул временную тестовую запись для текущего UID.");
+    } finally {
+      if (inserted) {
+        var removal = await client.from("sync_items").delete()
+          .eq("user_id", uid).eq("kind", "sync_meta").eq("item_id", itemId);
+        if (removal && removal.error) throw new Error("Тестовая запись создана, но её автоматическое удаление не подтвердилось. Повтори проверку удаления в Supabase.");
+        var confirmation = await client.from("sync_items").select("item_id")
+          .eq("user_id", uid).eq("kind", "sync_meta").eq("item_id", itemId).limit(1);
+        if (confirmation && confirmation.error) throw new Error("Запись удалена, но проверить её отсутствие не удалось.");
+        deleted = !(confirmation && Array.isArray(confirmation.data) && confirmation.data.length);
+        if (!deleted) throw new Error("Тестовая запись всё ещё видна после удаления. Не включай синхронизацию.");
+      }
+    }
+    return Object.freeze({ ok: true, inserted: inserted, readable: verified, deleted: deleted });
+  }
+
   function createClient(options) {
     options = options || {};
     var auth = options.firebaseAuth;
@@ -115,6 +149,7 @@
   return Object.freeze({
     createClient: createClient,
     probeReadOnly: probeReadOnly,
+    probeWriteReadDelete: probeWriteReadDelete,
     decodePayload: decodePayload,
     validateFirebaseToken: validateFirebaseToken
   });
