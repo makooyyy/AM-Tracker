@@ -25,3 +25,16 @@ test('Reader and Tracker share the bidirectional progress channel', () => {
   assert.ok(tracker.includes('msg.type === "update-progress"'));
   assert.ok(tracker.includes('type: "progress-changed"'));
 });
+
+
+test('Reader provides a persistent notification center and optional browser notifications', () => {
+  assert.ok(html.includes('id="notification-toggle"'));
+  assert.ok(html.includes('id="notification-panel"'));
+  assert.ok(html.includes('id="notification-list"'));
+  assert.ok(reader.includes('function loadNotifications()'));
+  assert.ok(reader.includes('function notify(title,message,type)'));
+  assert.ok(reader.includes('Notification.requestPermission()'));
+  assert.ok(reader.includes('Добавлено в библиотеку'));
+  assert.ok(reader.includes('Ошибка синхронизации'));
+  assert.ok(theme.includes('.notification-panel'));
+});
