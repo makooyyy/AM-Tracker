@@ -34,3 +34,16 @@ h1,h2,h3,.stat-card strong{font-family:'Manrope',sans-serif;font-weight:800;lett
 .service.senkuro{background:#5b3fd1}.service.remanga{background:#b9364a}
 .service b{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#ffffff24;font-size:26px}
 .service strong{display:block;font-size:22px}.service small{opacity:.85}
+/* Зимняя сказка: палитра и пейзаж AM-Tracker */
+:root{--bg:#101a28;--panel:#14283ae8;--panel2:#1c344a;--line:#96c9ea45;--text:#f0f8ff;--muted:#a7b6c8;--accent:#e8c98a;--accent2:#e8c98a}
+body{background:linear-gradient(#101a28d0,#101a28ee),url("../assets/shop/winter-mobile-forest.svg") center top/cover fixed,#101a28}
+.topbar{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16'><path d='M0 1Q48 13 96 1' fill='none' stroke='%239bbaca'/><circle cx='24' cy='9' r='3' fill='%23ffd175'/><circle cx='48' cy='10' r='3' fill='%2388dfff'/><circle cx='72' cy='9' r='3' fill='%23ff9289'/></svg>") left bottom/96px 16px repeat-x;padding-bottom:18px;border:0}
+.stats-grid,.account,.history-row{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.account{padding:12px}.stat-card strong,.home-title,h1,h2{color:#ffe0a2}
+.button.primary,.mini-button.open,.account-face{background:var(--accent);color:#14283a}
+.service{border:1px solid #e8f4ff66;border-top:5px solid #f0f8ff}
+.service.senkuro{background:linear-gradient(120deg,#1f4a70,#14283a)}.service.remanga{background:linear-gradient(120deg,#6d2c3c,#2a1c2e)}
+.mobile-nav{background:#14283a;border-top:1px solid var(--line)}
+.mobile-nav button,.mobile-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:var(--muted)}
+.mobile-nav small{font-size:11px}.mobile-nav .active{color:#ffe0a2}
+.local-pill,.avatar,#connect-tracker-button,#tracker-connect-status{display:none}

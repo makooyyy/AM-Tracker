@@ -1,4 +1,4 @@
-var CACHE="am-reader-v6";
+var CACHE="am-reader-v7";
 var CORE=["./","./index.html","./styles.css","./theme.css","./app.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",function(event){event.waitUntil(caches.open(CACHE).then(function(cache){return cache.addAll(CORE);}));self.skipWaiting();});
 self.addEventListener("activate",function(event){event.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(key){return key.indexOf("am-reader-")===0&&key!==CACHE;}).map(function(key){return caches.delete(key);}));}).then(function(){return self.clients.claim();}));});
