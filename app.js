@@ -1405,9 +1405,10 @@
   }
 
   function findManhwaByTitle(title) {
-    var norm = title.trim().toLowerCase();
+    function key(v){v=String(v||'').toLowerCase().replace(/ё/g,'е');return v.replace(/[^\p{L}\p{N}]/gu,'')||v.trim();}
+    var norm = key(title);
     for (var i = 0; i < state.manhwas.length; i++) {
-      if (state.manhwas[i].title.trim().toLowerCase() === norm) return state.manhwas[i];
+      if (key(state.manhwas[i].title) === norm) return state.manhwas[i];
     }
     return null;
   }
@@ -1797,7 +1798,7 @@
       var changed = false;
       list.forEach(function (t) {
         if (!t || !t.id || !String(t.name || '').trim()) return;
-        var m = links[t.id] ? findManhwa(links[t.id]) : findManhwaByTitle(t.name);
+        var m = links[t.id] ? findManhwa(links[t.id]) : [t.name].concat(Array.isArray(t.alt) ? t.alt : []).map(findManhwaByTitle).find(Boolean);
         if (!m && links[t.id]) return;
         if (!m) {
           m = newManhwa(String(t.name).trim(), 'manhwa', String(t.cover || ''));
