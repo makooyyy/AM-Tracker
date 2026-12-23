@@ -321,10 +321,11 @@ window.AM_FIREBASE_CONFIG = {};
 
 ## Supabase (подготовка общей синхронизации)
 
-Для общей облачной синхронизации AM Tracker и AM Reader подготовлена схема Supabase с одной таблицей `sync_items`, разделением записей по типам, Row Level Security и публикацией изменений в Realtime. Добавлены отдельные адаптеры Tracker (`supabase-remote.js`) и Reader (`reader/supabase-remote.js`). Они используют общую таблицу, но разные категории записей; Tracker сохраняет tombstone и epoch, Reader хранит собственные записи и уведомления, а Realtime ограничен Firebase UID. Оба адаптера пока изолированы и не подключены к рабочим приложениям.
+Для общей облачной синхронизации AM Tracker и AM Reader подготовлена схема Supabase с одной таблицей `sync_items`, разделением записей по типам, Row Level Security и публикацией изменений в Realtime. Добавлены отдельные адаптеры Tracker (`supabase-remote.js`) и Reader (`reader/supabase-remote.js`), а также `supabase-auth.js` для передачи Firebase ID token в Supabase. Проверка токена сверяет проект, аудиторию, UID и срок действия. RLS дополнительно ограничивает все операции Firebase issuer, audience и UID; при этом custom claims и Cloud Functions не требуются. Модули пока изолированы и не подключены к рабочим приложениям.
 
 - Публичные настройки проекта находятся в `supabase-config.js`.
 - SQL-схема и инструкция: [supabase/README.md](supabase/README.md).
 - SQL для первоначальной настройки: [supabase/schema.sql](supabase/schema.sql).
+- Подробности авторизации и RLS: [supabase/README.md](supabase/README.md).
 
-**Важно:** это подготовительный этап. Рабочая синхронизация Tracker пока остаётся на Firebase, Reader пока хранит библиотеку локально и использует локальный мост с Tracker. Данные автоматически не переносились. Для incremental sync в SQL добавлен серверный триггер `updated_at`; оба варианта установки схемы содержат его. Firebase нельзя отключать до настройки Firebase custom claims, подключения и проверки адаптера, переноса данных и проверки отката.
+**Важно:** это подготовительный этап. Рабочая синхронизация Tracker пока остаётся на Firebase, Reader пока хранит библиотеку локально и использует локальный мост с Tracker. Данные автоматически не переносились. Для incremental sync в SQL добавлен серверный триггер `updated_at`; оба варианта установки схемы содержат его. Для Supabase потребуется один раз включить интеграцию Firebase в Third-Party Auth. Firebase нельзя отключать до подключения и проверки адаптеров, переноса данных и проверки отката.
