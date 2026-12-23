@@ -1,40 +1,29 @@
 # Supabase setup for AM Tracker + AM Reader
 
-This repository contains the public project URL and publishable key in
-`supabase-config.js`. A publishable key is designed to be exposed in a
-browser; it does not bypass database security. Never add a database password,
-secret key, or `service_role` key to the repository or client code.
+The project uses the existing Firebase Authentication account as the identity provider for Supabase. You do not need to create a second Supabase Auth account or change the email/password used by AM-Tracker.
 
-## Initial database setup
+## Database setup
 
-1. Open the Supabase project dashboard.
-2. Open **SQL Editor** and create a new query.
-3. Copy and run the contents of [schema.sql](schema.sql).
-4. Confirm that `public.sync_items` exists, RLS is enabled, and the table is
-   included in the `supabase_realtime` publication.
+The original UUID-based schema has already been applied to this project. In Supabase SQL Editor, run **[firebase-auth-migration.sql](firebase-auth-migration.sql)** once to convert `user_id` to text and replace the RLS policies. It preserves existing rows. For a brand-new project, use [schema.sql](schema.sql) instead.
 
-The schema stores all Tracker and Reader records in one table, partitioned by
-authenticated user, record kind, and item ID. Supported kinds include titles,
-awards, progress, profile, activity log, Reader titles, Reader notifications,
-settings, and sync metadata. This is intentionally a single-account,
-multi-device design, not a shared-library or invitation system.
+## Connect Firebase Auth to Supabase
 
-## Important migration status
+1. In Supabase Dashboard open **Authentication → Sign In / Providers → Third-Party Auth**.
+2. Add **Firebase** and enter the Firebase Project ID used by AM-Tracker.
+3. In Firebase Authentication, ensure the ID token includes the `role: "authenticated"` custom claim for the user. This is required for Supabase's `authenticated` database role.
+4. Keep signing in through the existing Firebase Auth flow. The apps will pass the current Firebase ID token to the Supabase client as its access token.
+5. Verify the JWT subject is the Firebase UID. RLS compares `user_id` with `auth.jwt()->>'sub'`.
 
-The current production apps still use Firebase Auth + Firestore for Tracker
-cloud sync, while Reader data is local and can bridge to Tracker in one browser.
-This setup only prepares the Supabase database; it does not switch either app
-or copy any existing data. Do not delete or disable Firebase.
+Supabase's hosted Firebase integration validates the registered Firebase project. Never put Firebase Admin credentials, a Supabase secret/service_role key, or database password in browser code or Git.
 
-Next steps are to decide the account migration path, add and test a Supabase
-remote adapter, migrate existing Tracker records with verification, then
-connect Reader and enable Realtime. Existing local and Firebase data must remain
-recoverable until the migration is verified.
+## Current migration status
 
-## Security
+This PR only prepares the database and documents the Firebase Auth integration. It does not switch either app, write user data, migrate Firestore records, or enable Realtime listeners. Firebase Auth and Firestore remain the production system until a tested remote adapter and verified migration are released. Do not disable Firebase or delete Firestore.
 
-- Sign-in is required; anonymous access is not granted.
-- RLS restricts every row to `auth.uid() = user_id`.
-- Never use the Supabase secret/service_role key in a browser.
-- Do not run data migration until the Supabase Auth account exists and the
-  migration/rollback procedure is tested.
+## Security and recovery
+
+- RLS is enabled and forced; anonymous access is revoked.
+- The same Firebase UID isolates the user's rows across Tracker and Reader.
+- Realtime is enabled on `sync_items`; clients still need to subscribe and fetch current rows.
+- Never expose service credentials in client code.
+- Keep a verified backup and rollback path before any data migration.
