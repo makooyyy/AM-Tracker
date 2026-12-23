@@ -81,7 +81,8 @@
       table: "sync_items",
       uidMatched: true,
       readable: true,
-      visibleRows: result && Array.isArray(result.data) ? result.data.length : 0
+      visibleRows: result && Array.isArray(result.data) ? result.data.length : 0,
+      rowVisibilityConfirmed: !!(result && Array.isArray(result.data) && result.data.length)
     });
   }
 
