@@ -1810,8 +1810,9 @@
       var changed = false;
       list.forEach(function (t) {
         if (!t || !t.id || !String(t.name || '').trim()) return;
-        var m = links[t.id] ? findManhwa(links[t.id]) : null;
-        if (!m && links[t.id]) return;
+        var m = t.trackerId ? findManhwa(String(t.trackerId)) : null;
+        if (!m && links[t.id]) m = findManhwa(links[t.id]);
+        if (!m && (t.trackerId || links[t.id])) return;
         if (!m) {
           var matches = [];
           [t.name].concat(Array.isArray(t.alt) ? t.alt : []).forEach(function (name) {
