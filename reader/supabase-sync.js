@@ -23,6 +23,10 @@
     return JSON.stringify(value === undefined ? null : value);
   }
 
+  function canSwitchAccount(previousUid, nextUid, hasLocalData) {
+    return !previousUid || previousUid === nextUid || !hasLocalData;
+  }
+
   function create(options) {
     options = options || {};
     var remote = options.remote || null;
@@ -71,11 +75,25 @@
       });
       var merge = options.mergeRecords || (root.AMReaderSupabaseRemote && root.AMReaderSupabaseRemote.mergeRecords);
       if (typeof merge !== "function") throw new Error("Правило объединения записей Reader недоступно.");
-      var merged = merge(local.concat(tombstones), remoteRecords || []);
+      var remoteList = Array.isArray(remoteRecords) ? remoteRecords : [];
+      var merged = merge(local.concat(tombstones), remoteList);
       var active = merged.filter(function (record) { return !record.deleted; });
       meta.known[kind] = active.map(function (record) { return record.id; }).sort();
       applyRecords(kind, active);
-      return merged;
+      var remoteById = Object.create(null);
+      remoteList.forEach(function (record) { if (record && record.id != null) remoteById[String(record.id)] = record; });
+      return {
+        all: merged,
+        pending: merged.filter(function (record) {
+          var existing = remoteById[String(record.id)];
+          if (!existing) return true;
+          return stable({
+            data: record.data || {}, updatedAt: Number(record.updatedAt) || 0, deleted: !!record.deleted
+          }) !== stable({
+            data: existing.data || {}, updatedAt: Number(existing.updatedAt) || 0, deleted: !!existing.deleted
+          });
+        })
+      };
     }
     async function syncNow() {
       if (!remote || !uid) throw new Error("Облачное хранилище Reader ещё не подключено.");
@@ -86,8 +104,8 @@
         var notificationPull = await remote.pull("reader_notification", 0);
         var titles = reconcile("reader_title", titlePull.records);
         var notifications = reconcile("reader_notification", notificationPull.records);
-        await remote.push("reader_title", titles);
-        await remote.push("reader_notification", notifications);
+        if (titles.pending.length) await remote.push("reader_title", titles.pending);
+        if (notifications.pending.length) await remote.push("reader_notification", notifications.pending);
         meta.lastSync = Date.now();
         saveMeta();
         emit({ phase: "idle", error: "", lastSync: meta.lastSync });
@@ -115,7 +133,7 @@
       uid = user.uid;
       meta = loadMeta();
       var hasLocal = currentRecords("reader_title").length || currentRecords("reader_notification").length;
-      if (meta && meta.uid !== uid && hasLocal) {
+      if (meta && !canSwitchAccount(meta.uid, uid, hasLocal)) {
         remote = null;
         emit({ signedIn: true, phase: "error", error: "В Reader обнаружен другой Firebase-аккаунт. Локальные данные сохранены; облачная синхронизация остановлена для защиты от смешивания профилей." });
         return Promise.resolve();
@@ -195,5 +213,5 @@
     });
   }
 
-  return Object.freeze({ create: create, metaKey: META_KEY, stable: stable });
+  return Object.freeze({ create: create, canSwitchAccount: canSwitchAccount, metaKey: META_KEY, stable: stable });
 });
