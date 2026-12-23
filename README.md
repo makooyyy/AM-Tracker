@@ -14,7 +14,6 @@ AM Tracker — личный дневник чтения манги, манхвы
 
 ### [↓ Скачать APK для Android](https://github.com/makooyyy/AM-Tracker/releases)
 
-### [✦ Открыть AM - Reader (пробная версия)](https://makooyyy.github.io/AM-Tracker/reader/)
 
 [![Сборка и публикация](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment)
 ![PWA](https://img.shields.io/badge/PWA-устанавливается-7b5cff?style=flat-square)
@@ -211,7 +210,7 @@ AM Tracker — личный дневник чтения манги, манхвы
 
 Без аккаунта данные хранятся локально на устройстве в **IndexedDB**. Если IndexedDB недоступна, приложение использует резервный механизм на основе **localStorage**.
 
-При входе по почте и паролю или через Google становится доступна синхронизация через Firebase:
+При входе по почте и паролю или через Google становится доступна облачная синхронизация AM-Tracker через Supabase (Firebase используется для входа):
 
 - библиотека, оценки, история, профиль, достижения и прогресс передаются между устройствами;
 - изменения отправляются автоматически после короткой паузы;
@@ -250,7 +249,7 @@ python -m http.server 8000
 
 Открой **http://localhost:8000**. Для PWA используй localhost при разработке и HTTPS при публикации.
 
-Проверка синтаксиса AM - Reader и регрессионные тесты запускаются командами `node --check reader/app.js` и `node --test tests/*.test.cjs`.
+Регрессионные тесты запускаются командой `node --test tests/*.test.cjs`.
 
 ### Настройка Firebase
 
@@ -289,8 +288,11 @@ window.AM_FIREBASE_CONFIG = {};
 | [`winter.css`](winter.css) | Зимняя тема и сезонные эффекты |
 | [`cover-art.css`](cover-art.css) | Стили обложек и визуальных карточек |
 | [`launch.js`](launch.js), [`launch.css`](launch.css) | Экран запуска |
-| [`sync.js`](sync.js) | Авторизация и синхронизация Firebase |
-| [`firebase-config.js`](firebase-config.js) | Конфигурация Firebase |
+| [`sync.js`](sync.js) | Авторизация и синхронизация облачного хранилища |
+| [`firebase-config.js`](firebase-config.js) | Конфигурация Firebase Authentication |
+| [`supabase-config.js`](supabase-config.js), [`supabase-auth.js`](supabase-auth.js) | Настройки Supabase и безопасная передача Firebase ID token |
+| [`supabase-remote.js`](supabase-remote.js), [`supabase-diagnostics.js`](supabase-diagnostics.js) | Облачный адаптер Tracker и диагностика |
+| [`supabase/`](supabase/) | SQL-схема и инструкции облачной синхронизации |
 | [`firestore.rules`](firestore.rules) | Правила доступа к облачным данным |
 | [`service-worker.js`](service-worker.js) | Кэширование ресурсов и офлайн-запуск |
 | [`manifest.json`](manifest.json) | Параметры установки PWA |
@@ -307,25 +309,16 @@ window.AM_FIREBASE_CONFIG = {};
 Нашёл ошибку или придумал улучшение? **[Создай issue](https://github.com/makooyyy/AM-Tracker/issues)** — опиши ситуацию, устройство, браузер и ожидаемый результат.
 
 
-## AM - Reader
+## Supabase — облачная синхронизация AM-Tracker
 
-[Открыть AM - Reader](https://makooyyy.github.io/AM-Tracker/reader/) — отдельная веб-читалка с библиотекой, ссылками на источники и отметками прогресса. Ссылки Senkuro открываются на домене `senkuro.me`.
-
-Для локального обмена прогрессом открой AM-Tracker и AM - Reader в отдельных вкладках одного браузера на одном домене, затем в AM - Reader выбери **«Подключить AM-Tracker»**. При первом подключении тайтлы связываются по уникальному совпадению названия и сохраняется ID записи Tracker. Номер последней прочитанной главы передаётся в обе стороны через `BroadcastChannel`; более высокий номер сохраняется, чтобы старый прогресс не перезаписал новый. Статусы, оценки и облачная синхронизация между устройствами в этот мост пока не входят. Если вкладки закрыты, обмен возобновится после повторного подключения.
-
-Встроенное отображение страниц Senkuro и Remanga пока не включено: Reader открывает сохранённую страницу источника, не обходя ограничения сайтов. В Reader также есть постоянный центр уведомлений: он сохраняет события добавления, изменения и удаления тайтлов, импорта/экспорта, подключения Tracker и обмена прогрессом. По желанию можно разрешить системные уведомления браузера. Действия, выполненные непосредственно на внешнем сайте Senkuro или Remanga, не отслеживаются автоматически — Reader сообщает только о событиях, которые он сам выполняет или получает через поддерживаемую синхронизацию.
-
-
-**Подключение AM-Tracker и Reader:** обмен между вкладками использует `BroadcastChannel` и резервный канал через события `localStorage` на одном origin. Для подключения открой Tracker и Reader в одном браузере и профиле. Версии кэша Service Worker обновляются вместе с изменениями моста.
-
-
-## Supabase (подготовка общей синхронизации)
-
-Для общей облачной синхронизации AM Tracker и AM Reader подготовлена схема Supabase с одной таблицей `sync_items`, разделением записей по типам, Row Level Security и публикацией изменений в Realtime. Добавлены отдельные адаптеры Tracker (`supabase-remote.js`) и Reader (`reader/supabase-remote.js`), а также `supabase-auth.js` для передачи Firebase ID token в Supabase. Проверка токена сверяет проект, аудиторию, UID и срок действия. RLS дополнительно ограничивает все операции Firebase issuer, audience и UID; при этом custom claims и Cloud Functions не требуются. Модули подключены к обеим оболочкам, но общий переключатель `enabled` в `supabase-config.js` установлен в `false`: Tracker продолжает использовать Firestore, Reader — локальное хранилище и существующий мост.
+AM-Tracker использует Supabase как облачное хранилище, а Firebase Authentication сохраняется в качестве способа входа. Приложение передаёт в Supabase Firebase ID token; доступ к строкам дополнительно ограничен Row Level Security по проекту и UID пользователя.
 
 - Публичные настройки проекта находятся в `supabase-config.js`.
+- Адаптер Tracker: `supabase-remote.js`; подключение и очередь синхронизации: `sync.js`.
 - SQL-схема и инструкция: [supabase/README.md](supabase/README.md).
-- SQL для первоначальной настройки: [supabase/schema.sql](supabase/schema.sql).
-- Подробности авторизации и RLS: [supabase/README.md](supabase/README.md).
+- Синхронизируются библиотека, оценки, прогресс, профиль, достижения, премии и журнал активности.
+- Изменения отправляются автоматически, а локальные изменения ожидают восстановления сети при офлайн-режиме.
+- В профиле доступна ручная кнопка **«Синхронизировать»**.
 
-**Важно:** интеграция загружена в обе оболочки, но выключена по умолчанию (`enabled: false`). При выключенном переключателе Tracker продолжает использовать Firestore, а Reader — локальное хранилище и прежний мост с Tracker; сетевые запросы Supabase не выполняются. Не включай переключатель до выполнения SQL-миграции, настройки Firebase Third-Party Auth, резервного копирования и отдельной проверки переноса данных. Firebase и Firestore пока остаются рабочей системой.
+**Текущий режим:** переключатель Supabase включён в `supabase-config.js`. Firebase Authentication остаётся активной системой входа. Не удаляй проект Supabase, таблицу `sync_items`, Firebase или Firestore и не запускай повторную миграцию без отдельной резервной копии и проверки.
+

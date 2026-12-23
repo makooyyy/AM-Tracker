@@ -27,13 +27,6 @@
   var ACTIVITY_LOG_STORAGE_KEY = "manhwa-tracker:activity-log:v1";
   var ACTIVITY_LOG_MAX = 3000;
   var applyingRemote = false; // true while cloud changes are being written into state (must not trigger a sync)
-  // Optional cross-tab reader integration; declared before save() so test and non-reader contexts are safe.
-  var readerBridge = null;
-  var readerBridgeReady = false;
-  var readerBridgeQueue = [];
-  var READER_BRIDGE_REQUEST_KEY = "am-reader:bridge:request:v1";
-  var READER_BRIDGE_RESPONSE_KEY = "am-reader:bridge:response:v1";
-  var READER_BRIDGE_PROGRESS_KEY = "am-reader:bridge:progress:v1";
   var SYNC_META_KEY = "manhwa-tracker:sync:v1";
   var SHOP_STORAGE_KEY = "manhwa-tracker:shop:v1";
   var SHOP_CART_STORAGE_KEY = "manhwa-tracker:shop-cart:v1";
@@ -1410,18 +1403,11 @@
   }
 
   function findManhwaByTitle(title) {
-    function key(v){v=String(v||'').toLowerCase().replace(/ё/g,'е');return v.replace(/[^\p{L}\p{N}]/gu,'')||v.trim();}
-    var norm = key(title);
+    var norm = title.trim().toLowerCase();
     for (var i = 0; i < state.manhwas.length; i++) {
-      if (key(state.manhwas[i].title) === norm) return state.manhwas[i];
+      if (state.manhwas[i].title.trim().toLowerCase() === norm) return state.manhwas[i];
     }
     return null;
-  }
-
-  function findManhwasByTitle(title) {
-    function key(v){v=String(v||'').toLowerCase().replace(/ё/g,'е');return v.replace(/[^\p{L}\p{N}]/gu,'')||v.trim();}
-    var norm = key(title);
-    return state.manhwas.filter(function (m) { return key(m.title) === norm; });
   }
 
   /* ---------- backup import validation ---------- */
@@ -1800,54 +1786,6 @@
       });
   }
 
-  // Переносит закладки и прогресс из AM - Reader. Удалённое в трекере не возвращается.
-  function importFromReader() {
-    if (testProfile) return;
-    try {
-      var list = JSON.parse(localStorage.getItem('am-reader:library:v1') || '[]');
-      var links = JSON.parse(localStorage.getItem('am-reader:links:v1') || '{}');
-      var readerToTrackerStatus = { reading: 'reading', completed: 'done', planned: 'plan', paused: 'dropped' };
-      var changed = false;
-      list.forEach(function (t) {
-        if (!t || !t.id || !String(t.name || '').trim()) return;
-        var m = t.trackerId ? findManhwa(String(t.trackerId)) : null;
-        if (!m && links[t.id]) m = findManhwa(links[t.id]);
-        if (!m && (t.trackerId || links[t.id])) return;
-        if (!m) {
-          var matches = [];
-          [t.name].concat(Array.isArray(t.alt) ? t.alt : []).forEach(function (name) {
-            findManhwasByTitle(name).forEach(function (candidate) {
-              if (matches.indexOf(candidate) < 0) matches.push(candidate);
-            });
-          });
-          // Different Tracker titles can share an alias; never guess which one to update.
-          if (matches.length > 1) return;
-          m = matches[0] || null;
-        }
-        if (!m) {
-          m = newManhwa(String(t.name).trim(), 'manhwa', String(t.cover || ''));
-          state.manhwas.push(m);
-          logActivity('add', m.id, displayTitle(m), { type: m.type });
-          changed = true;
-        }
-        links[t.id] = m.id;
-        var readerStatus = readerToTrackerStatus[t.status];
-        if (readerStatus && m.status !== readerStatus) {
-          m.status = readerStatus;
-          m.updatedAt = Date.now();
-          changed = true;
-        }
-        var progress = Features.readingProgress(m), chapter = Number(t.chapter) || 0;
-        if (chapter > progress.chapter && chapter <= 1000000) {
-          progress.chapter = chapter; progress.updatedAt = Date.now();
-          m.reading = progress; m.updatedAt = Date.now(); changed = true;
-        }
-      });
-      if (changed) save();
-      localStorage.setItem('am-reader:links:v1', JSON.stringify(links));
-    } catch (e) { /* повреждённые данные читалки не должны ломать трекер */ }
-  }
-
   function save() {
     state.error = null;
     persistKey(STORAGE_KEY, state.manhwas).catch(function () {});
@@ -1856,14 +1794,6 @@
 
     updateGoals();
     syncPing();
-    if (!testProfile) {
-      var readerProgressMessage = { type: "progress-changed", titles: state.manhwas.map(function (m) {
-        var progress = Features.readingProgress(m);
-        return { id: String(m.id), title: String(m.title || ""), chapter: Number(progress.chapter) || 0 };
-      }), nonce: Date.now() + "_" + Math.random().toString(36).slice(2) };
-      if (readerBridge) readerBridge.postMessage(readerProgressMessage);
-      try { window.localStorage.setItem(READER_BRIDGE_PROGRESS_KEY, JSON.stringify(readerProgressMessage)); } catch (e) {}
-    }
   }
 
   function syncPing() {
@@ -7408,15 +7338,10 @@
   }
 
   /* ---------- tabbar ---------- */
-  // Нажатие пальцем открывает читалку; программные переходы в каталог работают как раньше
-  if(document.addEventListener)document.addEventListener('click',function(e){
-    if(!e.isTrusted||!e.target.closest||!e.target.closest('.mt-tabbar [data-tab="catalog"]'))return;
-    e.preventDefault();e.stopImmediatePropagation();location.href='./reader/';
-  },true);
   function renderTabbar() {
     var tabs = [
       ["library", "Библиотека", ICON_BOOK],
-      ["catalog", "Читалка", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5Zm0 0v14"/></svg>'],
+      ["catalog", "Каталог", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>'],
       ['journey', 'Прогресс', winterAppearance()?winterIcon('progress'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.1 5.4 5.4 2.1-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/></svg>'],
       ["awards", "Премия", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 13v5m-4 3h8m-6-3h4v3h-4z"/></svg>'],
       ["profile", "Профиль", ICON_USER]
@@ -9858,8 +9783,6 @@
       if(!state.accountSettings&&document.getElementById('data-status'))maybeShowWinterAdventPrompt();
     });
     load().then(function(){
-      importFromReader();
-      window.addEventListener('storage',function(e){if(e.key==='am-reader:library:v1'){importFromReader();render();}});
       return Promise.all([loadUiSettings(),loadProfile(),loadShop(),loadRatingDrafts(),loadRecentOpened()]);
     }).then(loadChapterDrafts).then(initTestProfile).then(function(){if(Features.winterWindow(Date.now()).active)updateWinterStreak();}).then(async function(){
       if(!testProfile&&await loadSharedDesignTitle())return;
@@ -9876,7 +9799,6 @@
       }
       render();
     }).catch(function () { render(); }).then(function () {
-      markReaderBridgeReady();
       if(!state.accountSettings)maybeShowWinterAdventPrompt();
       checkChapterUpdates();
       window.setInterval(updateReminderBadge,60000);
@@ -9901,7 +9823,6 @@
     window.addEventListener('pagehide',function(){document.getElementById('app').style.visibility='hidden';});
     window.addEventListener('pageshow',function(event){if(event.persisted)window.location.reload();});
     function showLogin(message){
-      markReaderBridgeReady();
       renderTestLogin(false,message);
       document.dispatchEvent(new Event('am-tracker:ready'));
     }
@@ -9932,67 +9853,5 @@
     });
   }
 
-  // Same-origin bridge for AM - Reader. BroadcastChannel is primary;
-  // localStorage storage events provide a fallback for browsers/PWA contexts
-  // where BroadcastChannel messages are not delivered between tabs.
-  function sendReaderBridgeResponse(message) {
-    if (readerBridge) {
-      try { readerBridge.postMessage(message); } catch (e) {}
-    }
-    try {
-      window.localStorage.setItem(READER_BRIDGE_RESPONSE_KEY, JSON.stringify(Object.assign({}, message, {
-        nonce: Date.now() + "_" + Math.random().toString(36).slice(2)
-      })));
-    } catch (e) {}
-  }
 
-  function handleReaderBridgeMessage(msg) {
-    if (!msg || typeof msg !== "object") return;
-    if (!readerBridgeReady) {
-      readerBridgeQueue.push(msg);
-      return;
-    }
-    if (msg.type === "get-library") {
-      sendReaderBridgeResponse({
-        type: "library",
-        requestId: msg.requestId,
-        titles: state.manhwas.map(function (m) {
-          var progress = Features.readingProgress(m);
-          return { id: String(m.id), title: String(m.title || ""), cover: String(m.coverUrl || ""),
-            chapter: Number(progress.chapter) || 0, status: String(m.status || "") };
-        })
-      });
-      return;
-    }
-    if (msg.type === "update-progress") {
-      var id = String(msg.trackerId || ""), chapter = Number(msg.chapter), m = findManhwa(id);
-      if (!m || !Number.isFinite(chapter) || chapter < 0 || chapter > 1000000) {
-        sendReaderBridgeResponse({ type: "progress-result", requestId: msg.requestId, ok: false });
-        return;
-      }
-      var progress = Features.readingProgress(m);
-      if (chapter > progress.chapter) {
-        progress.chapter = chapter; progress.updatedAt = Date.now();
-        m.reading = progress; m.updatedAt = Date.now(); save(); render();
-      }
-      sendReaderBridgeResponse({ type: "progress-result", requestId: msg.requestId, ok: true, chapter: progress.chapter });
-    }
-  }
-
-  function markReaderBridgeReady() {
-    readerBridgeReady = true;
-    var queued = readerBridgeQueue.splice(0);
-    queued.forEach(handleReaderBridgeMessage);
-  }
-
-  if ("BroadcastChannel" in window) {
-    try {
-      readerBridge = new BroadcastChannel("am-tracker-reader-v1");
-      readerBridge.onmessage = function (event) { handleReaderBridgeMessage(event.data || {}); };
-    } catch (error) { readerBridge = null; }
-  }
-  window.addEventListener("storage", function (event) {
-    if (event.key !== READER_BRIDGE_REQUEST_KEY || !event.newValue) return;
-    try { handleReaderBridgeMessage(JSON.parse(event.newValue)); } catch (e) {}
-  });
 })();

@@ -10,13 +10,10 @@ const config = fs.readFileSync(path.join(root, 'supabase-config.js'), 'utf8');
 const guide = fs.readFileSync(path.join(root, 'supabase/README.md'), 'utf8');
 const trackerHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const trackerSync = fs.readFileSync(path.join(root, 'sync.js'), 'utf8');
-const readerHtml = fs.readFileSync(path.join(root, 'reader/index.html'), 'utf8');
-const readerApp = fs.readFileSync(path.join(root, 'reader/app.js'), 'utf8');
-const readerSync = fs.readFileSync(path.join(root, 'reader/supabase-sync.js'), 'utf8');
 
-test('Supabase schema stores all Tracker and Reader data categories', () => {
+test('Supabase schema stores the Tracker data categories', () => {
   for (const kind of ['title', 'awards', 'progress', 'profile', 'activity_log',
-    'reader_title', 'reader_notification', 'settings', 'sync_meta']) {
+    'settings', 'sync_meta']) {
     assert.ok(sql.includes("'" + kind + "'"), 'missing kind: ' + kind);
   }
   assert.ok(sql.includes('primary key (user_id, kind, item_id)'));
@@ -74,7 +71,7 @@ test('Supabase browser config contains only the public project URL and publishab
 
 test('Setup guide documents Firebase JWT integration without exposing privileged keys', () => {
   assert.ok(guide.includes('existing Firebase Authentication account'));
-  assert.ok(guide.includes('shared switch in `supabase-config.js` is now enabled'));
+  assert.ok(guide.includes('shared Supabase configuration is enabled for AM-Tracker'));
   assert.ok(guide.includes('Do not disable Firebase'));
   assert.ok(guide.includes('custom claims'));
   assert.ok(guide.includes('Cloud Functions'));
@@ -82,15 +79,12 @@ test('Setup guide documents Firebase JWT integration without exposing privileged
   assert.ok(guide.includes('issuer'));
 });
 
-test('Both apps load the shared Supabase modules behind the enabled shared switch', () => {
+test('AM-Tracker loads its Supabase modules behind the enabled switch', () => {
   assert.ok(trackerHtml.indexOf('supabase-config.js') < trackerHtml.indexOf('sync.js'));
   assert.ok(trackerHtml.includes('supabase-auth.js'));
   assert.ok(trackerHtml.includes('supabase-remote.js'));
   assert.ok(trackerSync.includes('function supabaseEnabled()'));
   assert.ok(trackerSync.includes('return import(config.sdkUrl'));
   assert.ok(trackerSync.includes('The selected backend is explicit; never silently fall back.'));
-  assert.ok(readerHtml.includes('./supabase-sync.js'));
-  assert.ok(readerApp.includes('startReaderCloudSync();'));
-  assert.ok(readerSync.includes('config.enabled !== true'));
-  assert.ok(readerSync.includes('canSwitchAccount'));
+  assert.ok(!trackerHtml.includes('/reader/'));
 });
