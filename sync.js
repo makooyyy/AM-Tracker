@@ -807,10 +807,13 @@
     function loadSdk() {
       if (sdk) return Promise.resolve(sdk);
       if (sdkPromise) return sdkPromise;
+      // Firebase Auth remains the identity provider. Firestore is loaded only
+      // for the legacy backend; Supabase sessions do not need its SDK or database.
+      var useSupabase = supabaseEnabled();
       sdkPromise = Promise.all([
         import(CDN_BASE + "firebase-app.js"),
         import(CDN_BASE + "firebase-auth.js"),
-        import(CDN_BASE + "firebase-firestore.js")
+        useSupabase ? Promise.resolve(null) : import(CDN_BASE + "firebase-firestore.js")
       ]).then(function (mods) {
         var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
         var app = appMod.initializeApp(cfg);
@@ -820,9 +823,11 @@
           persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence],
           popupRedirectResolver: authMod.browserPopupRedirectResolver
         });
-        var db;
-        try { db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
-        catch (e) { db = fsMod.getFirestore(app); }
+        var db = null;
+        if (fsMod) {
+          try { db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
+          catch (e) { db = fsMod.getFirestore(app); }
+        }
         sdk = { appMod: appMod, authMod: authMod, fsMod: fsMod, app: app, auth: auth, db: db };
         authMod.onAuthStateChanged(auth, function (user) {
           (user ? attach(user) : detach()).catch(function () {});
