@@ -12,7 +12,7 @@
   var FIREBASE_VERSION = "12.3.0";
   var FIREBASE_CDN = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
 
-  async function check(options) {
+  async function createContext(options) {
     options = options || {};
     var config = options.supabaseConfig || root.AM_SUPABASE_CONFIG || {};
     var firebaseConfig = options.firebaseConfig || root.AM_FIREBASE_CONFIG || {};
@@ -43,19 +43,30 @@
       supabaseConfig: config,
       createSupabaseClient: supabaseModule.createClient
     });
-    var result = await authBridge.probeReadOnly(bridge.client, user.uid);
+    return { config: config, user: user, bridge: bridge, authBridge: authBridge };
+  }
+
+  async function check(options) {
+    var context = await createContext(options);
+    var result = await context.authBridge.probeReadOnly(context.bridge.client, context.user.uid);
     return Object.freeze({
-      ok: true,
-      backendEnabled: config.enabled === true,
-      identityMatched: result.uidMatched,
-      tableReadable: result.readable,
-      rowVisibilityConfirmed: result.rowVisibilityConfirmed,
-      visibleRows: result.visibleRows,
+      ok: true, backendEnabled: context.config.enabled === true,
+      identityMatched: result.uidMatched, tableReadable: result.readable,
+      rowVisibilityConfirmed: result.rowVisibilityConfirmed, visibleRows: result.visibleRows,
       message: result.rowVisibilityConfirmed
         ? "Supabase принял запрос, и найдена запись, доступная текущему Firebase UID. Данные не изменялись."
         : "Supabase принял read-only запрос к sync_items, ошибок схемы/API нет. Таблица пока не вернула строки; если она пуста, эта проверка не может отдельно подтвердить действие RLS для UID. Данные не изменялись."
     });
   }
 
-  return Object.freeze({ check: check });
+  async function checkWriteReadDelete(options) {
+    var context = await createContext(options);
+    var result = await context.authBridge.probeWriteReadDelete(context.bridge.client, context.user.uid);
+    return Object.freeze({
+      ok: true, inserted: result.inserted, readable: result.readable, deleted: result.deleted,
+      message: "Проверка записи, чтения и удаления прошла успешно. Временная тестовая запись удалена."
+    });
+  }
+
+  return Object.freeze({ check: check, checkWriteReadDelete: checkWriteReadDelete });
 });
