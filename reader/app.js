@@ -97,6 +97,7 @@
         if(t.trackerId&&t.trackerId!==trackerId)return;
         if(!t.trackerId){t.trackerId=trackerId;linked++;}
         if(chapter>Number(t.chapter||0)){t.chapter=chapter;updated++;}
+        else if(Number(t.chapter||0)>chapter){sendProgressToTracker(t);}
         if(!t.cover)t.cover=safeUrl(item.cover||"");
       });
       if(!save())throw new Error("Не удалось сохранить библиотеку Reader.");
