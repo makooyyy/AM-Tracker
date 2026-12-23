@@ -186,6 +186,9 @@
     var clock = cfg.clock || Date.now;
     var onState = cfg.onState || function () {};
     var running = null, again = false;
+    // A full local snapshot scan is needed initially and after a local save,
+    // not on every periodic pull or every keystroke-triggered notification.
+    var localChangesPending = true;
     var st = { phase: "idle", error: "", lastSync: meta.lastSync || 0 };
 
     function pendingCount() {
@@ -536,7 +539,10 @@
     }
 
     function runOnce() {
-      detect();
+      if (localChangesPending) {
+        detect();
+        localChangesPending = false;
+      }
       return remote.pull(meta.watermark > 0 ? Math.max(0, meta.watermark - PULL_OVERLAP_MS) : 0)
         .then(function (res) {
           applyDocs(res.docs);
@@ -571,6 +577,7 @@
 
     // The user wiped all data while signed in: wipe it everywhere.
     function markCleared() {
+      localChangesPending = true;
       meta.epoch = (meta.epoch === null ? 0 : meta.epoch) + 1;
       meta.progress = { h: null, dirty: true };
       meta.logs = {};
@@ -579,10 +586,9 @@
       return persist();
     }
 
-    // Called right after every local save so that "updatedAt" is the moment of the
-    // edit — an edit made offline days ago must not beat a newer edit from another
-    // device just because this device happened to sync later.
-    function noteChange() { detect(); }
+    // Called after local saves. Defer the full snapshot/hash pass until the
+    // debounced sync (or the next explicit sync) so rapid edits cause one scan.
+    function noteChange() { localChangesPending = true; }
 
     return { sync: sync, markCleared: markCleared, noteChange: noteChange, meta: meta, pendingCount: pendingCount };
   }
