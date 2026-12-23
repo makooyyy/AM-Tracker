@@ -785,6 +785,7 @@
     var status = {
       configured: !!(cfg.apiKey && cfg.projectId),
       signedIn: false, email: "", verified: true, hasPassword: true,
+      backend: root.AM_SUPABASE_CONFIG && root.AM_SUPABASE_CONFIG.enabled === true ? "supabase" : "firebase",
       phase: "idle", error: "", lastSync: 0, pending: 0
     };
 
@@ -845,13 +846,45 @@
         return attachAuthenticated(user);
       });
     }
+    function supabaseEnabled() {
+      return !!(root.AM_SUPABASE_CONFIG && root.AM_SUPABASE_CONFIG.enabled === true);
+    }
+
+    function resolveRemote(user) {
+      if (!supabaseEnabled()) {
+        return Promise.resolve({ backend: "firebase", remote: createFirebaseRemote(sdk, user.uid) });
+      }
+      var config = root.AM_SUPABASE_CONFIG || {};
+      if (!root.AMSupabaseAuth || !root.AMSupabaseRemote || !config.url || !config.publishableKey) {
+        return Promise.reject(new Error("Модули Supabase не загружены или публичная конфигурация неполная."));
+      }
+      return import(config.sdkUrl || "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm")
+        .then(function (module) {
+          if (!module || typeof module.createClient !== "function") {
+            throw new Error("Не удалось загрузить клиент Supabase.");
+          }
+          var authBridge = root.AMSupabaseAuth.createClient({
+            firebaseAuth: sdk.auth,
+            firebaseConfig: cfg,
+            supabaseConfig: config,
+            createSupabaseClient: module.createClient
+          });
+          return {
+            backend: "supabase",
+            remote: root.AMSupabaseRemote.create(authBridge.client, user.uid)
+          };
+        });
+    }
+
     function attachAuthenticated(user) {
       if (attachedUid === user.uid && engine) {
         update({ email: user.email || "", verified: !!user.emailVerified, hasPassword: hasPasswordLogin(user) });
         return Promise.resolve();
       }
       return Promise.resolve(host.loadMeta()).catch(function () { return null; }).then(function (stored) {
-        var valid = stored && stored.v === META_VERSION && stored.uid;
+        var backend = supabaseEnabled() ? "supabase" : "firebase";
+        var valid = stored && stored.v === META_VERSION && stored.uid &&
+          stored.uid === user.uid && (stored.backend || "firebase") === backend;
         if (valid && stored.uid !== user.uid) {
           var wipe = false;
           try {
@@ -864,19 +897,26 @@
           if (wipe) host.wipeLocal();
           valid = false;
         }
-        meta = valid && stored.uid === user.uid ? stored : freshMeta(user.uid, user.email);
+        meta = valid ? stored : freshMeta(user.uid, user.email);
         meta.email = user.email || "";
         meta.signedIn = true;
-        remote = createFirebaseRemote(sdk, user.uid);
-        engine = createEngine({
-          host: host, remote: remote, meta: meta,
-          saveMeta: function (m) { return host.saveMeta(m); },
-          onState: function (s) { update({ phase: s.phase, error: s.error, lastSync: s.lastSync, pending: s.pending }); }
-        });
-        attachedUid = user.uid;
-        update({ signedIn: true, email: user.email || "", verified: !!user.emailVerified, hasPassword: hasPasswordLogin(user), phase: "idle", error: "" });
-        return Promise.resolve(host.saveMeta(meta)).catch(function () {}).then(function () {
-          engine.sync(); // background; progress and errors are reported through status
+        meta.backend = backend;
+        return resolveRemote(user).then(function (selection) {
+          remote = selection.remote;
+          engine = createEngine({
+            host: host, remote: remote, meta: meta,
+            saveMeta: function (m) { return host.saveMeta(m); },
+            onState: function (s) { update({ phase: s.phase, error: s.error, lastSync: s.lastSync, pending: s.pending, backend: backend }); }
+          });
+          attachedUid = user.uid;
+          update({ signedIn: true, email: user.email || "", verified: !!user.emailVerified, hasPassword: hasPasswordLogin(user), backend: backend, phase: "idle", error: "" });
+          return Promise.resolve(host.saveMeta(meta)).catch(function () {}).then(function () {
+            engine.sync(); // The selected backend is explicit; never silently fall back.
+          });
+        }).catch(function (error) {
+          engine = null; remote = null; attachedUid = null;
+          update({ signedIn: true, backend: backend, phase: "error", error: friendlySyncError(error) });
+          throw error;
         });
       });
     }
@@ -892,7 +932,7 @@
         save = Promise.resolve(host.saveMeta(meta)).catch(function () {});
       }
       return save.then(function () {
-        update({ signedIn: false, email: "", verified: true, hasPassword: true, phase: "idle", error: "", pending: 0 });
+        update({ signedIn: false, email: "", verified: true, hasPassword: true, backend: supabaseEnabled() ? "supabase" : "firebase", phase: "idle", error: "", pending: 0 });
       });
     }
 
