@@ -78,4 +78,7 @@ test("startup defers changelog, optional artwork and Supabase-unused Firestore c
   assert.ok(install, "service-worker install handler is present");
   assert.match(install[0], /CORE_ASSETS\.map/);
   assert.doesNotMatch(install[0], /OPTIONAL_ASSETS/);
+  assert.match(sw, /type === "CACHE_OPTIONAL_ASSETS"/);
+  assert.match(sw, /OPTIONAL_ASSETS\.slice\(index, index \+ 6\)/);
+  assert.match(app, /type:'CACHE_OPTIONAL_ASSETS'/);
 });
