@@ -22,9 +22,15 @@ body{background:var(--bg)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:360px){.title-grid{grid-template-columns:1fr 1fr}.card-actions{grid-template-columns:1fr 1fr}}
 h1,h2,h3,.stat-card strong{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.02em}
-.welcome{display:none}
-.services{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
-.service{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:120px;padding:14px;border-radius:var(--radius);background:var(--accent2);color:#fff}
-.service+.service{background:var(--panel2)}
-.service strong{font-size:20px}.service span{font-size:12px}
 .progress-track{display:none}
+h1,h2,h3,.stat-card strong{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.02em}
+.account{display:flex;align-items:center;gap:12px;margin:14px 0}
+.account-face{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--accent2);color:#fff;font-weight:800}
+.account strong{display:block;font-size:18px}.account small{color:var(--muted)}
+.account a{margin-left:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.home-title{font-size:18px;margin:22px 0 10px}
+.services{display:grid;gap:10px}
+.service{display:flex;align-items:center;gap:16px;padding:18px;border-radius:18px;color:#fff}
+.service.senkuro{background:#5b3fd1}.service.remanga{background:#b9364a}
+.service b{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#ffffff24;font-size:26px}
+.service strong{display:block;font-size:22px}.service small{opacity:.85}

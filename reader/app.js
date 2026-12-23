@@ -71,6 +71,15 @@
     }).catch(function(){status.textContent="Не удалось прочитать библиотеку AM-Tracker.";});
   }
 
+  function showAccount(){
+    var K="manhwa-tracker:profile:v1";
+    function show(p){var n=p&&typeof p.n==="string"&&p.n.trim();if(n){$("account-name").textContent=n;$("account-face").textContent=initials(n);}}
+    try{show(JSON.parse(localStorage.getItem(K)||"null"));}catch(e){}
+    var req=indexedDB.open("manhwa-tracker-db");
+    req.onupgradeneeded=function(){req.transaction.abort();};
+    req.onsuccess=function(){var db=req.result;try{var g=db.transaction("kv").objectStore("kv").get(K);g.onsuccess=function(){show(g.result);db.close();};}catch(e){db.close();}};
+  }
+  showAccount();
   document.addEventListener("click",function(event){var page=event.target.closest("[data-page]");if(page){go(page.dataset.page);return;}var action=event.target.closest("[data-action]");if(action){handleAction(action);return;}if(event.target.closest("[data-close-dialog]"))$("title-dialog").close();});
   $("title-form").addEventListener("submit",saveForm);$("delete-title-button").addEventListener("click",deleteCurrentTitle);$("search-input").addEventListener("input",renderLibrary);$("status-filter").addEventListener("change",renderLibrary);$("source-filter").addEventListener("change",renderLibrary);$("export-button").addEventListener("click",exportData);$("connect-tracker-button").addEventListener("click",connectTracker);$("import-file").addEventListener("change",function(e){importData(e.target.files&&e.target.files[0]);e.target.value="";});
   $("title-dialog").addEventListener("click",function(e){if(e.target===$("title-dialog"))$("title-dialog").close();});
