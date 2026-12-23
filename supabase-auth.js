@@ -51,6 +51,41 @@
     return claims;
   }
 
+  async function probeReadOnly(client, uid) {
+    if (typeof uid !== "string" || !uid) throw new TypeError("A signed-in Firebase UID is required.");
+    if (!client || typeof client.from !== "function") throw new TypeError("A Supabase client is required.");
+    var result = await client.from("sync_items")
+      .select("kind,item_id,deleted,updated_at")
+      .eq("user_id", uid)
+      .limit(1);
+    if (result && result.error) {
+      var error = result.error;
+      var code = String(error.code || "");
+      var status = Number(error.status || error.statusCode || 0);
+      var category = code === "42P01" || code === "PGRST205"
+        ? "schema"
+        : code === "42501" || code === "PGRST301" || status === 401 || status === 403
+          ? "authorization" : "connection";
+      var message = category === "schema"
+        ? "Таблица sync_items или нужные столбцы не найдены. Проверь SQL-миграцию."
+        : category === "authorization"
+          ? "Supabase отклонил чтение. Проверь Firebase Third-Party Auth и политики RLS."
+          : "Не удалось выполнить проверку Supabase. Проверь проект и сетевое соединение.";
+      var failure = new Error(message);
+      failure.code = code || "SUPABASE_READ_FAILED";
+      failure.category = category;
+      throw failure;
+    }
+    return Object.freeze({
+      ok: true,
+      table: "sync_items",
+      uidMatched: true,
+      readable: true,
+      visibleRows: result && Array.isArray(result.data) ? result.data.length : 0,
+      rowVisibilityConfirmed: !!(result && Array.isArray(result.data) && result.data.length)
+    });
+  }
+
   function createClient(options) {
     options = options || {};
     var auth = options.firebaseAuth;
@@ -79,6 +114,7 @@
 
   return Object.freeze({
     createClient: createClient,
+    probeReadOnly: probeReadOnly,
     decodePayload: decodePayload,
     validateFirebaseToken: validateFirebaseToken
   });
