@@ -29,6 +29,11 @@
   var applyingRemote = false; // true while cloud changes are being written into state (must not trigger a sync)
   // Optional cross-tab reader integration; declared before save() so test and non-reader contexts are safe.
   var readerBridge = null;
+  var readerBridgeReady = false;
+  var readerBridgeQueue = [];
+  var READER_BRIDGE_REQUEST_KEY = "am-reader:bridge:request:v1";
+  var READER_BRIDGE_RESPONSE_KEY = "am-reader:bridge:response:v1";
+  var READER_BRIDGE_PROGRESS_KEY = "am-reader:bridge:progress:v1";
   var SYNC_META_KEY = "manhwa-tracker:sync:v1";
   var SHOP_STORAGE_KEY = "manhwa-tracker:shop:v1";
   var SHOP_CART_STORAGE_KEY = "manhwa-tracker:shop-cart:v1";
@@ -1827,11 +1832,13 @@
 
     updateGoals();
     syncPing();
-    if (readerBridge) {
-      readerBridge.postMessage({ type: "progress-changed", titles: state.manhwas.map(function (m) {
+    if (!testProfile) {
+      var readerProgressMessage = { type: "progress-changed", titles: state.manhwas.map(function (m) {
         var progress = Features.readingProgress(m);
         return { id: String(m.id), title: String(m.title || ""), chapter: Number(progress.chapter) || 0 };
-      }) });
+      }), nonce: Date.now() + "_" + Math.random().toString(36).slice(2) };
+      if (readerBridge) readerBridge.postMessage(readerProgressMessage);
+      try { window.localStorage.setItem(READER_BRIDGE_PROGRESS_KEY, JSON.stringify(readerProgressMessage)); } catch (e) {}
     }
   }
 
@@ -9805,6 +9812,7 @@
       }
       render();
     }).catch(function () { render(); }).then(function () {
+      markReaderBridgeReady();
       if(!state.accountSettings)maybeShowWinterAdventPrompt();
       checkChapterUpdates();
       window.setInterval(updateReminderBadge,60000);
@@ -9829,6 +9837,7 @@
     window.addEventListener('pagehide',function(){document.getElementById('app').style.visibility='hidden';});
     window.addEventListener('pageshow',function(event){if(event.persisted)window.location.reload();});
     function showLogin(message){
+      markReaderBridgeReady();
       renderTestLogin(false,message);
       document.dispatchEvent(new Event('am-tracker:ready'));
     }
@@ -9859,39 +9868,67 @@
     });
   }
 
-  // Same-origin bridge for AM - Reader. It only exchanges title IDs and
-  // reading progress; authentication and cloud writes remain inside AM-Tracker.
+  // Same-origin bridge for AM - Reader. BroadcastChannel is primary;
+  // localStorage storage events provide a fallback for browsers/PWA contexts
+  // where BroadcastChannel messages are not delivered between tabs.
+  function sendReaderBridgeResponse(message) {
+    if (readerBridge) {
+      try { readerBridge.postMessage(message); } catch (e) {}
+    }
+    try {
+      window.localStorage.setItem(READER_BRIDGE_RESPONSE_KEY, JSON.stringify(Object.assign({}, message, {
+        nonce: Date.now() + "_" + Math.random().toString(36).slice(2)
+      })));
+    } catch (e) {}
+  }
+
+  function handleReaderBridgeMessage(msg) {
+    if (!msg || typeof msg !== "object") return;
+    if (!readerBridgeReady) {
+      readerBridgeQueue.push(msg);
+      return;
+    }
+    if (msg.type === "get-library") {
+      sendReaderBridgeResponse({
+        type: "library",
+        requestId: msg.requestId,
+        titles: state.manhwas.map(function (m) {
+          var progress = Features.readingProgress(m);
+          return { id: String(m.id), title: String(m.title || ""), cover: String(m.coverUrl || ""),
+            chapter: Number(progress.chapter) || 0, status: String(m.status || "") };
+        })
+      });
+      return;
+    }
+    if (msg.type === "update-progress") {
+      var id = String(msg.trackerId || ""), chapter = Number(msg.chapter), m = findManhwa(id);
+      if (!m || !Number.isFinite(chapter) || chapter < 0 || chapter > 1000000) {
+        sendReaderBridgeResponse({ type: "progress-result", requestId: msg.requestId, ok: false });
+        return;
+      }
+      var progress = Features.readingProgress(m);
+      if (chapter > progress.chapter) {
+        progress.chapter = chapter; progress.updatedAt = Date.now();
+        m.reading = progress; m.updatedAt = Date.now(); save(); render();
+      }
+      sendReaderBridgeResponse({ type: "progress-result", requestId: msg.requestId, ok: true, chapter: progress.chapter });
+    }
+  }
+
+  function markReaderBridgeReady() {
+    readerBridgeReady = true;
+    var queued = readerBridgeQueue.splice(0);
+    queued.forEach(handleReaderBridgeMessage);
+  }
+
   if ("BroadcastChannel" in window) {
     try {
       readerBridge = new BroadcastChannel("am-tracker-reader-v1");
-      readerBridge.onmessage = function (event) {
-        var msg = event.data || {};
-        if (msg.type === "get-library") {
-          readerBridge.postMessage({
-            type: "library",
-            requestId: msg.requestId,
-            titles: state.manhwas.map(function (m) {
-              var progress = Features.readingProgress(m);
-              return { id: String(m.id), title: String(m.title || ""), cover: String(m.coverUrl || ""),
-                chapter: Number(progress.chapter) || 0, status: String(m.status || "") };
-            })
-          });
-          return;
-        }
-        if (msg.type === "update-progress") {
-          var id = String(msg.trackerId || ""), chapter = Number(msg.chapter), m = findManhwa(id);
-          if (!m || !Number.isFinite(chapter) || chapter < 0 || chapter > 1000000) {
-            readerBridge.postMessage({ type: "progress-result", requestId: msg.requestId, ok: false });
-            return;
-          }
-          var progress = Features.readingProgress(m);
-          if (chapter > progress.chapter) {
-            progress.chapter = chapter; progress.updatedAt = Date.now();
-            m.reading = progress; m.updatedAt = Date.now(); save(); render();
-          }
-          readerBridge.postMessage({ type: "progress-result", requestId: msg.requestId, ok: true, chapter: progress.chapter });
-        }
-      };
-    } catch (error) { /* Optional integration. */ }
+      readerBridge.onmessage = function (event) { handleReaderBridgeMessage(event.data || {}); };
+    } catch (error) { readerBridge = null; }
   }
+  window.addEventListener("storage", function (event) {
+    if (event.key !== READER_BRIDGE_REQUEST_KEY || !event.newValue) return;
+    try { handleReaderBridgeMessage(JSON.parse(event.newValue)); } catch (e) {}
+  });
 })();
