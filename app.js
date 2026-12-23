@@ -7336,10 +7336,15 @@
   }
 
   /* ---------- tabbar ---------- */
+  // Нажатие пальцем открывает читалку; программные переходы в каталог работают как раньше
+  if(document.addEventListener)document.addEventListener('click',function(e){
+    if(!e.isTrusted||!e.target.closest||!e.target.closest('.mt-tabbar [data-tab="catalog"]'))return;
+    e.preventDefault();e.stopImmediatePropagation();location.href='./reader/';
+  },true);
   function renderTabbar() {
     var tabs = [
       ["library", "Библиотека", ICON_BOOK],
-      ["catalog", "Каталог", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>'],
+      ["catalog", "Читалка", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5Zm0 0v14"/></svg>'],
       ['journey', 'Прогресс', winterAppearance()?winterIcon('progress'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.1 5.4 5.4 2.1-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/><path d="M19 3v3M17.5 4.5h3M5 17v3M3.5 18.5h3"/></svg>'],
       ["awards", "Премия", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 13v5m-4 3h8m-6-3h4v3h-4z"/></svg>'],
       ["profile", "Профиль", ICON_USER]
