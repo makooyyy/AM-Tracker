@@ -664,6 +664,7 @@
   ];
 
   // The list of releases lives in changelog.js (newest first).
+  var CURRENT_CHANGELOG_VERSION = "152";
   var CHANGELOG = window.AM_CHANGELOG || [];
   var changelogLoadPromise = null;
 
@@ -682,6 +683,7 @@
       };
       script.onerror = function () {
         CHANGELOG = [];
+        window.AM_CHANGELOG = [];
         resolve();
       };
       document.head.appendChild(script);
@@ -2763,7 +2765,7 @@
   function unseenNotificationCount() {
     return buildNotifications().filter(function (n) { return !notifState.seen[n.id]; }).length;
   }
-  function hasUnseenChangelog() { return CHANGELOG.length > 0 && CHANGELOG[0].version !== state.changelogSeenVersion; }
+  function hasUnseenChangelog() { return CURRENT_CHANGELOG_VERSION !== state.changelogSeenVersion; }
   function bellHasBadge() { return hasUnseenChangelog() || unseenNotificationCount() > 0; }
   function markChangelogSeen() {
     if (hasUnseenChangelog()) {
