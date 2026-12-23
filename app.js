@@ -1469,7 +1469,11 @@
     if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
 
     var m = {};
-    Object.keys(raw).forEach(function (k) { m[k] = raw[k]; });
+    // Never let imported object keys alter the prototype of the sanitized record.
+    Object.keys(raw).forEach(function (k) {
+      if (k === "__proto__" || k === "prototype" || k === "constructor") return;
+      m[k] = raw[k];
+    });
 
     var id = (typeof raw.id === "string" || typeof raw.id === "number") ? String(raw.id) : "";
     if (!id || usedIds[id]) id = uid();
@@ -1559,10 +1563,12 @@
     var out = {};
     if (!isPlainObject(obj)) return out;
     Object.keys(obj).forEach(function (month) {
+      if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
       var inner = obj[month];
       if (!isPlainObject(inner)) return;
       out[month] = {};
       Object.keys(inner).forEach(function (cat) {
+        if (AWARD_CATEGORY_KEYS.indexOf(cat) === -1) return;
         if (valueOk(inner[cat])) out[month][cat] = inner[cat];
       });
     });
@@ -9561,7 +9567,7 @@
               if (hasShopCart) { state.shopCart=shopCart; saveShopCart(); }
               if (hasUiBackup) { uiSettings=uiBackup; applyUiSettings(); persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){}); }
               if (hasRecentOpenedBackup) {
-                state.recentOpened={};
+                state.recentOpened=Object.create(null);
                 Object.keys(recentOpenedBackup).slice(0,5000).forEach(function(id){
                   var stamp=Number(recentOpenedBackup[id]);
                   if (manhwas.some(function(m){return String(m.id)===String(id);})&&Number.isFinite(stamp)&&stamp>0)state.recentOpened[id]=stamp;
@@ -9570,7 +9576,7 @@
               }
               if (hasNotificationBackup) {
                 function cleanNoticeMap(map){
-                  var out={};if(!isPlainObject(map))return out;
+                  var out=Object.create(null);if(!isPlainObject(map))return out;
                   Object.keys(map).slice(0,200).forEach(function(key){var value=Number(map[key]);if(key.length<=160&&Number.isFinite(value)&&value>0)out[key]=value;});
                   return out;
                 }
