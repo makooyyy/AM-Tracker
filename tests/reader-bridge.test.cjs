@@ -38,3 +38,15 @@ test('Reader provides a persistent notification center and optional browser noti
   assert.ok(reader.includes('Ошибка синхронизации'));
   assert.ok(theme.includes('.notification-panel'));
 });
+
+
+test('Tracker bridge has a localStorage fallback and waits until Tracker data is ready', () => {
+  assert.ok(tracker.includes('READER_BRIDGE_REQUEST_KEY'));
+  assert.ok(tracker.includes('window.addEventListener("storage"'));
+  assert.ok(tracker.includes('markReaderBridgeReady();'));
+  assert.ok(tracker.includes('READER_BRIDGE_PROGRESS_KEY'));
+  assert.ok(reader.includes('TRACKER_BRIDGE_REQUEST_KEY'));
+  assert.ok(reader.includes('TRACKER_BRIDGE_RESPONSE_KEY'));
+  assert.ok(reader.includes('TRACKER_BRIDGE_PROGRESS_KEY'));
+  assert.ok(reader.includes('12000'));
+});
