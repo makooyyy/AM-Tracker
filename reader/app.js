@@ -172,6 +172,23 @@
         }
       }
     });
+    var checkButton=$("cloud-sync-check"),checkStatus=$("cloud-sync-check-status");
+    if(checkButton)checkButton.addEventListener("click",async function(){
+      checkButton.disabled=true;
+      checkButton.textContent="Проверяем только чтение…";
+      if(checkStatus)checkStatus.textContent="Проверяем Firebase-вход и доступ к sync_items. Запись и удаление не выполняются.";
+      try{
+        var result=await window.AMSupabaseDiagnostics.check();
+        if(checkStatus)checkStatus.textContent=result.message+" Облачная синхронизация остаётся выключенной.";
+        notify("Проверка Supabase завершена",result.message,"success");
+      }catch(error){
+        if(checkStatus)checkStatus.textContent=error.message||"Проверка не пройдена. Данные не изменялись.";
+        notify("Проверка Supabase не пройдена",error.message||"Данные не изменялись.","warning");
+      }finally{
+        checkButton.disabled=false;
+        checkButton.textContent="Повторить проверку (только чтение)";
+      }
+    });
     if(button)button.addEventListener("click",function(){if(cloudSync)cloudSync.syncNow().catch(function(error){notify("Ошибка облачной синхронизации",error.message||"Не удалось синхронизировать Reader.","error");});});
     cloudSync.start();
   }
