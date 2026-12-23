@@ -49,6 +49,7 @@
   }
 
   function encode(kind, record, uid) {
+    assertUid(uid);
     assertKind(kind);
     if (!record || record.id === undefined || record.id === null || String(record.id) === "") {
       throw new TypeError("A Reader record ID is required.");
