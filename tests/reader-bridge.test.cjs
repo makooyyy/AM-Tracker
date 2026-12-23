@@ -76,4 +76,5 @@ test('Reader import maps statuses and skips ambiguous Tracker title matches', ()
   assert.ok(tracker.includes("paused: 'dropped'"));
   assert.match(tracker, /if \(matches\.length > 1\) return;/);
   assert.ok(tracker.includes('var readerStatus = readerToTrackerStatus[t.status]'));
+  assert.ok(tracker.includes('var m = t.trackerId ? findManhwa(String(t.trackerId)) : null'));
 });
