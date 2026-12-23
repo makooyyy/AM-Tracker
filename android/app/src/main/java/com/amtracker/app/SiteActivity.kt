@@ -15,7 +15,12 @@ import org.json.JSONArray
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.LinearLayout
+import android.graphics.Color
+import android.view.Gravity
+import android.view.MotionEvent
+import android.widget.FrameLayout
+import android.widget.TextView
+import kotlin.math.abs
 import org.json.JSONObject
 import org.json.JSONTokener
 
@@ -39,12 +44,21 @@ class SiteActivity : ComponentActivity() {
         if (!allowed(Uri.parse(web.url.orEmpty()))) return
         web.evaluateJavascript("(function(){var r=window.__amSync||null;window.__amSync=null;return r})()") { raw ->
             val json = JSONTokener(raw).nextValue() as? String ?: return@evaluateJavascript
-            val list = JSONArray(json)
+            val payload = JSONObject(json)
+            val list = payload.getJSONArray("list")
+            val source = if (isSenkuro()) "senkuro" else "remanga"
+            val key = "seen_${source}_${payload.optString("user")}"
+            val prefs = getSharedPreferences("bookmarks", MODE_PRIVATE)
+            // Первый заход: запоминаем уже имеющиеся закладки и не переносим их
+            if (!prefs.contains(key)) {
+                prefs.edit().putStringSet(key, (0 until list.length()).map { list.getJSONObject(it).getString("url") }.toSet()).apply()
+            }
+            val seen = prefs.getStringSet(key, emptySet()).orEmpty()
             for (i in 0 until list.length()) {
                 val item = list.getJSONObject(i)
                 val name = item.getString("name")
                 found[name.lowercase()] = JSONObject().put("name", name).put("url", item.getString("url"))
-                    .put("source", if (isSenkuro()) "senkuro" else "remanga").put("chapter", maxOf(item.getDouble("chapter"), found[name.lowercase()]?.optDouble("chapter") ?: 0.0)).put("add", true)
+                    .put("source", source).put("key", key).put("alt", item.optJSONArray("alt") ?: JSONArray()).put("chapter", maxOf(item.getDouble("chapter"), found[name.lowercase()]?.optDouble("chapter") ?: 0.0)).put("add", item.getString("url") !in seen)
                     .put("cover", item.optString("cover")).put("status", item.optString("status"))
             }
         }
@@ -101,7 +115,21 @@ class SiteActivity : ComponentActivity() {
         super.onPause()
     }
 
+    // Последняя проверка перед выходом, чтобы не потерять только что добавленную закладку
+    private var leaving = false
+    private fun leave() {
+        if (leaving) return
+        leaving = true
+        ticks = 0
+        web.evaluateJavascript(script(), null)
+        timer.postDelayed({ syncBookmarks(); timer.postDelayed({ finish() }, 300) }, 2000)
+    }
+
     override fun finish() {
+        val prefs = getSharedPreferences("bookmarks", MODE_PRIVATE)
+        found.values.filter { it.has("key") && it.optBoolean("add") }.groupBy { it.getString("key") }.forEach { (key, items) ->
+            prefs.edit().putStringSet(key, prefs.getStringSet(key, emptySet()).orEmpty() + items.map { it.getString("url") }).apply()
+        }
         if (found.isNotEmpty()) {
             setResult(RESULT_OK, Intent().putExtra("title", JSONArray(found.values).toString()))
         }
@@ -158,14 +186,33 @@ class SiteActivity : ComponentActivity() {
 
             override fun onCloseWindow(window: WebView) { popup?.dismiss() }
         }
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        // Маленькая кнопка «в читалку»: полупрозрачная, её можно сдвинуть вверх или вниз
+        val size = (40 * resources.displayMetrics.density).toInt()
+        val home = TextView(this).apply {
+            text = "⌂"; textSize = 20f; gravity = Gravity.CENTER; alpha = 0.55f
+            contentDescription = "Вернуться в читалку"
+            setTextColor(Color.WHITE); setBackgroundColor(Color.rgb(16, 26, 40))
+            setOnClickListener { leave() }
+        }
+        var startY = 0f
+        var offset = 0f
+        var moved = false
+        home.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> { startY = e.rawY; offset = v.translationY; moved = false }
+                MotionEvent.ACTION_MOVE -> if (abs(e.rawY - startY) > size / 4) { moved = true; v.translationY = offset + e.rawY - startY }
+                MotionEvent.ACTION_UP -> if (!moved) v.performClick()
+            }
+            true
+        }
+        setContentView(FrameLayout(this).apply {
             fitsSystemWindows = true
-            addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(web, FrameLayout.LayoutParams(-1, -1))
+            addView(home, FrameLayout.LayoutParams(size, size, Gravity.START or Gravity.CENTER_VERTICAL))
         })
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finish()
+                if (web.canGoBack()) web.goBack() else leave()
             }
         })
         web.loadUrl(start.toString())
