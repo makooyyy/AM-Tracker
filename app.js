@@ -9903,7 +9903,15 @@
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("service-worker.js").then(function(reg){
         function check(){if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker=reg.waiting;patchUpdateNotice();}}
-        check();reg.addEventListener('updatefound',function(){var worker=reg.installing;if(worker)worker.addEventListener('statechange',check);});
+        function warmOptionalAssets(){
+          var worker=navigator.serviceWorker.controller||reg.active;
+          if(worker&&worker.state==='activated')worker.postMessage({type:'CACHE_OPTIONAL_ASSETS'});
+        }
+        check();
+        navigator.serviceWorker.addEventListener('controllerchange',warmOptionalAssets);
+        if(window.requestIdleCallback)window.requestIdleCallback(warmOptionalAssets,{timeout:8000});
+        else setTimeout(warmOptionalAssets,5000);
+        reg.addEventListener('updatefound',function(){var worker=reg.installing;if(worker)worker.addEventListener('statechange',check);});
         document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){});});
       }).catch(function () {});
     });
