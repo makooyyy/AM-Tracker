@@ -80,7 +80,7 @@
     trackerRequest("get-library").then(function(response){
       if(!Array.isArray(response.titles))throw new Error("AM-Tracker вернул некорректную библиотеку.");
       var remote=response.titles,added=0,updated=0,linked=0;
-      function norm(value){return String(value||"").trim().toLocaleLowerCase().replace(/\\s+/g," ");}
+      function norm(value){return String(value||"").trim().toLocaleLowerCase().replace(/\s+/g," ");}
       var counts={};
       remote.forEach(function(item){var key=norm(item.title);counts[key]=(counts[key]||0)+1;});
       remote.forEach(function(item){
