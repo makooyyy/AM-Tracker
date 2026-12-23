@@ -22,6 +22,12 @@ The repository contains two adapters: `supabase-remote.js` for the existing Trac
 
 The `updated_at` trigger is required because the sync engine uses the database timestamp as its incremental-pull watermark. It is included in both SQL setup paths; the regression suite checks that both SQL functions use valid dollar-quoted bodies.
 
+## Read-only connection check
+
+Both apps expose a manual check in their account/sync screens. SDKs load only after the user presses the button. The check validates the current Firebase token's project, UID and expiry, then performs one SELECT against `sync_items` filtered to that UID. It does not subscribe to Realtime, change the feature flag, or insert/update/delete rows.
+
+A successful empty result confirms the API/schema query was accepted, but cannot independently prove that RLS exposes rows when the table is empty. A visible row confirms row visibility for that UID.
+
 ## Current migration status
 
 The app integration is present but disabled by default in `supabase-config.js` (`enabled: false`). With this setting, Tracker continues using Firebase/Firestore and Reader remains local-first; no Supabase SDK is downloaded and no Supabase request or write is made. Do not set `enabled: true` yet: the database migration, Firebase Third-Party Auth configuration, a verified backup, a read-only connection test, and a controlled initial data migration still need to be completed. Do not disable Firebase or delete Firestore.
