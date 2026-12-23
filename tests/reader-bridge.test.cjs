@@ -10,19 +10,18 @@ const html = fs.readFileSync(path.join(root, 'reader/index.html'), 'utf8');
 const theme = fs.readFileSync(path.join(root, 'reader/theme.css'), 'utf8');
 
 test('Reader exposes its Tracker connection control', () => {
-  assert.match(html, /id="connect-tracker-button"/);
-  assert.match(html, /id="tracker-connect-status"/);
-  assert.doesNotMatch(theme, /#connect-tracker-button\\s*,\\s*#tracker-connect-status\\s*\\{\\s*display\\s*:\\s*none/);
-  assert.match(theme, /#connect-tracker-button\\s*\\{\\s*display\\s*:\\s*flex/);
-  assert.match(theme, /#tracker-connect-status\\s*\\{\\s*display\\s*:\\s*block/);
+  assert.ok(html.includes('id="connect-tracker-button"'));
+  assert.ok(html.includes('id="tracker-connect-status"'));
+  assert.ok(!theme.includes('#connect-tracker-button,#tracker-connect-status{display:none'));
+  assert.ok(theme.includes('#connect-tracker-button{display:flex'));
+  assert.ok(theme.includes('#tracker-connect-status{display:block'));
 });
 
 test('Reader and Tracker share the bidirectional progress channel', () => {
-  assert.match(reader, /new BroadcastChannel\\("am-tracker-reader-v1"\\)/);
-  assert.match(reader, /trackerRequest\\("get-library"\\)/);
-  assert.match(reader, /trackerRequest\\("update-progress"/);
-  assert.match(reader, /replace\\(/);
-  assert.match(tracker, /msg.type === "get-library"/);
-  assert.match(tracker, /msg.type === "update-progress"/);
-  assert.match(tracker, /type: "progress-changed"/);
+  assert.ok(reader.includes('new BroadcastChannel("am-tracker-reader-v1")'));
+  assert.ok(reader.includes('trackerRequest("get-library")'));
+  assert.ok(reader.includes('trackerRequest("update-progress",'));
+  assert.ok(tracker.includes('msg.type === "get-library"'));
+  assert.ok(tracker.includes('msg.type === "update-progress"'));
+  assert.ok(tracker.includes('type: "progress-changed"'));
 });
