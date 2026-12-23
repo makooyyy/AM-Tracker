@@ -883,9 +883,8 @@
       }
       return Promise.resolve(host.loadMeta()).catch(function () { return null; }).then(function (stored) {
         var backend = supabaseEnabled() ? "supabase" : "firebase";
-        var valid = stored && stored.v === META_VERSION && stored.uid &&
-          stored.uid === user.uid && (stored.backend || "firebase") === backend;
-        if (valid && stored.uid !== user.uid) {
+        var hasStoredAccount = stored && stored.v === META_VERSION && stored.uid;
+        if (hasStoredAccount && stored.uid !== user.uid) {
           var wipe = false;
           try {
             wipe = root.confirm(
@@ -895,8 +894,9 @@
             );
           } catch (e) {}
           if (wipe) host.wipeLocal();
-          valid = false;
+          hasStoredAccount = false;
         }
+        var valid = !!(hasStoredAccount && (stored.backend || "firebase") === backend);
         meta = valid ? stored : freshMeta(user.uid, user.email);
         meta.email = user.email || "";
         meta.signedIn = true;
