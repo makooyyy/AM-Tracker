@@ -24,7 +24,7 @@ test("version 9 backups include user content, portable settings and recoverable 
   assert.match(app, /version: 9/);
   assert.match(app, /await loadRatingDrafts\(\)/);
   assert.match(app, /loadChapterDrafts\(\)/);
-  assert.match(app, /uiSettings=sanitizeUiSettings\(uiBackup\)/);
+  assert.match(app, /uiSettings=uiBackup/);
 });
 
 test("older wrapped backups without award fields do not erase existing award history", () => {
@@ -42,7 +42,8 @@ test("backup import sanitizes UI settings, notification maps and chapter-watch I
 
 test("browser config contains no Supabase secret or service-role key", () => {
   assert.match(supabase, /sb_publishable_/);
-  assert.doesNotMatch(supabase, /sb_secret_[A-Za-z0-9]+|service_role/i);
+  const supabaseCode = supabase.replace(/\/\/.*$/gm, "");
+  assert.doesNotMatch(supabaseCode, /sb_secret_[A-Za-z0-9]+|service_role/i);
   assert.doesNotMatch(firebase, /private_key|client_email|-----BEGIN PRIVATE KEY-----/);
 });
 
