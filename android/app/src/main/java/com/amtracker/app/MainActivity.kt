@@ -469,11 +469,13 @@ class MainActivity : ComponentActivity() {
     private fun saveFromSite(json: String) {
         if (!trusted(Uri.parse(web.url ?: return))) return
         web.evaluateJavascript("""(function(n){
-            var K='am-reader:library:v1',a=JSON.parse(localStorage.getItem(K)||'[]');
-            var t=a.find(function(x){return x.name.trim().toLowerCase()===n.name.toLowerCase()});
-            if(!t){t={id:'r_'+Date.now().toString(36),name:n.name,status:'reading',chapter:0,cover:''};a.push(t)}
-            t.source=n.source;t.url=n.url;t.chapter=Math.max(Number(t.chapter)||0,n.chapter);t.updatedAt=Date.now();
-            localStorage.setItem(K,JSON.stringify(a));location.reload();
+            var K='am-reader:library:v1',a=JSON.parse(localStorage.getItem(K)||'[]'),changed=false;
+            n.forEach(function(x){
+                var t=a.find(function(y){return (x.add&&y.url===x.url)||y.name.trim().toLowerCase()===x.name.toLowerCase()});
+                if(!t){if(!x.add)return;t={id:'r_'+Date.now().toString(36)+a.length,name:x.name,status:'reading',chapter:0,cover:''};a.push(t)}
+                if(x.status)t.status=x.status;if(x.cover&&!t.cover)t.cover=x.cover;t.source=x.source;t.url=x.url;t.chapter=Math.max(Number(t.chapter)||0,x.chapter);t.updatedAt=Date.now();changed=true;
+            });
+            if(changed){localStorage.setItem(K,JSON.stringify(a));location.reload();}
         })($json)""", null)
     }
 
