@@ -37,6 +37,42 @@ test('Supabase Realtime publication is configured idempotently', () => {
   assert.ok(sql.includes('alter publication supabase_realtime add table public.sync_items'));
   assert.ok(sql.includes('create trigger sync_items_set_updated_at'));
   assert.ok(migration.includes('create trigger sync_items_set_updated_at'));
+  assert.ok(sql.includes('as $body
+});
+
+test('Supabase browser config contains only the public project URL and publishable key', () => {
+  assert.ok(config.includes('https://gdplsxdbtfsscjaufglw.supabase.co'));
+  assert.ok(config.includes('sb_publishable_'));
+  assert.ok(config.includes('Object.freeze({'));
+  assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
+  assert.ok(!/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/.test(config));
+});
+
+test('Setup guide keeps Firebase as identity provider and data source during preparation', () => {
+  assert.ok(guide.includes('existing Firebase Authentication account'));
+  assert.ok(guide.includes('does not switch either app'));
+  assert.ok(guide.includes('Do not disable Firebase'));
+});
+));
+  assert.ok(sql.includes('$body$;'));
+  assert.ok(migration.includes('as $body
+});
+
+test('Supabase browser config contains only the public project URL and publishable key', () => {
+  assert.ok(config.includes('https://gdplsxdbtfsscjaufglw.supabase.co'));
+  assert.ok(config.includes('sb_publishable_'));
+  assert.ok(config.includes('Object.freeze({'));
+  assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
+  assert.ok(!/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/.test(config));
+});
+
+test('Setup guide keeps Firebase as identity provider and data source during preparation', () => {
+  assert.ok(guide.includes('existing Firebase Authentication account'));
+  assert.ok(guide.includes('does not switch either app'));
+  assert.ok(guide.includes('Do not disable Firebase'));
+});
+));
+  assert.ok(migration.includes('$body$;'));
 });
 
 test('Supabase browser config contains only the public project URL and publishable key', () => {
