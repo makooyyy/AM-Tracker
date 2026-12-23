@@ -50,3 +50,22 @@ test('Tracker bridge has a localStorage fallback and waits until Tracker data is
   assert.ok(reader.includes('TRACKER_BRIDGE_PROGRESS_KEY'));
   assert.ok(reader.includes('12000'));
 });
+
+
+test('Reader v2 backup includes library and notifications, and keeps v1 compatibility', () => {
+  assert.match(reader, /format:"am-reader-backup",\s*version:2/);
+  assert.match(reader, /notifications:notifications/);
+  assert.match(reader, /browserNotificationsEnabled:browserNotificationsEnabled/);
+  assert.match(reader, /data\.version!==1&&data\.version!==2/);
+  assert.match(reader, /if\(data\.version>=2\)/);
+  assert.match(reader, /data\.notifications\.filter/);
+  assert.match(reader, /localStorage\.setItem\(NOTIFICATION_KEY,JSON\.stringify\(incomingNotifications\)\)/);
+});
+
+test('Reader backup import validates before replacement and rolls back failed local writes', () => {
+  assert.ok(reader.indexOf('var incoming=data.titles.filter(validTitle)') < reader.indexOf('if(!confirm(countMessage))return;'));
+  assert.ok(reader.includes('catch(storageError)'));
+  assert.ok(reader.includes('oldTitles===null'));
+  assert.ok(reader.includes('oldNotifications===null'));
+  assert.ok(reader.includes('Notification.permission==="granted"'));
+});
