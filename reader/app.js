@@ -189,6 +189,24 @@
         checkButton.textContent="Повторить проверку (только чтение)";
       }
     });
+    var writeCheckButton=$("cloud-sync-write-check"),writeCheckStatus=$("cloud-sync-write-check-status");
+    if(writeCheckButton)writeCheckButton.addEventListener("click",async function(){
+      if(!window.confirm("Проверка создаст одну временную запись в Supabase, прочитает её и сразу удалит. Продолжить?"))return;
+      writeCheckButton.disabled=true;
+      writeCheckButton.textContent="Проверяем запись, чтение и удаление…";
+      if(writeCheckStatus)writeCheckStatus.textContent="Выполняется контролируемый тест. Библиотека и уведомления не затрагиваются.";
+      try{
+        var result=await window.AMSupabaseDiagnostics.checkWriteReadDelete();
+        if(writeCheckStatus)writeCheckStatus.textContent=result.message+" Основная синхронизация остаётся выключенной.";
+        notify("Проверка Supabase завершена",result.message,"success");
+      }catch(error){
+        if(writeCheckStatus)writeCheckStatus.textContent=(error.message||"Тест не пройден.")+" Не включай синхронизацию; если удаление не подтвердилось, сообщи мне.";
+        notify("Проверка Supabase не пройдена",error.message||"Не удалось завершить тест.","warning");
+      }finally{
+        writeCheckButton.disabled=false;
+        writeCheckButton.textContent="Повторить проверку записи и удаления";
+      }
+    });
     if(button)button.addEventListener("click",function(){if(cloudSync)cloudSync.syncNow().catch(function(error){notify("Ошибка облачной синхронизации",error.message||"Не удалось синхронизировать Reader.","error");});});
     cloudSync.start();
   }
