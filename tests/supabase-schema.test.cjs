@@ -66,7 +66,7 @@ test('Supabase browser config contains only the public project URL and publishab
   assert.ok(config.includes('https://gdplsxdbtfsscjaufglw.supabase.co'));
   assert.ok(config.includes('sb_publishable_'));
   assert.ok(config.includes('Object.freeze({'));
-  assert.match(config, /enabled:\\s*false/);
+  assert.match(config, /enabled:\s*false/);
   assert.ok(config.includes('@supabase/supabase-js@2.121.0'));
   assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
   assert.ok(!/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(config));
