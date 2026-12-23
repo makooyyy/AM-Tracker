@@ -5,6 +5,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const sql = fs.readFileSync(path.join(root, 'supabase/schema.sql'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'supabase/firebase-auth-migration.sql'), 'utf8');
 const config = fs.readFileSync(path.join(root, 'supabase-config.js'), 'utf8');
 const guide = fs.readFileSync(path.join(root, 'supabase/README.md'), 'utf8');
 
@@ -14,12 +15,19 @@ test('Supabase schema stores all Tracker and Reader data categories', () => {
     assert.ok(sql.includes("'" + kind + "'"), 'missing kind: ' + kind);
   }
   assert.ok(sql.includes('primary key (user_id, kind, item_id)'));
+  assert.match(sql, /user_id text not null/);
 });
 
-test('Supabase schema enforces per-user RLS and authenticated-only access', () => {
+test('Firebase Auth UID is used consistently for RLS', () => {
+  assert.ok(sql.includes("auth.jwt()->>'sub'"));
+  assert.ok(migration.includes('alter column user_id type text'));
+  assert.ok(migration.includes("auth.jwt()->>'sub'"));
+  assert.ok(!sql.includes('auth.uid()'));
+});
+
+test('Supabase schema enforces RLS and authenticated-only access', () => {
   assert.ok(sql.includes('enable row level security'));
   assert.ok(sql.includes('force row level security'));
-  assert.ok(sql.includes('(select auth.uid()) = user_id'));
   assert.ok(sql.includes('revoke all on public.sync_items from anon'));
   assert.ok(sql.includes('to authenticated'));
 });
@@ -35,7 +43,8 @@ test('Supabase browser config contains only the public project URL and publishab
   assert.ok(!/service_role|secretKey|serviceRole/i.test(config));
 });
 
-test('Setup guide makes clear that Firebase remains active during preparation', () => {
+test('Setup guide keeps Firebase as identity provider and data source during preparation', () => {
+  assert.ok(guide.includes('existing Firebase Authentication account'));
   assert.ok(guide.includes('does not switch either app'));
-  assert.ok(guide.includes('Do not delete or disable Firebase'));
+  assert.ok(guide.includes('Do not disable Firebase'));
 });
