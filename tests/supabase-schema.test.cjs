@@ -66,7 +66,7 @@ test('Supabase browser config contains only the public project URL and publishab
   assert.ok(config.includes('https://gdplsxdbtfsscjaufglw.supabase.co'));
   assert.ok(config.includes('sb_publishable_'));
   assert.ok(config.includes('Object.freeze({'));
-  assert.match(config, /enabled:\s*false/);
+  assert.match(config, /enabled:\s*true/);
   assert.ok(config.includes('@supabase/supabase-js@2.121.0'));
   assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
   assert.ok(!/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(config));
@@ -74,7 +74,7 @@ test('Supabase browser config contains only the public project URL and publishab
 
 test('Setup guide documents Firebase JWT integration without exposing privileged keys', () => {
   assert.ok(guide.includes('existing Firebase Authentication account'));
-  assert.ok(guide.includes('enabled: false'));
+  assert.ok(guide.includes('shared switch in `supabase-config.js` is now enabled'));
   assert.ok(guide.includes('Do not disable Firebase'));
   assert.ok(guide.includes('custom claims'));
   assert.ok(guide.includes('Cloud Functions'));
@@ -82,7 +82,7 @@ test('Setup guide documents Firebase JWT integration without exposing privileged
   assert.ok(guide.includes('issuer'));
 });
 
-test('Both apps load the shared Supabase modules behind a disabled-by-default switch', () => {
+test('Both apps load the shared Supabase modules behind the enabled shared switch', () => {
   assert.ok(trackerHtml.indexOf('supabase-config.js') < trackerHtml.indexOf('sync.js'));
   assert.ok(trackerHtml.includes('supabase-auth.js'));
   assert.ok(trackerHtml.includes('supabase-remote.js'));
