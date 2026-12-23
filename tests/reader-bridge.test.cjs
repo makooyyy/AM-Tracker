@@ -1,0 +1,27 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const reader = fs.readFileSync(path.join(root, 'reader/app.js'), 'utf8');
+const tracker = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'reader/index.html'), 'utf8');
+const theme = fs.readFileSync(path.join(root, 'reader/theme.css'), 'utf8');
+
+test('Reader exposes its Tracker connection control', () => {
+  assert.ok(html.includes('id="connect-tracker-button"'));
+  assert.ok(html.includes('id="tracker-connect-status"'));
+  assert.ok(!theme.includes('#connect-tracker-button,#tracker-connect-status{display:none'));
+  assert.ok(theme.includes('#connect-tracker-button{display:flex'));
+  assert.ok(theme.includes('#tracker-connect-status{display:block'));
+});
+
+test('Reader and Tracker share the bidirectional progress channel', () => {
+  assert.ok(reader.includes('new BroadcastChannel("am-tracker-reader-v1")'));
+  assert.ok(reader.includes('trackerRequest("get-library")'));
+  assert.ok(reader.includes('trackerRequest("update-progress",'));
+  assert.ok(tracker.includes('msg.type === "get-library"'));
+  assert.ok(tracker.includes('msg.type === "update-progress"'));
+  assert.ok(tracker.includes('type: "progress-changed"'));
+});
