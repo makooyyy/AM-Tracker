@@ -3,10 +3,10 @@
  */
 (function (root, factory) {
   "use strict";
-  var api = factory();
+  var api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.AMReaderSupabaseSync = api;
-})(typeof window !== "undefined" ? window : null, function () {
+})(typeof window !== "undefined" ? window : null, function (root) {
   "use strict";
 
   var META_KEY = "am-reader:supabase-sync-meta:v1";
@@ -33,7 +33,7 @@
     var uid = options.uid || "";
     var timer = null, channel = null, running = null, started = false;
     var status = { enabled: false, signedIn: false, phase: "disabled", error: "", lastSync: 0 };
-    var meta = null;
+    var meta = uid ? (loadMeta() || { v: 1, uid: uid, known: { reader_title: [], reader_notification: [] }, lastSync: 0 }) : null;
 
     function emit(patch) {
       Object.keys(patch || {}).forEach(function (key) { status[key] = patch[key]; });
