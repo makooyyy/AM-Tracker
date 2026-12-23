@@ -34,9 +34,9 @@ After the read-only check, either app offers an explicit, confirmation-gated tes
 
 ## Current migration status
 
-On 2026-12-23, the signed-in account passed the read-only `sync_items` check in both Tracker and Reader. Tracker also passed the controlled temporary `sync_meta` insert/read/delete check, including verified cleanup. The table returned no rows for this UID after cleanup, so real Tracker and Reader data has not been migrated to Supabase.
+On 2026-12-23, the signed-in account passed the read-only `sync_items` check in both Tracker and Reader. Tracker also passed the controlled temporary `sync_meta` insert/read/delete check, including verified cleanup. The table returned no rows for this UID after cleanup.
 
-The app integration remains disabled by default in `supabase-config.js` (`enabled: false`). Tracker continues using Firebase/Firestore and Reader remains local-first; Supabase is not yet the active sync backend. Fresh local exports were created before migration. The remaining step is the controlled first migration of the existing libraries, followed by a read-back comparison and cross-app verification. Do not enable the Supabase backend until that migration is explicitly authorized and verified. Do not disable Firebase or delete Firestore.
+The owner approved enabling shared sync and the initial upload. Fresh local exports were created for Tracker and Reader before activation. A dry-run matched all 181 Reader records to existing Tracker IDs; it found no ambiguous or unmatched records. The shared switch in `supabase-config.js` is now enabled. Once the deployed apps reload under the signed-in account, Tracker and Reader will independently merge and upload their local records to Supabase, then pull the shared cloud state. Confirm both apps report a completed sync and compare cloud row counts before treating the first migration as complete. Keep Firebase enabled as the identity provider and recovery source; do not delete Firestore.
 
 ## Security and recovery
 
