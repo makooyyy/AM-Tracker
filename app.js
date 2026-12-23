@@ -9579,7 +9579,7 @@
                 chapterWatch={};
                 if(isPlainObject(notificationBackup.chapterWatch))Object.keys(notificationBackup.chapterWatch).slice(0,100).forEach(function(id){
                   var item=notificationBackup.chapterWatch[id];
-                  if(/^\\d+$/.test(id)&&isPlainObject(item))chapterWatch[id]={count:Math.max(0,Math.floor(Number(item.count)||0)),checked:Math.max(0,Number(item.checked)||0),changed:Math.max(0,Number(item.changed)||0)};
+                  if(/^\d+$/.test(id)&&isPlainObject(item))chapterWatch[id]={count:Math.max(0,Math.floor(Number(item.count)||0)),checked:Math.max(0,Number(item.checked)||0),changed:Math.max(0,Number(item.changed)||0)};
                 });
                 saveNotifState();
               }
