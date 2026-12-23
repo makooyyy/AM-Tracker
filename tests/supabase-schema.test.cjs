@@ -35,6 +35,8 @@ test('Supabase schema enforces RLS and authenticated-only access', () => {
 test('Supabase Realtime publication is configured idempotently', () => {
   assert.ok(sql.includes('supabase_realtime'));
   assert.ok(sql.includes('alter publication supabase_realtime add table public.sync_items'));
+  assert.ok(sql.includes('create trigger sync_items_set_updated_at'));
+  assert.ok(migration.includes('create trigger sync_items_set_updated_at'));
 });
 
 test('Supabase browser config contains only the public project URL and publishable key', () => {
