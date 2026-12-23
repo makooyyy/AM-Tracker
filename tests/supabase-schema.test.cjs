@@ -69,6 +69,8 @@ test('Setup guide documents Firebase JWT integration without exposing privileged
   assert.ok(guide.includes('existing Firebase Authentication account'));
   assert.ok(guide.includes('does not switch either app'));
   assert.ok(guide.includes('Do not disable Firebase'));
-  assert.ok(guide.includes('custom claims are not required'));
+  assert.ok(guide.includes('custom claims'));
+  assert.ok(guide.includes('Cloud Functions'));
+  assert.ok(guide.includes('anon'));
   assert.ok(guide.includes('issuer'));
 });
