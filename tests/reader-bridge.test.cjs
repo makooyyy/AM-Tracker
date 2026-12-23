@@ -23,7 +23,7 @@ test('Reader and Tracker share the bidirectional progress channel', () => {
   assert.match(reader, /trackerRequest\("get-library"\)/);
   assert.match(reader, /trackerRequest\("update-progress"/);
   assert.match(reader, /replace\(/);
-  assert.match(tracker, /type: "get-library"/);
-  assert.match(tracker, /type: "update-progress"/);
+  assert.match(tracker, /msg.type === "get-library"/);
+  assert.match(tracker, /msg.type === "update-progress"/);
   assert.match(tracker, /type: "progress-changed"/);
 });
