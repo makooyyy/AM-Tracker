@@ -31,18 +31,19 @@ test('Firebase Auth UID, audience and issuer are enforced consistently by RLS', 
 });
 
 test('Supabase schema enforces RLS before granting narrowly scoped anon/authenticated access', () => {
+  assert.ok(sql.includes('enable row level security'));
+  assert.ok(sql.includes('force row level security'));
   for (const source of [sql, migration]) {
-    assert.ok(source.includes('to anon, authenticated'));
     assert.ok(source.includes('to anon, authenticated'));
     assert.ok(source.includes('revoke all on public.sync_items from anon'));
     assert.ok(source.includes('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
-    assert.ok(source.indexOf('revoke all on public.sync_items from anon') < source.indexOf('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
-  }
-  assert.ok(sql.includes('enable row level security'));
-  assert.ok(sql.includes('force row level security'));
-  assert.ok(migration.includes('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
-  for (const source of [sql, migration]) {
-    assert.match(source, /for update to anon, authenticated\\s+using \\([\\s\\S]*?auth\\.jwt\\(\\)->>'iss'[\\s\\S]*?auth\\.jwt\\(\\)->>'aud'[\\s\\S]*?auth\\.jwt\\(\\)->>'sub'[\\s\\S]*?\\)\\s+with check \\([\\s\\S]*?auth\\.jwt\\(\\)->>'iss'[\\s\\S]*?auth\\.jwt\\(\\)->>'aud'[\\s\\S]*?auth\\.jwt\\(\\)->>'sub'/);
+    assert.ok(source.indexOf('revoke all on public.sync_items from anon') <
+      source.indexOf('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
+    const updatePolicy = source.match(/create policy "Users can update their own sync items"[\s\S]*?;\n/);
+    assert.ok(updatePolicy, 'missing update policy');
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'iss'/g) || []).length, 2);
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'aud'/g) || []).length, 2);
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'sub'/g) || []).length, 2);
   }
 });
 
