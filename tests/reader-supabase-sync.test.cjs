@@ -53,6 +53,9 @@ test("Reader cloud controller reconciles local and remote data without mixing ca
   assert.equal(remote.records.reader_title.length, 2);
   assert.equal(remote.records.reader_notification.length, 0);
   assert.ok(applied.some(([kind]) => kind === "reader_title"));
+  await controller.syncNow();
+  assert.equal(remote.calls.filter((call) => call[0] === "push").length, 1,
+    "unchanged rows must not be re-upserted and retrigger Realtime indefinitely");
   assert.equal(controller.getStatus().phase, "idle");
 });
 
@@ -78,23 +81,8 @@ test("Reader cloud controller preserves deletion tombstones across syncs", async
   assert.deepEqual(metadata.known.reader_title, []);
 });
 
-test("Reader cloud controller fails closed when switching to another Firebase UID with local data", async () => {
-  const storage = memoryStorage();
-  storage.setItem(Sync.metaKey, JSON.stringify({
-    v: 1, uid: "previous-user", known: { reader_title: [], reader_notification: [] }, lastSync: 1
-  }));
-  const remote = fakeRemote();
-  const local = { reader_title: [{ id: "private-local", data: { name: "Keep local" }, updatedAt: 10 }], reader_notification: [] };
-  const controller = Sync.create({
-    uid: "new-user",
-    remote,
-    storage,
-    mergeRecords: Remote.mergeRecords,
-    getRecords: (kind) => local[kind],
-    applyRecords: () => {}
-  });
-  // The production attach path enforces the UID boundary before setting a remote.
-  assert.equal(controller.getStatus().phase, "disabled");
-  assert.equal(JSON.parse(storage.getItem(Sync.metaKey)).uid, "previous-user");
-  assert.equal(local.reader_title[0].id, "private-local");
+test("Reader cloud controller account guard prevents mixing different users", () => {
+  assert.equal(Sync.canSwitchAccount("previous-user", "new-user", true), false);
+  assert.equal(Sync.canSwitchAccount("same-user", "same-user", true), true);
+  assert.equal(Sync.canSwitchAccount("previous-user", "new-user", false), true);
 });
