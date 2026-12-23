@@ -4,11 +4,14 @@
   var STATUS={reading:"Читаю",planned:"В планах",completed:"Завершено",paused:"Отложено"};
   var SOURCE={senkuro:"Senkuro",remanga:"Remanga",other:"Другой"};
   var state={titles:[],page:"home"};
+  var trackerChannel=null;
+  var trackerRequests={};
+  var trackerRequestSeq=0;
   var $=function(id){return document.getElementById(id);};
   function uid(){return "r_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);}
   function safeUrl(value){try{var u=new URL(value);if(u.protocol!=="https:"&&u.protocol!=="http:")return "";if(u.hostname==="senkuro.com"||u.hostname==="www.senkuro.com")u.hostname="senkuro.me";return u.href;}catch(e){return "";}}
   function load(){try{var raw=localStorage.getItem(KEY);var data=raw?JSON.parse(raw):[];state.titles=Array.isArray(data)?data.map(repair).filter(validTitle):[];}catch(e){state.titles=[];}}
-  function repair(t){if(t){if(!STATUS[t.status])t.status="reading";if(!SOURCE[t.source])t.source="other";if(typeof t.url!=="string"||(t.url&&!safeUrl(t.url)))t.url="";}return t;}
+  function repair(t){if(t){if(!STATUS[t.status])t.status="reading";if(!SOURCE[t.source])t.source="other";if(typeof t.url!=="string"||(t.url&&!safeUrl(t.url)))t.url="";if(typeof t.trackerId!=="string")t.trackerId="";}return t;}
   function validTitle(t){return t&&typeof t.id==="string"&&typeof t.name==="string"&&typeof t.url==="string"&&(t.url===""||safeUrl(t.url))&&STATUS[t.status]&&SOURCE[t.source];}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state.titles));return true;}catch(e){toast("Не удалось сохранить данные на устройстве.");return false;}}
   function toast(message){var el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove("show");},2600);}
@@ -25,50 +28,91 @@
   function renderHistory(){var list=state.titles.filter(function(t){return t.updatedAt;}).sort(function(a,b){return b.updatedAt-a.updatedAt;});$("history-list").innerHTML=list.map(function(t){return '<article class="history-row"><div class="history-cover">'+escapeHtml(initials(t.name))+'</div><div class="history-info"><strong>'+escapeHtml(t.name)+'</strong><small>'+escapeHtml(STATUS[t.status])+' · '+chapterText(t)+'</small></div><span class="history-time">'+escapeHtml(timeText(t.updatedAt))+'</span></article>';}).join("");$("history-empty").style.display=list.length?"none":"block";}
   function go(page){if(!["home","catalog","history","sources","sync"].includes(page))return;state.page=page;document.querySelectorAll(".page").forEach(function(el){el.classList.toggle("active",el.id==="page-"+page);});document.querySelectorAll("[data-page]").forEach(function(el){el.classList.toggle("active",el.dataset.page===page);});window.scrollTo({top:0,behavior:"smooth"});if(page==="catalog")renderLibrary();}
   function openDialog(t){$("title-form").reset();$("edit-id").value=t?t.id:"";$("delete-title-button").hidden=!t;$("dialog-title").textContent=t?"Изменить тайтл":"Добавить тайтл";$("title-name").value=t?t.name:"";$("title-source").value=t?t.source:"senkuro";$("title-status").value=t?t.status:"reading";$("title-url").value=t?t.url:"";$("title-cover").value=t?t.cover||"":"";$("title-chapter").value=t?t.chapter||0:0;$("title-dialog").showModal();}
-  function saveForm(event){event.preventDefault();var id=$("edit-id").value,name=$("title-name").value.trim(),url=safeUrl($("title-url").value.trim()),coverUrl=$("title-cover").value.trim()?safeUrl($("title-cover").value.trim()):"";var old=state.titles.find(function(t){return t.id===id;});if(!name||(!url&&(!old||old.url||$("title-url").value.trim()))){toast("Проверь название и ссылку на оригинальную страницу.");return;}if($("title-cover").value.trim()&&!coverUrl){toast("Ссылка на обложку должна быть HTTP или HTTPS.");return;}var item={id:id||uid(),name:name,source:$("title-source").value,status:$("title-status").value,url:url,cover:coverUrl,chapter:Math.max(0,Number($("title-chapter").value)||0),createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};if(old)state.titles=state.titles.map(function(t){return t.id===id?item:t;});else state.titles.push(item);save();$("title-dialog").close();render();toast(old?"Изменения сохранены":"Тайтл добавлен в библиотеку");}
-  function updateChapter(id){var t=state.titles.find(function(x){return x.id===id;});if(!t)return;var value=prompt("Номер последней прочитанной главы:",String(t.chapter||0));if(value===null)return;var n=Number(value);if(!Number.isFinite(n)||n<0||n>100000){toast("Укажи корректный номер главы.");return;}t.chapter=n;t.updatedAt=Date.now();if(t.status==="planned")t.status="reading";save();render();toast("Прогресс обновлён");}
+  function saveForm(event){event.preventDefault();var id=$("edit-id").value,name=$("title-name").value.trim(),url=safeUrl($("title-url").value.trim()),coverUrl=$("title-cover").value.trim()?safeUrl($("title-cover").value.trim()):"";var old=state.titles.find(function(t){return t.id===id;});if(!name||(!url&&(!old||old.url||$("title-url").value.trim()))){toast("Проверь название и ссылку на оригинальную страницу.");return;}if($("title-cover").value.trim()&&!coverUrl){toast("Ссылка на обложку должна быть HTTP или HTTPS.");return;}var item={id:id||uid(),trackerId:old?old.trackerId||"":"",name:name,source:$("title-source").value,status:$("title-status").value,url:url,cover:coverUrl,chapter:Math.max(0,Number($("title-chapter").value)||0),createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};if(old)state.titles=state.titles.map(function(t){return t.id===id?item:t;});else state.titles.push(item);save();$("title-dialog").close();render();toast(old?"Изменения сохранены":"Тайтл добавлен в библиотеку");}
+  function updateChapter(id){var t=state.titles.find(function(x){return x.id===id;});if(!t)return;var value=prompt("Номер последней прочитанной главы:",String(t.chapter||0));if(value===null)return;var n=Number(value);if(!Number.isFinite(n)||n<0||n>100000){toast("Укажи корректный номер главы.");return;}t.chapter=n;t.updatedAt=Date.now();if(t.status==="planned")t.status="reading";save();render();sendProgressToTracker(t);toast("Прогресс обновлён");}
   function openSource(id){var t=state.titles.find(function(x){return x.id===id;});if(!t)return;var url=safeUrl(t.url);if(!url){toast("Ссылка недействительна.");return;}t.updatedAt=Date.now();save();render();var a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.click();}
   function deleteCurrentTitle(){var id=$("edit-id").value;if(!id)return;var t=state.titles.find(function(x){return x.id===id;});if(!t||!confirm("Удалить «"+t.name+"» из библиотеки AM - Reader?"))return;state.titles=state.titles.filter(function(x){return x.id!==id;});save();$("title-dialog").close();render();toast("Тайтл удалён из библиотеки");}
   function handleAction(button){var action=button.dataset.action,id=button.dataset.id;if(action==="open"){var o=state.titles.find(function(x){return x.id===id;});if(o&&!o.url){window.open(o.source==="remanga"?"https://remanga.org/":"https://senkuro.me/","_blank","noopener");return;}}if(action==="add-title")openDialog(null);if(action==="edit"){var t=state.titles.find(function(x){return x.id===id;});if(t)openDialog(t);}if(action==="progress")updateChapter(id);if(action==="open")openSource(id);}
   function exportData(){var payload={format:"am-reader-backup",version:1,exportedAt:new Date().toISOString(),titles:state.titles};var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="am-reader-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},30000);toast("Резервная копия подготовлена");}
   function importData(file){if(!file)return;var reader=new FileReader();reader.onload=function(){try{var data=JSON.parse(reader.result);if(!data||data.format!=="am-reader-backup"||!Array.isArray(data.titles))throw new Error("format");var incoming=data.titles.filter(validTitle);if(incoming.length!==data.titles.length)throw new Error("records");if(!confirm("Заменить текущую библиотеку импортированными данными?"))return;state.titles=incoming;save();render();toast("Библиотека импортирована");}catch(e){toast("Не удалось импортировать этот файл AM - Reader.");}};reader.readAsText(file);}
 
-  // Читает библиотеку AM-Tracker напрямую: у них общий домен. В трекер отсюда ничего не пишется.
-  function readTracker(){
-    var KEY_T="manhwa-tracker:data:v1";
-    function local(){try{return JSON.parse(localStorage.getItem(KEY_T)||"[]");}catch(e){return [];}}
+  // Двусторонняя связь с AM-Tracker через BroadcastChannel на одном origin.
+  function setTrackerStatus(message){var el=$("tracker-connect-status");if(el)el.textContent=message;}
+  function ensureTrackerChannel(){
+    if(trackerChannel)return trackerChannel;
+    if(!("BroadcastChannel" in window))throw new Error("Этот браузер не поддерживает связь между вкладками.");
+    trackerChannel=new BroadcastChannel("am-tracker-reader-v1");
+    trackerChannel.onmessage=function(event){
+      var msg=event.data||{};
+      if(msg.type==="library"||msg.type==="progress-result"){
+        var pending=trackerRequests[msg.requestId];
+        if(pending){delete trackerRequests[msg.requestId];clearTimeout(pending.timer);pending.resolve(msg);}
+        return;
+      }
+      if(msg.type==="progress-changed"&&Array.isArray(msg.titles)){
+        var changed=false;
+        msg.titles.forEach(function(remote){
+          var t=state.titles.find(function(item){return item.trackerId&&item.trackerId===String(remote.id);});
+          var chapter=Number(remote.chapter);
+          if(t&&Number.isFinite(chapter)&&chapter>=0&&chapter!==Number(t.chapter)){
+            t.chapter=chapter;t.updatedAt=Date.now();changed=true;
+          }
+        });
+        if(changed){save();render();setTrackerStatus("Прогресс обновлён из AM-Tracker.");}
+      }
+    };
+    return trackerChannel;
+  }
+  function trackerRequest(type,payload){
+    var channel;
+    try{channel=ensureTrackerChannel();}catch(error){return Promise.reject(error);}
+    var requestId="reader_"+(++trackerRequestSeq)+"_"+Date.now();
     return new Promise(function(resolve,reject){
-      var req=indexedDB.open("manhwa-tracker-db");
-      req.onupgradeneeded=function(){req.transaction.abort();};
-      req.onerror=function(){resolve(local());};
-      req.onsuccess=function(){
-        var db=req.result;
-        try{var get=db.transaction("kv").objectStore("kv").get(KEY_T);
-          get.onsuccess=function(){db.close();resolve(get.result||local());};
-          get.onerror=function(){db.close();reject(get.error);};
-        }catch(e){db.close();resolve(local());}
-      };
+      var timer=setTimeout(function(){delete trackerRequests[requestId];reject(new Error("AM-Tracker не ответил. Открой обе вкладки на одном домене и повтори подключение."));},5000);
+      trackerRequests[requestId]={resolve:resolve,timer:timer};
+      channel.postMessage(Object.assign({type:type,requestId:requestId},payload||{}));
     });
   }
   function connectTracker(){
-    var status=$("tracker-connect-status");
-    readTracker().then(function(list){
-      var added=0,updated=0;
-      function norm(v){return String(v||"").trim().toLocaleLowerCase().replace(/\s+/g," ");}
-      (Array.isArray(list)?list:[]).forEach(function(m){
-        var name=String(m&&m.title||"").trim();if(!name)return;
-        var chapter=Number(m.reading&&m.reading.chapter)||0;
-        var t=state.titles.find(function(x){return norm(x.name)===norm(name);});
-        if(!t){state.titles.push({id:uid(),name:name,url:"",source:"other",cover:safeUrl(m.coverUrl||""),chapter:chapter,
-          status:m.status==="done"?"completed":m.status==="plan"?"planned":m.status==="dropped"?"paused":"reading",updatedAt:m.updatedAt||Date.now()});added++;return;}
-        if(chapter>(Number(t.chapter)||0)){t.chapter=chapter;updated++;}
-        if(!t.cover)t.cover=safeUrl(m.coverUrl||"");
+    var button=$("connect-tracker-button");
+    if(button)button.disabled=true;
+    setTrackerStatus("Подключаемся к AM-Tracker…");
+    trackerRequest("get-library").then(function(response){
+      if(!Array.isArray(response.titles))throw new Error("AM-Tracker вернул некорректную библиотеку.");
+      var remote=response.titles,added=0,updated=0,linked=0;
+      function norm(value){return String(value||"").trim().toLocaleLowerCase().replace(/\\s+/g," ");}
+      var counts={};
+      remote.forEach(function(item){var key=norm(item.title);counts[key]=(counts[key]||0)+1;});
+      remote.forEach(function(item){
+        var name=String(item.title||"").trim(),trackerId=String(item.id||"");
+        if(!name||!trackerId)return;
+        var matches=state.titles.filter(function(t){return norm(t.name)===norm(name);});
+        if(matches.length>1||counts[norm(name)]>1)return;
+        var t=matches[0],chapter=Number(item.chapter)||0;
+        if(!t){
+          state.titles.push({id:uid(),trackerId:trackerId,name:name,url:"",source:"other",cover:safeUrl(item.cover||""),chapter:chapter,
+            status:item.status==="done"?"completed":item.status==="plan"?"planned":item.status==="dropped"?"paused":"reading",createdAt:Date.now(),updatedAt:Date.now()});
+          added++;return;
+        }
+        if(t.trackerId&&t.trackerId!==trackerId)return;
+        if(!t.trackerId){t.trackerId=trackerId;linked++;}
+        if(chapter>Number(t.chapter||0)){t.chapter=chapter;updated++;}
+        if(!t.cover)t.cover=safeUrl(item.cover||"");
       });
-      if(!save())return;
+      if(!save())throw new Error("Не удалось сохранить библиотеку Reader.");
       render();
-      status.textContent=list.length?"Добавлено: "+added+". Обновлён прогресс: "+updated+".":"В AM-Tracker на этом устройстве пока нет тайтлов.";
-      toast("Перенос завершён");
-    }).catch(function(){status.textContent="Не удалось прочитать библиотеку AM-Tracker.";});
+      setTrackerStatus("Подключено. Добавлено: "+added+" · связано: "+linked+" · обновлён прогресс: "+updated+". Изменения глав теперь передаются в обе стороны.");
+      toast("AM-Tracker подключён");
+    }).catch(function(error){setTrackerStatus(error.message||"Не удалось подключиться к AM-Tracker.");})
+      .finally(function(){if(button)button.disabled=false;});
+  }
+  function sendProgressToTracker(t){
+    if(!t||!t.trackerId)return;
+    trackerRequest("update-progress",{trackerId:t.trackerId,chapter:Number(t.chapter)||0}).then(function(result){
+      if(!result.ok){setTrackerStatus("Не удалось обновить прогресс в AM-Tracker.");return;}
+      if(Number(result.chapter)>Number(t.chapter)){t.chapter=Number(result.chapter);save();render();}
+      setTrackerStatus("Прогресс синхронизирован с AM-Tracker.");
+    }).catch(function(error){setTrackerStatus(error.message);});
   }
 
   function showAccount(){
