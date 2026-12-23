@@ -28,7 +28,11 @@ Both apps expose a manual check in their account/sync screens. SDKs load only af
 
 A successful empty result confirms the API/schema query was accepted, but cannot independently prove that RLS exposes rows when the table is empty. A visible row confirms row visibility for that UID.
 
-## Controlled write/read/delete check\n\nAfter the read-only check, either app offers an explicit, confirmation-gated test. It inserts one uniquely named temporary `sync_meta` row for the signed-in Firebase UID, reads it back, deletes it, and verifies that it is gone. It never uses existing title, profile, progress, or notification records. The test is manual and does not enable background sync. If cleanup cannot be verified, stop and inspect the indicated temporary row before proceeding.\n\n## Current migration status
+## Controlled write/read/delete check
+
+After the read-only check, either app offers an explicit, confirmation-gated test. It inserts one uniquely named temporary `sync_meta` row for the signed-in Firebase UID, reads it back, deletes it, and verifies that it is gone. It never uses existing title, profile, progress, or notification records. The test is manual and does not enable background sync. If cleanup cannot be verified, stop and inspect the indicated temporary row before proceeding.
+
+## Current migration status
 
 The app integration is present but disabled by default in `supabase-config.js` (`enabled: false`). With this setting, Tracker continues using Firebase/Firestore and Reader remains local-first; no Supabase SDK is downloaded and no Supabase request or write is made. Do not set `enabled: true` yet: the database migration, Firebase Third-Party Auth configuration, a verified backup, a read-only connection test, and a controlled initial data migration still need to be completed. Do not disable Firebase or delete Firestore.
 
