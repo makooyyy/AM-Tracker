@@ -28,4 +28,20 @@ create policy "Users can delete their own sync items"
   on public.sync_items for delete to authenticated
   using ((select auth.jwt()->>'sub') = user_id);
 
+-- Keep the server-side watermark moving on every upsert conflict/update.
+create or replace function public.set_sync_items_updated_at()
+returns trigger
+language plpgsql
+as $body$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$body$;
+
+drop trigger if exists sync_items_set_updated_at on public.sync_items;
+create trigger sync_items_set_updated_at
+  before update on public.sync_items
+  for each row execute function public.set_sync_items_updated_at();
+
 commit;

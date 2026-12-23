@@ -32,9 +32,14 @@ test('Supabase schema enforces RLS and authenticated-only access', () => {
   assert.ok(sql.includes('to authenticated'));
 });
 
-test('Supabase Realtime publication is configured idempotently', () => {
+test('Supabase Realtime publication and server watermark trigger are configured', () => {
   assert.ok(sql.includes('supabase_realtime'));
   assert.ok(sql.includes('alter publication supabase_realtime add table public.sync_items'));
+  for (const source of [sql, migration]) {
+    assert.ok(source.includes('create trigger sync_items_set_updated_at'));
+    assert.ok(source.includes('as $body$'));
+    assert.ok(source.includes('$body$;'));
+  }
 });
 
 test('Supabase browser config contains only the public project URL and publishable key', () => {
@@ -42,7 +47,7 @@ test('Supabase browser config contains only the public project URL and publishab
   assert.ok(config.includes('sb_publishable_'));
   assert.ok(config.includes('Object.freeze({'));
   assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
-  assert.ok(!/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/.test(config));
+  assert.ok(!/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(config));
 });
 
 test('Setup guide keeps Firebase as identity provider and data source during preparation', () => {
