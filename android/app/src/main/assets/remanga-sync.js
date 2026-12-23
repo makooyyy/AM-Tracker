@@ -18,17 +18,17 @@
     for (let type = 0; type <= 5; type++) {
       for (let page = 1; page <= 30; page++) {
         let body;
-        try { body = await get(`/users/${id}/bookmarks/?type=${type}&count=30&page=${page}`); } catch (e) { break; }
+        try { body = await get(`/users/${id}/bookmarks/?type=${type}&count=30&page=${page}`); } catch (e) { if (e.message === '400' || e.message === '404') break; throw e; }
         const items = body.content || body.results || [];
         for (const item of items) {
           const t = item.title || item;
           const name = t.rus_name || t.main_name || t.secondary_name || t.en_name;
-          if (name) list.set(name, { name, chapter: 0, url: `${location.origin}/manga/${t.dir || ''}` });
+          if (name) list.set(name, { name, chapter: 0, alt: [t.rus_name, t.main_name, t.secondary_name, t.en_name].filter(Boolean), url: `${location.origin}/manga/${t.dir || ''}` });
         }
         if (items.length < 30) break;
       }
     }
-    window.__amSync = JSON.stringify([...list.values()]);
+    window.__amSync = JSON.stringify({ user: id, list: [...list.values()] });
   } catch (e) { /* повторим при следующей проверке */ }
   finally { window.__amBusy = false; }
 })();

@@ -27,12 +27,13 @@
         const m = node.entity;
         const name = m?.titles?.find(t => t.lang === 'RU')?.content || m?.originalName?.content;
         if (name) list.push({ name, chapter: Number(node.number) || 0, url: `${location.origin}/manga/${m.slug}`, cover: m.cover?.original?.url || '',
+          alt: [...(m.titles || []).map(t => t.content), m.originalName?.content].filter(Boolean),
           status: { COMPLETED: 'completed', PLANNING: 'planned', WATCHING: 'reading' }[node.status] || 'paused' });
       }
       if (!data.pageInfo.hasNextPage) break;
       after = data.pageInfo.endCursor;
     }
-    window.__amSync = JSON.stringify(list);
+    window.__amSync = JSON.stringify({ user: user.id, list });
   } catch (e) { /* повторим при следующей проверке */ }
   finally { window.__amBusy = false; }
 })();
