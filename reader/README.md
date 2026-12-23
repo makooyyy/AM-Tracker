@@ -31,4 +31,8 @@ AM - Reader не встраивает чужие сайты, не извлека
 3. Проверить и включить общую облачную синхронизацию после миграции и теста восстановления.
 4. Перевести локальное хранилище на IndexedDB и добавить очередь офлайн-изменений.
 5. Добавить тесты для миграции, резервного копирования и конфликтов синхронизации.
-\n\n## Supabase connectivity checks\n\nThe read-only check validates the Firebase identity and schema query. The separate confirmation-gated write/read/delete check uses one temporary `sync_meta` row, verifies it is visible to the same UID, deletes it, and checks that it is gone. It does not import or sync the Reader library and does not enable cloud sync.\n
+
+
+## Supabase connectivity checks
+
+The read-only check validates the Firebase identity and schema query. The separate confirmation-gated write/read/delete check uses one temporary `sync_meta` row, verifies it is visible to the same UID, deletes it, and checks that it is gone. It does not import or sync the Reader library and does not enable cloud sync.
