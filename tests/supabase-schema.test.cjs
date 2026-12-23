@@ -40,6 +40,7 @@ test('Supabase Realtime publication is configured idempotently', () => {
 test('Supabase browser config contains only the public project URL and publishable key', () => {
   assert.ok(config.includes('https://gdplsxdbtfsscjaufglw.supabase.co'));
   assert.ok(config.includes('sb_publishable_'));
+  assert.ok(config.includes('Object.freeze({'));
   assert.ok(!/sb_secret_[A-Za-z0-9]+/.test(config));
   assert.ok(!/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/.test(config));
 });
