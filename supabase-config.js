@@ -4,8 +4,8 @@
 window.AM_SUPABASE_CONFIG = Object.freeze({
   url: "https://gdplsxdbtfsscjaufglw.supabase.co",
   publishableKey: "sb_publishable_8VTj0j3uvjg60HbaWwDPQw_SWuWwzFA",
-  // Deliberately OFF until the SQL migration and read-only connection checks
-  // have been completed in the Supabase dashboard.
-  enabled: false,
+  // Enabled after the owner-approved backup, auth, read and controlled-write checks.
+  // Firebase remains the identity provider and recovery source during rollout.
+  enabled: true,
   sdkUrl: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm"
 });
