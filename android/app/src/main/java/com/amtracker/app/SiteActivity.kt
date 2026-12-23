@@ -2,7 +2,11 @@ package com.amtracker.app
 
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import android.app.Dialog
 import android.content.Intent
+import android.os.Message
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -54,7 +58,7 @@ class SiteActivity : ComponentActivity() {
             seconds = if (page == lastPage) seconds + 1 else 0
             lastPage = page
             syncBookmarks()
-            if (seconds == 10 && !isSenkuro()) parseChapter(page)?.let { (name, chapter) -> remember(name, chapter, false) }
+            if (seconds == 10 && !isSenkuro() && allowed(Uri.parse(web.url.orEmpty()))) parseChapter(page)?.let { (name, chapter) -> remember(name, chapter, false) }
             timer.postDelayed(this, 1000)
         }
     }
@@ -109,19 +113,50 @@ class SiteActivity : ComponentActivity() {
             listOf("senkuro.me", "senkuro.com", "remanga.org").any { uri.host == it || uri.host?.endsWith(".$it") == true }
     }
 
+    // Без JS-мостов: сторонние страницы входа не получают доступа к приложению
+    private fun siteWebView() = WebView(this).apply {
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.scheme == "https") return false
+                if (url.scheme == "tg") runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
+                return true
+            }
+        }
+    }
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val start = intent.data
         if (start == null || !allowed(start)) { finish(); return }
-        web = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                    request.isForMainFrame && !allowed(request.url)
+        web = siteWebView()
+        web.settings.setSupportMultipleWindows(true)
+        web.webChromeClient = object : WebChromeClient() {
+            private var popup: Dialog? = null
+
+            // Окна входа (VK, Яндекс, Telegram) открываются поверх сайта
+            override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+                if (!isUserGesture) return false
+                val child = siteWebView()
+                val dialog = Dialog(this@SiteActivity, android.R.style.Theme_DeviceDefault_NoActionBar)
+                dialog.setContentView(child)
+                dialog.setOnDismissListener { child.destroy() }
+                child.webChromeClient = object : WebChromeClient() {
+                    override fun onCloseWindow(window: WebView) = dialog.dismiss()
+                }
+                popup = dialog
+                (resultMsg.obj as WebView.WebViewTransport).webView = child
+                resultMsg.sendToTarget()
+                dialog.show()
+                return true
             }
+
+            override fun onCloseWindow(window: WebView) { popup?.dismiss() }
         }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
