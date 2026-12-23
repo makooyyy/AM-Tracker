@@ -1,7 +1,6 @@
 /* AM Tracker Supabase remote adapter.
- * This module is deliberately not wired into production yet. Firebase remains
- * the active backend until auth claims, schema migration and data migration are
- * verified. The adapter implements the existing sync.js remote contract.
+ * Supabase stores synced Tracker records; Firebase Auth remains the identity provider.
+ * The adapter implements the remote contract consumed by sync.js.
  */
 (function (root, factory) {
   "use strict";

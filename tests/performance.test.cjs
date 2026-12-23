@@ -53,3 +53,32 @@ test("recent-reading keeps stable order for equal timestamps", () => {
   }));
   assert.deepEqual(F.recentReading(library).map(x => x.id), ["0", "1", "2", "3", "4"]);
 });
+
+
+test("startup defers changelog, optional artwork and Supabase-unused Firestore code", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "..");
+  const read = file => fs.readFileSync(path.join(root, file), "utf8");
+  const html = read("index.html");
+  const app = read("app.js");
+  const sync = read("sync.js");
+  const sw = read("service-worker.js");
+
+  assert.doesNotMatch(html, /<script[^>]+changelog\.js/i);
+  assert.match(app, /function ensureChangelogLoaded\(\)/);
+  assert.match(app, /CURRENT_CHANGELOG_VERSION/);
+  assert.match(app, /function cloneStorageValue\(value\)/);
+  assert.match(app, /goalsProcessedRevision === goalsRevision/);
+  assert.match(app, /img\.decoding = "async"/);
+  assert.match(sync, /useSupabase \? Promise\.resolve\(null\) : import\(CDN_BASE \+ "firebase-firestore\.js"\)/);
+  assert.match(sync, /function noteChange\(\) \{ localChangesPending = true; \}/);
+  assert.match(sync, /if \(localChangesPending\) \{\s*detect\(\);\s*localChangesPending = false;/);
+  const install = /self\.addEventListener\("install"[\s\S]*?self\.addEventListener\("activate"/.exec(sw);
+  assert.ok(install, "service-worker install handler is present");
+  assert.match(install[0], /CORE_ASSETS\.map/);
+  assert.doesNotMatch(install[0], /OPTIONAL_ASSETS/);
+  assert.match(sw, /type === "CACHE_OPTIONAL_ASSETS"/);
+  assert.match(sw, /OPTIONAL_ASSETS\.slice\(index, index \+ 6\)/);
+  assert.match(app, /type:'CACHE_OPTIONAL_ASSETS'/);
+});

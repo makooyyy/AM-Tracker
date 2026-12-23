@@ -1,5 +1,5 @@
 var CACHE_PREFIX = "manhwa-tracker-v";
-var CACHE_NAME = CACHE_PREFIX + "275";
+var CACHE_NAME = CACHE_PREFIX + "276";
 
 // The Firebase SDK files are versioned, immutable URLs, so they get their own
 // long-lived cache (surviving app updates) and are served cache-first. That lets
@@ -33,7 +33,6 @@ var CORE_ASSETS = [
   "./supabase-diagnostics.js",
   "./supabase-remote.js",
   "./sync.js",
-  "./changelog.js",
   "./manifest.json"
 ];
 
@@ -163,6 +162,7 @@ var OPTIONAL_ASSETS = [
   "./icons/icon-maskable-512.png"
 ];
 
+
 // How long to wait for the network before falling back to the cached copy.
 var NETWORK_TIMEOUT_MS = 4000;
 
@@ -182,15 +182,12 @@ function offlineResponse() {
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      var core = CORE_ASSETS.map(function (url) {
+      // Install only the assets required to launch the app. Optional artwork is
+      // cached naturally on first use by the network-first fetch handler below.
+      // This avoids dozens of simultaneous requests delaying SW installation.
+      return Promise.all(CORE_ASSETS.map(function (url) {
         return fetchFresh(url).then(function (response) { return cache.put(url, response); });
-      });
-      var optional = OPTIONAL_ASSETS.map(function (url) {
-        return fetchFresh(url)
-          .then(function (response) { return cache.put(url, response); })
-          .catch(function () { /* ignore */ });
-      });
-      return Promise.all(core.concat(optional));
+      }));
     })
   );
   // Existing tabs keep their version until the user accepts the update.
@@ -276,5 +273,27 @@ self.addEventListener("fetch", function (event) {
 });
 
 self.addEventListener("message", function (event) {
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+  if (event.data && event.data.type === "CACHE_OPTIONAL_ASSETS") {
+    event.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
+      var index = 0;
+      function nextBatch() {
+        var batch = OPTIONAL_ASSETS.slice(index, index + 6);
+        index += batch.length;
+        if (!batch.length) return Promise.resolve();
+        return Promise.all(batch.map(function (url) {
+          return cache.match(url).then(function (cached) {
+            if (cached) return;
+            return fetchFresh(url).then(function (response) {
+              return cache.put(url, response);
+            }).catch(function () { /* optional assets never block the app */ });
+          });
+        })).then(nextBatch);
+      }
+      return nextBatch();
+    }));
+  }
 });

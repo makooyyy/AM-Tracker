@@ -1,23 +1,17 @@
 /*
- * AM Tracker — accounts and cross-device sync (Firebase Auth + Firestore).
+ * AM Tracker — local-first accounts and cross-device sync.
  *
- * Design: the app stays local-first. Everything keeps working offline and
- * without an account; signing in only adds a background sync on top.
+ * Firebase Authentication provides the account identity. The active deployment
+ * stores sync records in Supabase; a Firestore adapter remains for legacy setups.
+ * The app keeps working offline and without an account.
  *
- *   - Each title is its own Firestore document, last-write-wins by `updatedAt`.
- *     Deletions travel as tombstones so they reach the other devices.
- *   - Awards: one document, last-write-wins (union-merged on a device's first sync).
- *   - Profile (nickname, bio, avatar): one document, last-write-wins; on a device's
- *     first sync the account's existing profile wins over a blank local one.
- *   - XP / achievements: merged (max XP, union of achievements).
- *   - Activity log: append-only, union-merged, stored in one document per month.
- *   - "Clear everything" bumps an `epoch` so other devices drop their old copy too.
+ *   - Titles use last-write-wins by `updatedAt`; deletions travel as tombstones.
+ *   - Awards and profile use last-write-wins with first-sync safeguards.
+ *   - XP / achievements merge by max XP and achievement union.
+ *   - Activity logs are append-only and union-merged by month.
+ *   - "Clear everything" bumps an `epoch` so other devices drop old copies.
  *
- * All docs live in ONE collection (users/{uid}/items) so a sync costs a single
- * query, and only documents changed since the last sync are read.
- *
- * The sync engine (createEngine) knows nothing about Firebase — it talks to a
- * small `remote` adapter (createFirebaseRemote).
+ * The sync engine is backend-agnostic and talks to a remote adapter.
  */
 (function (root) {
   "use strict";
@@ -192,6 +186,9 @@
     var clock = cfg.clock || Date.now;
     var onState = cfg.onState || function () {};
     var running = null, again = false;
+    // A full local snapshot scan is needed initially and after a local save,
+    // not on every periodic pull or every keystroke-triggered notification.
+    var localChangesPending = true;
     var st = { phase: "idle", error: "", lastSync: meta.lastSync || 0 };
 
     function pendingCount() {
@@ -542,7 +539,10 @@
     }
 
     function runOnce() {
-      detect();
+      if (localChangesPending) {
+        detect();
+        localChangesPending = false;
+      }
       return remote.pull(meta.watermark > 0 ? Math.max(0, meta.watermark - PULL_OVERLAP_MS) : 0)
         .then(function (res) {
           applyDocs(res.docs);
@@ -577,6 +577,7 @@
 
     // The user wiped all data while signed in: wipe it everywhere.
     function markCleared() {
+      localChangesPending = true;
       meta.epoch = (meta.epoch === null ? 0 : meta.epoch) + 1;
       meta.progress = { h: null, dirty: true };
       meta.logs = {};
@@ -585,10 +586,9 @@
       return persist();
     }
 
-    // Called right after every local save so that "updatedAt" is the moment of the
-    // edit — an edit made offline days ago must not beat a newer edit from another
-    // device just because this device happened to sync later.
-    function noteChange() { detect(); }
+    // Called after local saves. Defer the full snapshot/hash pass until the
+    // debounced sync (or the next explicit sync) so rapid edits cause one scan.
+    function noteChange() { localChangesPending = true; }
 
     return { sync: sync, markCleared: markCleared, noteChange: noteChange, meta: meta, pendingCount: pendingCount };
   }
@@ -807,10 +807,13 @@
     function loadSdk() {
       if (sdk) return Promise.resolve(sdk);
       if (sdkPromise) return sdkPromise;
+      // Firebase Auth remains the identity provider. Firestore is loaded only
+      // for the legacy backend; Supabase sessions do not need its SDK or database.
+      var useSupabase = supabaseEnabled();
       sdkPromise = Promise.all([
         import(CDN_BASE + "firebase-app.js"),
         import(CDN_BASE + "firebase-auth.js"),
-        import(CDN_BASE + "firebase-firestore.js")
+        useSupabase ? Promise.resolve(null) : import(CDN_BASE + "firebase-firestore.js")
       ]).then(function (mods) {
         var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
         var app = appMod.initializeApp(cfg);
@@ -820,9 +823,11 @@
           persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence],
           popupRedirectResolver: authMod.browserPopupRedirectResolver
         });
-        var db;
-        try { db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
-        catch (e) { db = fsMod.getFirestore(app); }
+        var db = null;
+        if (fsMod) {
+          try { db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); }
+          catch (e) { db = fsMod.getFirestore(app); }
+        }
         sdk = { appMod: appMod, authMod: authMod, fsMod: fsMod, app: app, auth: auth, db: db };
         authMod.onAuthStateChanged(auth, function (user) {
           (user ? attach(user) : detach()).catch(function () {});
