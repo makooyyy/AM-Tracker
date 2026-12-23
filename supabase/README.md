@@ -16,6 +16,12 @@ The original UUID-based schema has already been applied to this project. In Supa
 
 Supabase's hosted Firebase integration validates the registered Firebase project. Never put Firebase Admin credentials, a Supabase secret/service_role key, or database password in browser code or Git.
 
+## Adapter implementation status
+
+The repository now contains an isolated `supabase-remote.js` adapter for the existing Tracker sync engine. It maps internal `t` / `log` kinds to `title` / `activity_log`, preserves JSON payloads, tombstones and epoch values, scopes all operations to the Firebase UID, and paginates reads. Unit tests cover the mapping and data-access contract. The adapter is intentionally not loaded by either app yet.
+
+The `updated_at` trigger is required because the sync engine uses the database timestamp as its incremental-pull watermark. It is included in both SQL setup paths.
+
 ## Current migration status
 
 This PR only prepares the database and documents the Firebase Auth integration. It does not switch either app, write user data, migrate Firestore records, or enable Realtime listeners. Firebase Auth and Firestore remain the production system until a tested remote adapter and verified migration are released. Do not disable Firebase or delete Firestore.
