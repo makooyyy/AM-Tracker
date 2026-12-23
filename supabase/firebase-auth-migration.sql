@@ -30,7 +30,11 @@ create policy "Users can insert their own sync items"
   );
 create policy "Users can update their own sync items"
   on public.sync_items for update to anon, authenticated
-  using ((select auth.jwt()->>'sub') = user_id)
+  using (
+    (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
+    and (select auth.jwt()->>'aud') = 'am--tracker-41212'
+    and (select auth.jwt()->>'sub') = user_id
+  )
   with check (
     (select auth.jwt()->>'iss') = 'https://securetoken.google.com/am--tracker-41212'
     and (select auth.jwt()->>'aud') = 'am--tracker-41212'
