@@ -32,9 +32,11 @@ test('Firebase Auth UID, audience and issuer are enforced consistently by RLS', 
   assert.ok(!sql.includes('auth.uid()'));
 });
 
-test('Supabase schema enforces RLS before granting narrowly scoped anon/authenticated access', () => {
-  assert.ok(sql.includes('enable row level security'));
-  assert.ok(sql.includes('force row level security'));
+test('Supabase schema and existing-project migration both enforce RLS before granting narrowly scoped access', () => {
+  for (const source of [sql, migration]) {
+    assert.ok(source.includes('enable row level security'));
+    assert.ok(source.includes('force row level security'));
+  }
   for (const source of [sql, migration]) {
     assert.ok(source.includes('to anon, authenticated'));
     assert.ok(source.includes('revoke all on public.sync_items from anon'));
