@@ -8105,7 +8105,9 @@
       (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs() + renderTestProfilePanel();
     app.querySelectorAll("img").forEach(function (img) {
       img.decoding = "async";
-      if (!img.hasAttribute("loading")) img.loading = "lazy";
+      var source = img.getAttribute("src") || "";
+      // Defer remote covers; keep tiny local UI art and data-URL avatars eager.
+      if (/^https?:\/\//i.test(source) && !img.hasAttribute("loading")) img.loading = "lazy";
     });
     app.querySelectorAll('.mt-settings-page .mt-settings-card > h2').forEach(function(heading){
       var button=document.createElement('button');
