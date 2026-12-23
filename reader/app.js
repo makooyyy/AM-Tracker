@@ -7,6 +7,7 @@
   var NOTIFICATION_KEY="am-reader:notifications:v1";
   var notifications=[];
   var browserNotificationsEnabled=false;
+  var cloudSync=null;
   var trackerChannel=null;
   var trackerRequests={};
   var trackerRequestSeq=0;
@@ -19,13 +20,13 @@
   function load(){try{var raw=localStorage.getItem(KEY);var data=raw?JSON.parse(raw):[];state.titles=Array.isArray(data)?data.map(repair).filter(validTitle):[];}catch(e){state.titles=[];}}
   function repair(t){if(t){if(!STATUS[t.status])t.status="reading";if(!SOURCE[t.source])t.source="other";if(typeof t.url!=="string"||(t.url&&!safeUrl(t.url)))t.url="";if(typeof t.trackerId!=="string")t.trackerId="";}return t;}
   function validTitle(t){return t&&typeof t.id==="string"&&typeof t.name==="string"&&typeof t.url==="string"&&(t.url===""||safeUrl(t.url))&&STATUS[t.status]&&SOURCE[t.source];}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state.titles));return true;}catch(e){toast("Не удалось сохранить данные на устройстве.");return false;}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state.titles));if(cloudSync)cloudSync.notifyLocalChange();return true;}catch(e){toast("Не удалось сохранить данные на устройстве.");return false;}}
   function toast(message){var el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove("show");},2600);}
   function loadNotifications(){try{var raw=localStorage.getItem(NOTIFICATION_KEY),data=raw?JSON.parse(raw):[];notifications=Array.isArray(data)?data.filter(function(n){return n&&typeof n.id==="string"&&typeof n.title==="string"&&typeof n.message==="string";}).slice(0,80):[];browserNotificationsEnabled=localStorage.getItem(NOTIFICATION_KEY+":browser")==="1"&&("Notification" in window)&&Notification.permission==="granted";}catch(e){notifications=[];browserNotificationsEnabled=false;}}
-  function persistNotifications(){try{localStorage.setItem(NOTIFICATION_KEY,JSON.stringify(notifications.slice(0,80)));}catch(e){}}
+  function persistNotifications(){try{localStorage.setItem(NOTIFICATION_KEY,JSON.stringify(notifications.slice(0,80)));if(cloudSync)cloudSync.notifyLocalChange();}catch(e){}}
   function renderNotifications(){var list=$("notification-list"),count=$("notification-count"),empty=$("notification-empty"),button=$("notification-toggle"),browser=$("browser-notifications-button");if(!list)return;var unread=notifications.filter(function(n){return !n.read;}).length;count.textContent=unread>99?"99+":String(unread);count.hidden=unread===0;button.setAttribute("aria-label",unread?"Уведомления, непрочитанных: "+unread:"Уведомления");list.innerHTML=notifications.slice(0,30).map(function(n){return '<article class="notification-item '+(n.read?"read":"unread")+'"><span class="notification-mark '+escapeHtml(n.type||"info")+'"></span><div class="notification-copy"><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.message)+'</p><time>'+escapeHtml(timeText(n.createdAt))+'</time></div></article>';}).join("");empty.hidden=notifications.length>0;browser.textContent=browserNotificationsEnabled?"Системные уведомления включены":"Включить уведомления браузера";}
   function notify(title,message,type){var item={id:uid(),title:String(title||"AM - Reader"),message:String(message||""),type:type||"info",createdAt:Date.now(),read:false};notifications.unshift(item);notifications=notifications.slice(0,80);persistNotifications();renderNotifications();toast(item.title+" · "+item.message);if(browserNotificationsEnabled&&("Notification" in window)&&Notification.permission==="granted"){try{new Notification(item.title,{body:item.message,tag:"am-reader-"+item.type});}catch(e){}}}
-  function openNotifications(){var panel=$("notification-panel"),button=$("notification-toggle"),open=panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open){notifications.forEach(function(n){n.read=true;});persistNotifications();renderNotifications();}}
+  function openNotifications(){var panel=$("notification-panel"),button=$("notification-toggle"),open=panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open){notifications.forEach(function(n){n.read=true;n.updatedAt=Date.now();});persistNotifications();renderNotifications();}}
   function toggleBrowserNotifications(){if(!("Notification" in window)){notify("Уведомления недоступны","Этот браузер не поддерживает системные уведомления.","warning");return;}if(browserNotificationsEnabled){browserNotificationsEnabled=false;localStorage.removeItem(NOTIFICATION_KEY+":browser");renderNotifications();notify("Системные уведомления выключены","Уведомления останутся доступны внутри AM - Reader.");return;}Notification.requestPermission().then(function(permission){browserNotificationsEnabled=permission==="granted";if(browserNotificationsEnabled)localStorage.setItem(NOTIFICATION_KEY+":browser","1");else localStorage.removeItem(NOTIFICATION_KEY+":browser");renderNotifications();notify(browserNotificationsEnabled?"Системные уведомления включены":"Разрешение не получено",browserNotificationsEnabled?"Важные события Reader смогут появляться в уведомлениях устройства.":"Можно просматривать события во встроенном центре уведомлений.","info");}).catch(function(){notify("Не удалось включить уведомления","Проверь разрешения браузера.","warning");});}
   function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function initials(name){return (String(name).trim().split(/\s+/).slice(0,2).map(function(x){return x[0]||"";}).join("")||"✧").toUpperCase();}
@@ -136,6 +137,45 @@
     }).catch(function(error){setTrackerStatus(error.message);notify("Ошибка синхронизации",error.message,"error");});
   }
 
+  function startReaderCloudSync(){
+    var config=window.AM_SUPABASE_CONFIG||{},status=$("cloud-sync-status"),button=$("cloud-sync-now");
+    if(!window.AMReaderSupabaseSync||!window.AMReaderSupabaseRemote){
+      if(status)status.textContent="Модули облачной синхронизации не загружены. Локальное хранение продолжает работать.";
+      return;
+    }
+    cloudSync=window.AMReaderSupabaseSync.create({
+      mergeRecords:window.AMReaderSupabaseRemote.mergeRecords,
+      getRecords:function(kind){
+        if(kind==="reader_title")return state.titles.map(function(item){return {id:item.id,data:item,updatedAt:Number(item.updatedAt)||Number(item.createdAt)||0};});
+        return notifications.map(function(item){return {id:item.id,data:item,updatedAt:Number(item.updatedAt)||Number(item.createdAt)||0};});
+      },
+      applyRecords:function(kind,records){
+        var items=records.map(function(record){return record.data;});
+        if(kind==="reader_title"){
+          state.titles=items.map(repair).filter(validTitle);
+          try{localStorage.setItem(KEY,JSON.stringify(state.titles));}catch(e){}
+          render();
+        }else{
+          notifications=items.filter(function(item){return item&&typeof item.id==="string"&&typeof item.title==="string"&&typeof item.message==="string";}).sort(function(a,b){return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);}).slice(0,80);
+          try{localStorage.setItem(NOTIFICATION_KEY,JSON.stringify(notifications));}catch(e){}
+          renderNotifications();
+        }
+      },
+      onStatus:function(st){
+        if(status){
+          var labels={disabled:"Supabase выключен. Reader продолжает работать с локальной библиотекой и мостом AM-Tracker.",connecting:"Подключаем облачную синхронизацию…", "auth-required":"Войди в AM-Tracker в этом браузере, затем обнови Reader.",syncing:"Синхронизация Reader…",idle:"Облачная синхронизация Reader готова. Последняя проверка: "+(st.lastSync?new Date(st.lastSync).toLocaleString("ru-RU"):"ещё не выполнялась"),error:"Облачная синхронизация остановлена: "+(st.error||"неизвестная ошибка")};
+          status.textContent=labels[st.phase]||st.error||"Состояние облачной синхронизации: "+st.phase+".";
+        }
+        if(button){
+          button.disabled=config.enabled!==true||!st.signedIn||st.phase==="syncing";
+          button.textContent=config.enabled===true?"Синхронизировать сейчас":"Облачная синхронизация выключена";
+        }
+      }
+    });
+    if(button)button.addEventListener("click",function(){if(cloudSync)cloudSync.syncNow().catch(function(error){notify("Ошибка облачной синхронизации",error.message||"Не удалось синхронизировать Reader.","error");});});
+    cloudSync.start();
+  }
+
   function showAccount(){
     var K="manhwa-tracker:profile:v1";
     function show(p){var n=p&&typeof p.n==="string"&&p.n.trim();if(n){$("account-name").textContent=n;$("account-face").textContent=initials(n);}}
@@ -149,5 +189,5 @@
   $("notification-toggle").addEventListener("click",openNotifications);$("notification-close").addEventListener("click",function(){$("notification-panel").hidden=true;$("notification-toggle").setAttribute("aria-expanded","false");});$("notification-clear").addEventListener("click",function(){notifications=[];persistNotifications();renderNotifications();toast("История уведомлений очищена");});$("browser-notifications-button").addEventListener("click",toggleBrowserNotifications);document.addEventListener("click",function(event){if(!$("notification-center").contains(event.target)){$("notification-panel").hidden=true;$("notification-toggle").setAttribute("aria-expanded","false");}});
   $("title-form").addEventListener("submit",saveForm);$("delete-title-button").addEventListener("click",deleteCurrentTitle);$("search-input").addEventListener("input",renderLibrary);$("status-filter").addEventListener("change",renderLibrary);$("source-filter").addEventListener("change",renderLibrary);$("export-button").addEventListener("click",exportData);$("connect-tracker-button").addEventListener("click",connectTracker);$("import-file").addEventListener("change",function(e){importData(e.target.files&&e.target.files[0]);e.target.value="";});
   $("title-dialog").addEventListener("click",function(e){if(e.target===$("title-dialog"))$("title-dialog").close();});
-  load();loadNotifications();render();renderNotifications();go("home");if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(){/* PWA is optional; the reader still works online. */});});}
+  load();loadNotifications();startReaderCloudSync();render();renderNotifications();go("home");if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(){/* PWA is optional; the reader still works online. */});});}
 })();
