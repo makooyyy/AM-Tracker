@@ -69,7 +69,9 @@
       var tombstones = known.filter(function (id) { return !localIds[id]; }).map(function (id) {
         return { id: id, data: {}, updatedAt: Date.now(), deleted: true };
       });
-      var merged = options.mergeRecords(local.concat(tombstones), remoteRecords || []);
+      var merge = options.mergeRecords || (root.AMReaderSupabaseRemote && root.AMReaderSupabaseRemote.mergeRecords);
+      if (typeof merge !== "function") throw new Error("Правило объединения записей Reader недоступно.");
+      var merged = merge(local.concat(tombstones), remoteRecords || []);
       var active = merged.filter(function (record) { return !record.deleted; });
       meta.known[kind] = active.map(function (record) { return record.id; }).sort();
       applyRecords(kind, active);
@@ -165,7 +167,7 @@
             popupRedirectResolver: authModule.browserPopupRedirectResolver
           });
         } catch (error) {
-          if (!String(error && error.code || "").includes("already-exists")) throw error;
+          if (!String(error && error.code || "").includes("already-initialized") && !String(error && error.code || "").includes("already-exists")) throw error;
           auth = authModule.getAuth(app);
         }
         var modules = { auth: auth, createSupabaseClient: supabaseModule.createClient };
