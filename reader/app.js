@@ -156,7 +156,7 @@
           try{localStorage.setItem(KEY,JSON.stringify(state.titles));}catch(e){}
           render();
         }else{
-          notifications=items.filter(function(item){return item&&typeof item.id==="string"&&typeof item.title==="string"&&typeof item.message==="string";}).slice(0,80);
+          notifications=items.filter(function(item){return item&&typeof item.id==="string"&&typeof item.title==="string"&&typeof item.message==="string";}).sort(function(a,b){return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);}).slice(0,80);
           try{localStorage.setItem(NOTIFICATION_KEY,JSON.stringify(notifications));}catch(e){}
           renderNotifications();
         }
