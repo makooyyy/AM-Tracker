@@ -1563,7 +1563,7 @@
     var out = {};
     if (!isPlainObject(obj)) return out;
     Object.keys(obj).forEach(function (month) {
-      if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
       var inner = obj[month];
       if (!isPlainObject(inner)) return;
       out[month] = {};
