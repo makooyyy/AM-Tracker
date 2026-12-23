@@ -1,0 +1,31 @@
+-- Upgrade the already-created UUID-based sync_items table to Firebase Auth.
+-- Safe for the current preparation stage: no application data has been migrated.
+-- Existing UUID values are preserved as text; the FK to auth.users is removed
+-- because Firebase UIDs are not Supabase auth.users UUIDs.
+begin;
+
+drop policy if exists "Users can read their own sync items" on public.sync_items;
+drop policy if exists "Users can insert their own sync items" on public.sync_items;
+drop policy if exists "Users can update their own sync items" on public.sync_items;
+drop policy if exists "Users can delete their own sync items" on public.sync_items;
+
+alter table public.sync_items alter column user_id drop default;
+alter table public.sync_items drop constraint if exists sync_items_user_id_fkey;
+alter table public.sync_items alter column user_id type text using user_id::text;
+alter table public.sync_items alter column user_id set default (auth.jwt()->>'sub');
+
+create policy "Users can read their own sync items"
+  on public.sync_items for select to authenticated
+  using ((select auth.jwt()->>'sub') = user_id);
+create policy "Users can insert their own sync items"
+  on public.sync_items for insert to authenticated
+  with check ((select auth.jwt()->>'sub') = user_id);
+create policy "Users can update their own sync items"
+  on public.sync_items for update to authenticated
+  using ((select auth.jwt()->>'sub') = user_id)
+  with check ((select auth.jwt()->>'sub') = user_id);
+create policy "Users can delete their own sync items"
+  on public.sync_items for delete to authenticated
+  using ((select auth.jwt()->>'sub') = user_id);
+
+commit;
