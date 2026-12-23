@@ -4671,7 +4671,16 @@
       document.exitFullscreen().catch(function(){});
     }
   }
-  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings={reduceMotion:!!(raw&&raw.reduceMotion),largeText:!!(raw&&raw.largeText),eventEffects:raw&&raw.eventEffects!==false,hideWinterWidget:!!(raw&&raw.hideWinterWidget),hideSpoilers:!(raw&&raw.hideSpoilers===false),chapterAlerts:!!(raw&&raw.chapterAlerts),giftReminder:!(raw&&raw.giftReminder===false),giftStartup:!raw||(raw.giftStartup===undefined?raw.giftReminder!==false:raw.giftStartup!==false),fullscreenMode:!!(raw&&raw.fullscreenMode),appearance:raw&&['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};Object.assign(uiSettings,personalPrefs(raw));applyUiSettings();cacheLaunchMotionPreference();applyFullscreenPreference(false);});}
+  function sanitizeUiSettings(raw){
+    raw=isPlainObject(raw)?raw:{};
+    var clean={reduceMotion:!!raw.reduceMotion,largeText:!!raw.largeText,eventEffects:raw.eventEffects!==false,
+      hideWinterWidget:!!raw.hideWinterWidget,hideSpoilers:raw.hideSpoilers!==false,chapterAlerts:!!raw.chapterAlerts,
+      giftReminder:raw.giftReminder!==false,giftStartup:raw.giftStartup===undefined?raw.giftReminder!==false:raw.giftStartup!==false,
+      fullscreenMode:!!raw.fullscreenMode,appearance:['auto','glow','classic','halloween','winter'].includes(raw.appearance)?raw.appearance:'auto'};
+    Object.assign(clean,personalPrefs(raw));
+    return clean;
+  }
+  function loadUiSettings(){return readKey(UI_SETTINGS_KEY).then(function(raw){uiSettings=sanitizeUiSettings(raw);applyUiSettings();cacheLaunchMotionPreference();applyFullscreenPreference(false);});}
   function renderAppearanceSettings(){return '<section class="mt-settings-card"><h2>Облик приложения</h2><p>Выбранный облик действует во всех разделах на этом устройстве.</p><div class="mt-appearance-options">'+[['auto','◐','По сезону','Зимняя сказка и другие сезонные события включаются автоматически.'],['winter','❄','Зимняя сказка','Снег, гирлянды и золотые акценты.'],['glow','◈','Сияние','Свет от обложек, крупные цифры и фразы оценок.'],['classic','✦','Классический','Прежний вид: привычная лавандовая палитра и спокойные панели.'],['halloween','☾','Ночь историй','Лунный особняк, медные акценты и свет фонарей.']].map(function(x){return '<button type="button" data-appearance="'+x[0]+'" aria-pressed="'+(uiSettings.appearance===x[0])+'"><span class="mt-appearance-art '+x[0]+'" aria-hidden="true">'+(x[0]==='winter'?'<img src="assets/shop/winter-mobile-forest.svg" loading="lazy" alt="">':'')+'<span class="mt-mini-screen"><i>'+x[1]+' AM</i><span><i></i><i></i><i></i></span></span></span><span><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span><b aria-hidden="true">'+(uiSettings.appearance===x[0]?'✓':'')+'</b></button>';}).join('')+'</div></section>';}
   function patchDataHealth(st){
     var el=document.getElementById('data-health');if(!el)return;
@@ -9289,9 +9298,10 @@
       // just without those.
       var backup = {
         format: "am-tracker-backup",
-        version: 8,
+        version: 9,
         exportedAt: new Date().toISOString(),
         shop: state.shop,
+        shopCart: state.shopCart,
         manhwas: state.manhwas,
         awardWinners: state.awardWinners,
         awardCandidates: state.awardCandidates,
@@ -9300,7 +9310,13 @@
         totalXp: state.totalXp,
         unlockedAchievements: state.unlockedAchievements,
         winter: state.winter,
-        profile: state.profile
+        profile: state.profile,
+        uiSettings: uiSettings,
+        ratingDrafts: state.ratingDrafts,
+        recentOpened: state.recentOpened,
+        notificationState: Object.assign({}, notifState, { chapterWatch: chapterWatch }),
+        chapterDrafts: chapterDrafts,
+        changelogSeenVersion: state.changelogSeenVersion
       };
       if(testProfile)backup.testProfile=true;
       var json = JSON.stringify(backup, null, 2);
@@ -9457,6 +9473,13 @@
             var totalXp = null, unlockedAchievements = null, hasProgress = false;
             var winter = null, hasWinter = false;
             var profile = null;
+            var shopCart = null, hasShopCart = false;
+            var uiBackup = null, hasUiBackup = false;
+            var ratingDraftBackup = null, hasRatingDraftBackup = false;
+            var recentOpenedBackup = null, hasRecentOpenedBackup = false;
+            var notificationBackup = null, hasNotificationBackup = false;
+            var chapterDraftBackup = null, hasChapterDraftBackup = false;
+            var changelogSeenBackup = null, hasChangelogSeenBackup = false;
             var rawList;
 
             if (Array.isArray(parsed)) {
@@ -9468,7 +9491,9 @@
               awardWinners = parsed.awardWinners;
               awardCandidates = sanitizeMonthMap(parsed.awardCandidates, Array.isArray);
               awardEditUsed = isPlainObject(parsed.awardEditUsed) ? parsed.awardEditUsed : {};
-              hasAwards = true;
+              hasAwards = Object.prototype.hasOwnProperty.call(parsed,'awardWinners') ||
+                Object.prototype.hasOwnProperty.call(parsed,'awardCandidates') ||
+                Object.prototype.hasOwnProperty.call(parsed,'awardEditUsed');
               if (Array.isArray(parsed.activityLog)) {
                 activityLog = sanitizeImportedActivityLog(parsed.activityLog);
                 hasLog = true;
@@ -9482,6 +9507,16 @@
               if (isPlainObject(parsed.winter)) { winter=sanitizeImportedWinter(parsed.winter);hasWinter=true; }
               // v5+: nickname, bio and avatar.
               if (isPlainObject(parsed.profile)) profile = sanitizeProfile(parsed.profile);
+              if (Array.isArray(parsed.shopCart)) {
+                shopCart=Array.from(new Set(parsed.shopCart.filter(function(id){return typeof id==='string'&&!!Features.shopItem(id);}))).slice(0,100);
+                hasShopCart=true;
+              }
+              if (isPlainObject(parsed.uiSettings)) { uiBackup=sanitizeUiSettings(parsed.uiSettings);hasUiBackup=true; }
+              if (isPlainObject(parsed.ratingDrafts)) { ratingDraftBackup=parsed.ratingDrafts;hasRatingDraftBackup=true; }
+              if (isPlainObject(parsed.recentOpened)) { recentOpenedBackup=parsed.recentOpened;hasRecentOpenedBackup=true; }
+              if (isPlainObject(parsed.notificationState)) { notificationBackup=parsed.notificationState;hasNotificationBackup=true; }
+              if (isPlainObject(parsed.chapterDrafts)) { chapterDraftBackup=parsed.chapterDrafts;hasChapterDraftBackup=true; }
+              if (typeof parsed.changelogSeenVersion==='string'||parsed.changelogSeenVersion===null) { changelogSeenBackup=parsed.changelogSeenVersion;hasChangelogSeenBackup=true; }
             } else {
               throw new Error("bad format");
             }
@@ -9523,6 +9558,40 @@
               }
               if (hasLog) state.activityLog = activityLog;
               if (hasWinter) { state.winter=winter; saveWinter(); }
+              if (hasShopCart) { state.shopCart=shopCart; saveShopCart(); }
+              if (hasUiBackup) { uiSettings=uiBackup; applyUiSettings(); persistKey(UI_SETTINGS_KEY,uiSettings).catch(function(){}); }
+              if (hasRecentOpenedBackup) {
+                state.recentOpened={};
+                Object.keys(recentOpenedBackup).slice(0,5000).forEach(function(id){
+                  var stamp=Number(recentOpenedBackup[id]);
+                  if (manhwas.some(function(m){return String(m.id)===String(id);})&&Number.isFinite(stamp)&&stamp>0)state.recentOpened[id]=stamp;
+                });
+                saveRecentOpened();
+              }
+              if (hasNotificationBackup) {
+                function cleanNoticeMap(map){
+                  var out={};if(!isPlainObject(map))return out;
+                  Object.keys(map).slice(0,200).forEach(function(key){var value=Number(map[key]);if(key.length<=160&&Number.isFinite(value)&&value>0)out[key]=value;});
+                  return out;
+                }
+                notifState={seen:cleanNoticeMap(notificationBackup.seen),dismissed:cleanNoticeMap(notificationBackup.dismissed),
+                  lastBackupAt:Number.isFinite(Number(notificationBackup.lastBackupAt))?Number(notificationBackup.lastBackupAt):0};
+                chapterWatch={};
+                if(isPlainObject(notificationBackup.chapterWatch))Object.keys(notificationBackup.chapterWatch).slice(0,100).forEach(function(id){
+                  var item=notificationBackup.chapterWatch[id];
+                  if(/^\\d+$/.test(id)&&isPlainObject(item))chapterWatch[id]={count:Math.max(0,Math.floor(Number(item.count)||0)),checked:Math.max(0,Number(item.checked)||0),changed:Math.max(0,Number(item.changed)||0)};
+                });
+                saveNotifState();
+              }
+              if (hasRatingDraftBackup) {
+                state.ratingDrafts={};
+                await persistKey(RATING_DRAFTS_KEY,ratingDraftBackup).catch(function(){});
+                await loadRatingDrafts();
+              }
+              if (hasChapterDraftBackup) {
+                try{appLocalStorage().setItem(CHAPTER_DRAFTS_KEY,JSON.stringify(chapterDraftBackup));loadChapterDrafts();}catch(e){chapterDraftSaveFailed=true;}
+              }
+              if (hasChangelogSeenBackup) { state.changelogSeenVersion=changelogSeenBackup;persistChangelogSeen(changelogSeenBackup); }
               if (hasProgress) {
                 state.totalXp = totalXp;
                 state.shop=Features.cleanShop(parsed.shop === undefined ? state.shop : parsed.shop,totalXp+((state.winter&&state.winter.coins)||0));saveShop();
