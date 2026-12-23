@@ -48,6 +48,9 @@ create policy "Users can delete their own sync items"
     and (select auth.jwt()->>'sub') = user_id
   );
 
+revoke all on public.sync_items from anon;
+grant select, insert, update, delete on public.sync_items to anon, authenticated;
+
 -- Keep the server-side watermark moving on every upsert conflict/update.
 create or replace function public.set_sync_items_updated_at()
 returns trigger
