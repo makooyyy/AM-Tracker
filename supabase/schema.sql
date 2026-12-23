@@ -23,6 +23,9 @@ create index if not exists sync_items_user_kind_idx
 alter table public.sync_items enable row level security;
 alter table public.sync_items force row level security;
 
+-- Firebase ID tokens omit a role claim by default, so Supabase maps them to `anon`.
+-- This is not anonymous table access: every policy below requires the exact Firebase
+-- issuer, audience and subject. Requests with only the publishable key match nothing.
 drop policy if exists "Users can read their own sync items" on public.sync_items;
 create policy "Users can read their own sync items"
   on public.sync_items for select to anon, authenticated
