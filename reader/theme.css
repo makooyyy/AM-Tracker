@@ -1,0 +1,30 @@
+:root{--bg:#14121b;--panel:#1e1b28;--panel2:#282436;--line:#ffffff17;--text:#f4f1fa;--muted:#aca5bd;--accent:#a991ff;--accent2:#7c5cff;--radius:14px}
+body{background:var(--bg)}
+.eyebrow,.hero-orbit,.hero-glow,.stat-icon,.stat-card small{display:none}
+.welcome{min-height:0;padding:20px 0;background:none;border:0;box-shadow:none}
+.welcome h1{font-size:26px;line-height:1.2;margin:0 0 6px}
+.welcome h1 em{font-style:normal;color:inherit}
+.welcome p{display:none}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--panel);border-radius:var(--radius);margin:0 0 8px}
+.stat-card{display:flex;flex-direction:column-reverse;align-items:center;text-align:center;padding:12px 4px;min-height:0;background:none;border:0;box-shadow:none}
+.stat-card strong{font-size:22px;margin:0}
+.stat-label{font-size:11px;line-height:1.3;color:var(--muted)}
+.title-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.title-card{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;min-width:0}
+.title-card .cover{position:relative;aspect-ratio:2/3;height:auto;border-radius:var(--radius);overflow:hidden;background:var(--panel2)}
+.title-card .cover img{width:100%;height:100%;object-fit:cover}
+.card-body{padding:8px 0 0}
+.card-title{font-size:14px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.card-meta{font-size:11px;flex-wrap:wrap;gap:2px 8px}
+.card-actions{display:grid;grid-template-columns:1fr 1fr 36px;gap:4px;margin-top:8px}
+.card-actions .mini-button{min-height:36px;padding:4px;font-size:11px;white-space:nowrap}
+.mini-button.open,.button.primary{background:var(--accent2);color:#fff;border-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:360px){.title-grid{grid-template-columns:1fr 1fr}.card-actions{grid-template-columns:1fr 1fr}}
+h1,h2,h3,.stat-card strong{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.02em}
+.welcome{display:none}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.service{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:120px;padding:14px;border-radius:var(--radius);background:var(--accent2);color:#fff}
+.service+.service{background:var(--panel2)}
+.service strong{font-size:20px}.service span{font-size:12px}
+.progress-track{display:none}

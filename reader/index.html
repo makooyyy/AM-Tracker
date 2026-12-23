@@ -7,6 +7,7 @@
   <meta name="description" content="AM - Reader — личная библиотека и дневник чтения.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./theme.css">
   <title>AM - Reader</title>
 </head>
 <body>
@@ -38,6 +39,10 @@
       </header>
 
       <section class="page active" id="page-home">
+        <div class="services">
+          <a class="service" href="https://senkuro.me/" target="_blank" rel="noopener"><strong>Сенкуро</strong><span>Закладки переносятся сами</span></a>
+          <a class="service" href="https://remanga.org/" target="_blank" rel="noopener"><strong>Реманга</strong><span>Закладки переносятся сами</span></a>
+        </div>
         <div class="welcome">
           <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО ДЛЯ ЧТЕНИЯ</div>
           <h1>Истории, к которым<br><em>хочется возвращаться.</em></h1>
@@ -90,7 +95,7 @@
       <section class="page" id="page-sync">
         <div class="page-heading"><div><span class="eyebrow">ЕДИНАЯ ЭКОСИСТЕМА</span><h1>Синхронизация</h1><p>Обмен прогрессом чтения между AM - Reader и AM-Tracker в открытых вкладках.</p></div></div>
         <div class="sync-hero"><div class="sync-symbol">⇄</div><div><span class="eyebrow">AM CONNECT</span><h2>Два приложения. Одна библиотека.</h2><p>Отметки о прочитанных главах можно передавать между приложениями в обе стороны.</p></div><span class="coming-soon">Локальная связь</span></div>
-        <div class="tracker-connection"><button class="button primary full" id="connect-tracker-button">Подключить AM-Tracker</button><p id="tracker-connect-status" role="status">Открой AM-Tracker в соседней вкладке, затем нажми кнопку для сверки прогресса.</p></div>
+        <div class="tracker-connection"><button class="button primary full" id="connect-tracker-button">Перенести из AM-Tracker</button><p id="tracker-connect-status" role="status">Добавит тайтлы, обложки и прогресс из трекера на этом устройстве.</p></div>
         <div class="sync-columns">
           <article class="sync-card"><span class="sync-icon">↗</span><h3>Экспорт библиотеки</h3><p>Сохрани резервную копию AM - Reader в JSON. Её можно будет использовать для переноса данных.</p><button class="button secondary full" id="export-button">Экспортировать JSON</button></article>
           <article class="sync-card"><span class="sync-icon">↙</span><h3>Импорт библиотеки</h3><p>Восстанови ранее экспортированную копию AM - Reader на этом устройстве.</p><label class="button secondary full file-button">Импортировать JSON<input id="import-file" type="file" accept="application/json,.json"></label></article>
@@ -117,10 +122,10 @@
       <input type="hidden" id="edit-id">
       <label class="field-label">Название произведения<input id="title-name" required maxlength="120" placeholder="Например, название манхвы"></label>
       <div class="form-row"><label class="field-label">Источник<select id="title-source"><option value="senkuro">Senkuro</option><option value="remanga">Remanga</option><option value="other">Другой</option></select></label><label class="field-label">Статус<select id="title-status"><option value="reading">Читаю</option><option value="planned">В планах</option><option value="completed">Завершено</option><option value="paused">Отложено</option></select></label></div>
-      <label class="field-label">Ссылка на оригинальную страницу<input id="title-url" type="url" required placeholder="https://..."></label>
+      <label class="field-label">Ссылка на оригинальную страницу<input id="title-url" type="url" placeholder="https://..."></label>
       <label class="field-label">Ссылка на обложку <span class="optional">необязательно</span><input id="title-cover" type="url" placeholder="https://..."></label>
       <label class="field-label">Последняя прочитанная глава<input id="title-chapter" type="number" min="0" max="100000" step="0.1" value="0"></label>
-      <p class="form-hint">Указывай ссылку на конкретную страницу тайтла. AM - Reader не загружает главы и не встраивает содержимое источника.</p>
+      <p class="form-hint">Указывай ссылку на конкретную страницу тайтла. Ссылку можно оставить прежней.</p>
       <div class="modal-actions"><button type="button" class="button danger" id="delete-title-button" hidden>Удалить</button><button type="button" class="button secondary" data-close-dialog>Отмена</button><button type="submit" class="button primary">Сохранить</button></div>
     </form>
   </dialog>
