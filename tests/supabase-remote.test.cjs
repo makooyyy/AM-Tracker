@@ -140,3 +140,37 @@ test("deleteAll is scoped to the current Firebase UID", async () => {
   await Remote.create(client, "uid-a").deleteAll();
   assert.deepEqual(state.rows.map((row) => row.user_id), ["uid-b"]);
 });
+
+
+test("two devices using one Firebase UID receive the same complete Tracker cloud snapshot", async () => {
+  const { client, state } = fakeClient();
+  const firstDevice = Remote.create(client, "same-firebase-uid");
+  const secondDevice = Remote.create(client, "same-firebase-uid");
+  const snapshot = [
+    { key: "t:book-1", kind: "t", id: "book-1", json: JSON.stringify({ id: "book-1", title: "Test", journal: [{ chapter: 12, text: "note" }] }), updatedAt: 100, epoch: 2 },
+    { key: "awards", kind: "awards", id: "", json: JSON.stringify({ w: { "2026-12": { best: "book-1" } }, c: {}, e: {} }), updatedAt: 101, epoch: 2 },
+    { key: "progress", kind: "progress", id: "", json: JSON.stringify({ x: 250, a: { reader: 10 }, shop: { "theme-dusk": 11 }, w: { coins: 30 } }), updatedAt: 102, epoch: 2 },
+    { key: "profile", kind: "profile", id: "", json: JSON.stringify({ n: "Reader", b: "Bio", a: null, journey: { goals: [{ id: "g1" }] }, outfits: [{ id: "night" }] }), updatedAt: 103, epoch: 2 },
+    { key: "log:2026-12", kind: "log", id: "2026-12", json: JSON.stringify([{ ts: 1766500000000, type: "rated", manhwaId: "book-1" }]), updatedAt: 104, epoch: 2 }
+  ];
+  await firstDevice.push(snapshot);
+  const pulled = await secondDevice.pull(0);
+  assert.equal(pulled.docs.length, 5);
+  assert.deepEqual(pulled.docs.map(doc => doc.key).sort(), snapshot.map(doc => doc.key).sort());
+  for (const original of snapshot) {
+    const restored = pulled.docs.find(doc => doc.key === original.key);
+    assert.equal(restored.kind, original.kind);
+    assert.equal(restored.json, original.json);
+    assert.equal(restored.epoch, original.epoch);
+  }
+  assert.ok(state.rows.every(row => row.user_id === "same-firebase-uid"));
+});
+
+test("a second account cannot see the first account's cloud snapshot", async () => {
+  const { client } = fakeClient();
+  await Remote.create(client, "account-a").push([
+    { key: "t:private", kind: "t", id: "private", json: JSON.stringify({ title: "Private" }), updatedAt: 1, epoch: 0 }
+  ]);
+  const other = await Remote.create(client, "account-b").pull(0);
+  assert.deepEqual(other.docs, []);
+});
