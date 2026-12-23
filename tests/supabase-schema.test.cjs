@@ -18,18 +18,33 @@ test('Supabase schema stores all Tracker and Reader data categories', () => {
   assert.match(sql, /user_id text not null/);
 });
 
-test('Firebase Auth UID is used consistently for RLS', () => {
-  assert.ok(sql.includes("auth.jwt()->>'sub'"));
+test('Firebase Auth UID, audience and issuer are enforced consistently by RLS', () => {
+  for (const source of [sql, migration]) {
+    assert.ok(source.includes("auth.jwt()->>'sub'"));
+    assert.ok(source.includes("auth.jwt()->>'iss'"));
+    assert.ok(source.includes("auth.jwt()->>'aud'"));
+    assert.ok(source.includes("https://securetoken.google.com/am--tracker-41212"));
+    assert.ok(source.includes("'am--tracker-41212'"));
+  }
   assert.ok(migration.includes('alter column user_id type text'));
-  assert.ok(migration.includes("auth.jwt()->>'sub'"));
   assert.ok(!sql.includes('auth.uid()'));
 });
 
-test('Supabase schema enforces RLS and authenticated-only access', () => {
+test('Supabase schema enforces RLS before granting narrowly scoped anon/authenticated access', () => {
   assert.ok(sql.includes('enable row level security'));
   assert.ok(sql.includes('force row level security'));
-  assert.ok(sql.includes('revoke all on public.sync_items from anon'));
-  assert.ok(sql.includes('to authenticated'));
+  for (const source of [sql, migration]) {
+    assert.ok(source.includes('to anon, authenticated'));
+    assert.ok(source.includes('revoke all on public.sync_items from anon'));
+    assert.ok(source.includes('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
+    assert.ok(source.indexOf('revoke all on public.sync_items from anon') <
+      source.indexOf('grant select, insert, update, delete on public.sync_items to anon, authenticated'));
+    const updatePolicy = source.match(/create policy "Users can update their own sync items"[\s\S]*?;\n/);
+    assert.ok(updatePolicy, 'missing update policy');
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'iss'/g) || []).length, 2);
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'aud'/g) || []).length, 2);
+    assert.equal((updatePolicy[0].match(/auth\.jwt\(\)->>'sub'/g) || []).length, 2);
+  }
 });
 
 test('Supabase Realtime publication and server watermark trigger are configured', () => {
@@ -50,8 +65,12 @@ test('Supabase browser config contains only the public project URL and publishab
   assert.ok(!/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.test(config));
 });
 
-test('Setup guide keeps Firebase as identity provider and data source during preparation', () => {
+test('Setup guide documents Firebase JWT integration without exposing privileged keys', () => {
   assert.ok(guide.includes('existing Firebase Authentication account'));
   assert.ok(guide.includes('does not switch either app'));
   assert.ok(guide.includes('Do not disable Firebase'));
+  assert.ok(guide.includes('custom claims'));
+  assert.ok(guide.includes('Cloud Functions'));
+  assert.ok(guide.includes('anon'));
+  assert.ok(guide.includes('issuer'));
 });
