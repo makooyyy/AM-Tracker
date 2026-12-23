@@ -1801,6 +1801,7 @@
         if (!m && links[t.id]) return;
         if (!m) {
           m = newManhwa(String(t.name).trim(), 'manhwa', String(t.cover || ''));
+          m.status = t.status === 'completed' ? 'done' : t.status === 'planned' ? 'plan' : 'reading';
           state.manhwas.push(m);
           logActivity('add', m.id, displayTitle(m), { type: m.type });
           changed = true;
