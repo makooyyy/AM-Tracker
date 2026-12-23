@@ -5251,6 +5251,7 @@
 
   function acctStatusDetail(st) {
     var parts = [];
+    parts.push(st.backend === "supabase" ? "Облачное хранилище: Supabase." : "Облачное хранилище: Firebase.");
     if (st.phase === "offline") parts.push("Нет соединения с облаком. Отправка продолжится после восстановления сети; состояние локального сохранения показано внизу экрана.");
     if (st.phase === "error" && st.error) parts.push(escapeHtml(st.error));
     if (st.pending > 0 && st.phase !== "syncing") parts.push("Ждут отправки: " + st.pending + ".");
