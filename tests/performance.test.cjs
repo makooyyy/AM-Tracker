@@ -106,6 +106,12 @@ test("library search toggle refreshes only the original controls and keeps title
   assert.match(panel, /bindLibrarySearch\(searchInput\)/);
   assert.match(bind, /card\.hidden=!visible\.has\(id\)/);
   assert.doesNotMatch(bind, /card\.remove\(\)/);
+  assert.match(app, /function sortedManhwas\(skipSearch\)/);
+  const libraryStart = app.indexOf("function renderLibrary()");
+  const libraryEnd = app.indexOf("/* ---------- view: detail", libraryStart);
+  const library = app.slice(libraryStart, libraryEnd);
+  assert.match(library, /renderedList=state\.searchQuery\.trim\(\)\?sortedManhwas\(true\):list/);
+  assert.match(library, /hiddenBySearch=!!activeQuery&&!matchesQuery\(m,activeQuery\)/);
 });
 
 
