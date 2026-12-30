@@ -3308,8 +3308,8 @@
         : libraryNoResults();
     }
 
-    if (list.length > 0) {
-      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'>';
+    if (list.length > 0 || state.showSearch) {
+      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'"'+(list.length?'':' hidden')+'>';
       var winterCovers = winterAppearance();
       var winners = new Set();
       Object.values(state.awardWinners).forEach(function(picks){
