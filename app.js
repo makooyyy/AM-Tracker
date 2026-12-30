@@ -5809,9 +5809,9 @@
     var app=root||document.getElementById('app');
     function bind(id,event,fn){var el=app.querySelector('#'+id);if(el)el.addEventListener(event,fn);}
     function each(selector,event,fn){app.querySelectorAll(selector).forEach(function(el){el.addEventListener(event,function(e){fn(el,e);});});}
-    each('[data-library-clear]','click',function(el){var key=el.dataset.libraryClear;if(key==='all'||key==='search')state.searchQuery='';if(key==='all'||key==='status')state.filterStatus='all';if(key==='all'||key==='genre')state.filterGenre='all';if(key==='all'||key==='collection')libraryUI.collection='';if((key==='favorite'||key==='all')&&state.sortMode==='favorite')state.sortMode='recent';render();});
+    each('[data-library-clear]','click',function(el){var key=el.dataset.libraryClear;if(key==='all'||key==='search')state.searchQuery='';if(key==='all'||key==='status')state.filterStatus='all';if(key==='all'||key==='genre')state.filterGenre='all';if(key==='all'||key==='collection')libraryUI.collection='';if((key==='favorite'||key==='all')&&state.sortMode==='favorite')state.sortMode='recent';if(!refreshLibraryResults())render();});
     function selected(){return state.manhwas.filter(function(m){return libraryUI.selected.includes(m.id);});}
-    bind('collection-filter','change',function(e){libraryUI.collection=e.target.value;render();});
+    bind('collection-filter','change',function(e){libraryUI.collection=e.target.value;if(!refreshLibraryResults())render();});
     bind('collection-create','submit',function(e){e.preventDefault();var input=app.querySelector('#collection-name'),name=input.value.trim(),d=libraryData();if(!name)return;if(d.collections.length>=40||d.collections.some(function(c){return c.name.toLowerCase()===name.toLowerCase();})){input.setCustomValidity('Такое имя уже есть или достигнут лимит 40 коллекций.');input.reportValidity();return;}d.collections.push({id:uid(),name:name});saveLibraryData(d);render();});
     bind('collection-name','input',function(e){e.target.setCustomValidity('');});
     each('[data-collection-rename]','click',function(el){var id=el.dataset.collectionRename,d=libraryData(),input=Array.from(app.querySelectorAll('[data-collection-name]')).find(function(x){return x.dataset.collectionName===id;}),name=input.value.trim();if(!name||d.collections.some(function(c){return c.id!==id&&c.name.toLowerCase()===name.toLowerCase();})){input.setCustomValidity('Укажи непустое уникальное имя.');input.reportValidity();return;}d.collections.find(function(c){return c.id===id;}).name=name;saveLibraryData(d);render();});
@@ -6709,7 +6709,7 @@
     var app=root||document.getElementById('app');
     function bind(id,event,fn){var el=app.querySelector('#'+id);if(el)el.addEventListener(event,fn);}
     [['.mt-library-menu','menuOpen'],['.mt-collection-tools','collectionsOpen'],['.mt-trash','trashOpen'],['.mt-bulk-dock>details','bulkOpen']].forEach(function(pair){var el=app.querySelector(pair[0]);if(el)el.addEventListener('toggle',function(){if(el.isConnected)libraryUI[pair[1]]=el.open;});});
-    app.querySelectorAll('[data-shelf]').forEach(function(el){el.addEventListener('click',function(){libraryUI.collection=libraryUI.collection===el.dataset.shelf?'':el.dataset.shelf;render();});});
+    app.querySelectorAll('[data-shelf]').forEach(function(el){el.addEventListener('click',function(){libraryUI.collection=libraryUI.collection===el.dataset.shelf?'':el.dataset.shelf;if(!refreshLibraryResults())render();});});
     bind('library-menu-close','click',function(){
       var menu=this.closest('details');
       menu.open=false;
@@ -8259,7 +8259,9 @@
     var shell=document.querySelector('#app .mt-shell[data-view="library"]');
     if(!shell||state.selectedId||libraryUI.compare||libraryUI.bulk)return false;
     var holder=document.createElement('div');
-    holder.innerHTML=renderHeader(sortedManhwas());
+    var headerList=sortedManhwas();
+    if(libraryUI.collection)headerList=headerList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    holder.innerHTML=renderHeader(headerList);
     if(winterAppearance()){
       var current=shell.querySelector('#library-inline-search');
       var next=holder.querySelector('#library-inline-search');
@@ -8285,7 +8287,79 @@
         var heading=listRoot.querySelector('.mt-collection-heading');
         listRoot.insertBefore(nextFilter,heading||listRoot.firstElementChild);
       }
+      if(nextFilter)attachLibraryExtras(nextFilter);
     }
+    return true;
+  }
+  // Reuse the current library cards for sorting and filters. If a newly
+  // selected filter needs cards that are not mounted yet, fall back to render().
+  function refreshLibraryResults(){
+    var shell=document.querySelector('#app .mt-shell[data-view="library"]');
+    if(!shell||state.selectedId||libraryUI.compare||libraryUI.bulk)return false;
+    var grid=shell.querySelector('#library-titles');
+    if(!grid)return false;
+    var list=sortedManhwas();
+    if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    var cards=new Map();
+    Array.from(grid.children).forEach(function(card){
+      var cover=card.querySelector('.mt-cover');
+      if(cover)cards.set(cover.dataset.openId,card);
+    });
+    if(list.some(function(m){return !cards.has(m.id);}))return false;
+    var visible=new Set(list.map(function(m){return m.id;}));
+    cards.forEach(function(card,id){card.hidden=!visible.has(id);});
+    var next=null;
+    for(var i=list.length-1;i>=0;i--){
+      var card=cards.get(list[i].id);
+      if(card.nextSibling!==next)grid.insertBefore(card,next);
+      next=card;
+    }
+    var listRoot=shell.querySelector('.mt-list');
+    var tools=listRoot&&listRoot.querySelector('.mt-library-tools');
+    if(tools){
+      var hint=tools.querySelector('.mt-collection-filter-hint');
+      if(libraryUI.collection&&!hint){
+        hint=document.createElement('p');
+        hint.className='mt-collection-filter-hint';
+        hint.textContent='Нажми на выбранную коллекцию ещё раз, чтобы снять фильтр.';
+        tools.appendChild(hint);
+      }else if(!libraryUI.collection&&hint)hint.remove();
+      tools.querySelectorAll('[data-shelf]').forEach(function(btn){
+        btn.setAttribute('aria-pressed',String(btn.dataset.shelf===libraryUI.collection));
+      });
+    }
+    var empty=listRoot&&listRoot.querySelector('.mt-empty');
+    if(!list.length&&!empty){
+      grid.insertAdjacentHTML('beforebegin',libraryNoResults());
+      empty=grid.previousElementSibling;
+    }
+    grid.hidden=!list.length;
+    if(empty)empty.hidden=!!list.length;
+    var heading=shell.querySelector('.mt-collection-heading');
+    if(heading){
+      var count=heading.querySelector('h2 span'),caption=heading.querySelector('p');
+      var label=state.searchQuery.trim()||state.filterStatus!=='all'||state.filterGenre!=='all'?'По выбранным фильтрам':'Каждая история — часть тебя';
+      if(count&&count.textContent!==String(list.length))count.textContent=String(list.length);
+      if(caption&&caption.textContent!==label)caption.textContent=label;
+    }
+    var status=shell.querySelector('#library-inline-search .mt-search-head [role=status]');
+    if(status)status.textContent='Найдено: '+list.length;
+    var active=document.activeElement;
+    var activeSort=active&&active.getAttribute&&active.getAttribute('data-sort');
+    var activeFilter=active&&active.getAttribute&&active.getAttribute('data-filter');
+    var activeGenre=active&&active.getAttribute&&active.getAttribute('data-genre-filter');
+    var focusSearch=active&&active.id==='search-input';
+    var focusId=active&&active.id;
+    if(!refreshLibrarySearchChrome())return false;
+    shell.querySelectorAll('.mt-library-status-strip [data-filter]').forEach(function(btn){
+      btn.setAttribute('aria-pressed',String(btn.getAttribute('data-filter')===state.filterStatus));
+    });
+    var focusTarget=focusId?document.getElementById(focusId):
+      activeSort?shell.querySelector('[data-sort="'+activeSort+'"]'):
+      activeFilter?shell.querySelector('[data-filter="'+activeFilter+'"]'):
+      activeGenre?shell.querySelector('[data-genre-filter="'+activeGenre+'"]'):
+      focusSearch?document.getElementById('search-input'):null;
+    if(focusTarget)focusTarget.focus({preventScroll:true});
     return true;
   }
   function toggleLibrarySearch(){
@@ -8319,31 +8393,40 @@
     if(close)close.onclick=toggleLibrarySearch;
     var toggle=root.querySelector('#toggle-search');
     if(toggle)toggle.addEventListener('click',toggleLibrarySearch);
+    var sortPicker=root.querySelector('.mt-sort-picker');
+    if(sortPicker)sortPicker.ontoggle=function(){
+      if(!sortPicker.isConnected)return;
+      libraryUI.sortOpen=sortPicker.open;
+      if(sortPicker.open&&state.showGenreFilter){
+        state.showGenreFilter=false;
+        if(!refreshLibrarySearchChrome())render();
+      }
+    };
     root.querySelectorAll('[data-sort]').forEach(function(btn){
       btn.addEventListener('click',function(){
         libraryUI.sortOpen=false;
         state.sortMode=btn.getAttribute('data-sort');
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
     root.querySelectorAll('[data-filter]').forEach(function(btn){
       btn.addEventListener('click',function(){
         var id=btn.getAttribute('data-filter');
         state.filterStatus=state.filterStatus===id?'all':id;
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
     var genreToggle=root.querySelector('#genre-filter-toggle');
     if(genreToggle)genreToggle.addEventListener('click',function(){
       libraryUI.sortOpen=false;
       state.showGenreFilter=!state.showGenreFilter;
-      render();
+      if(!refreshLibrarySearchChrome())render();
     });
     root.querySelectorAll('[data-genre-filter]').forEach(function(btn){
       btn.addEventListener('click',function(){
         state.filterGenre=btn.getAttribute('data-genre-filter');
         state.showGenreFilter=false;
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
     attachLibraryExtras(root);
@@ -8537,13 +8620,13 @@
     if(sortPicker)sortPicker.ontoggle=function(){
       if(!sortPicker.isConnected)return;
       libraryUI.sortOpen=sortPicker.open;
-      if(sortPicker.open&&state.showGenreFilter){state.showGenreFilter=false;render();}
+      if(sortPicker.open&&state.showGenreFilter){state.showGenreFilter=false;if(!refreshLibrarySearchChrome())render();}
     };
     app.querySelectorAll("[data-sort]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         libraryUI.sortOpen=false;
         state.sortMode = btn.getAttribute("data-sort");
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
 
@@ -8551,7 +8634,7 @@
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-filter");
         state.filterStatus = state.filterStatus === id ? "all" : id;
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
 
@@ -8559,14 +8642,14 @@
     if (genreToggle) genreToggle.addEventListener("click", function () {
       libraryUI.sortOpen=false;
       state.showGenreFilter = !state.showGenreFilter;
-      render();
+      if(!refreshLibrarySearchChrome())render();
     });
 
     app.querySelectorAll("[data-genre-filter]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.filterGenre = btn.getAttribute("data-genre-filter");
         state.showGenreFilter = false;
-        render();
+        if(!refreshLibraryResults())render();
       });
     });
 
