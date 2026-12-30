@@ -82,3 +82,28 @@ test("startup defers changelog, optional artwork and Supabase-unused Firestore c
   assert.match(sw, /OPTIONAL_ASSETS\.slice\(index, index \+ 6\)/);
   assert.match(app, /type:'CACHE_OPTIONAL_ASSETS'/);
 });
+
+
+test("library search toggle refreshes only the original controls and keeps title cards mounted", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const refreshStart = app.indexOf("function refreshLibrarySearchChrome()");
+  const toggleStart = app.indexOf("function toggleLibrarySearch()");
+  const panelStart = app.indexOf("function attachFastLibrarySearchPanel(");
+  const bindStart = app.indexOf("function bindLibrarySearch(");
+  const handlersStart = app.indexOf("function attachHandlers(");
+  assert.ok(refreshStart >= 0 && toggleStart > refreshStart && panelStart > toggleStart && handlersStart > panelStart);
+  const refresh = app.slice(refreshStart, toggleStart);
+  const toggle = app.slice(toggleStart, panelStart);
+  const panel = app.slice(panelStart, handlersStart);
+  const bind = app.slice(bindStart, refreshStart);
+  assert.match(refresh, /current\.replaceWith\(next\)/);
+  assert.match(refresh, /currentControls\.replaceWith\(nextControls\)/);
+  assert.match(refresh, /libraryFiltersHtml\(\)/);
+  assert.doesNotMatch(refresh, /app\.innerHTML/);
+  assert.match(toggle, /refreshLibrarySearchChrome\(\)/);
+  assert.match(panel, /bindLibrarySearch\(searchInput\)/);
+  assert.match(bind, /card\.hidden=!visible\.has\(id\)/);
+  assert.doesNotMatch(bind, /card\.remove\(\)/);
+});
