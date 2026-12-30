@@ -8564,15 +8564,7 @@
     if(searchInput)bindLibrarySearch(searchInput);
 
     var toggleSearchBtn = document.getElementById("toggle-search");
-    if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", function () {
-      state.showSearch = !state.showSearch;
-      if (!state.showSearch) {
-        libraryUI.menuOpen=false;
-        state.showGenreFilter=false;
-        libraryUI.sortOpen=false;
-      }
-      toggleLibrarySearch();
-    });
+    if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", toggleLibrarySearch);
     var searchClose=document.getElementById('library-search-close');
     if(searchClose)searchClose.onclick=function(){toggleSearchBtn.click();};
     if(searchInput)searchInput.addEventListener('keydown',function(event){
