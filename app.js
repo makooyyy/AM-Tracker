@@ -8285,6 +8285,7 @@
         var heading=listRoot.querySelector('.mt-collection-heading');
         listRoot.insertBefore(nextFilter,heading||listRoot.firstElementChild);
       }
+      if(nextFilter)attachLibraryExtras(nextFilter);
     }
     return true;
   }
