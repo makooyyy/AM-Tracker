@@ -8378,6 +8378,15 @@
     if(close)close.onclick=toggleLibrarySearch;
     var toggle=root.querySelector('#toggle-search');
     if(toggle)toggle.addEventListener('click',toggleLibrarySearch);
+    var sortPicker=root.querySelector('.mt-sort-picker');
+    if(sortPicker)sortPicker.ontoggle=function(){
+      if(!sortPicker.isConnected)return;
+      libraryUI.sortOpen=sortPicker.open;
+      if(sortPicker.open&&state.showGenreFilter){
+        state.showGenreFilter=false;
+        if(!refreshLibrarySearchChrome())render();
+      }
+    };
     root.querySelectorAll('[data-sort]').forEach(function(btn){
       btn.addEventListener('click',function(){
         libraryUI.sortOpen=false;
@@ -8596,7 +8605,7 @@
     if(sortPicker)sortPicker.ontoggle=function(){
       if(!sortPicker.isConnected)return;
       libraryUI.sortOpen=sortPicker.open;
-      if(sortPicker.open&&state.showGenreFilter){state.showGenreFilter=false;render();}
+      if(sortPicker.open&&state.showGenreFilter){state.showGenreFilter=false;if(!refreshLibrarySearchChrome())render();}
     };
     app.querySelectorAll("[data-sort]").forEach(function (btn) {
       btn.addEventListener("click", function () {
