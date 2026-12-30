@@ -107,3 +107,16 @@ test("library search toggle refreshes only the original controls and keeps title
   assert.match(bind, /card\.hidden=!visible\.has\(id\)/);
   assert.doesNotMatch(bind, /card\.remove\(\)/);
 });
+
+
+test("library search toggle changes state exactly once", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf('var toggleSearchBtn = document.getElementById("toggle-search")');
+  const end = app.indexOf("var searchClose", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /addEventListener\("click", toggleLibrarySearch\)/);
+  assert.doesNotMatch(handler, /state\.showSearch\s*=\s*!state\.showSearch/);
+});
