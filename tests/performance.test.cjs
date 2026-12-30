@@ -127,3 +127,22 @@ test("library search toggle changes state exactly once", () => {
   assert.match(handler, /addEventListener\("click", toggleLibrarySearch\)/);
   assert.doesNotMatch(handler, /state\.showSearch\s*=\s*!state\.showSearch/);
 });
+
+
+test("library sorting and filters reuse mounted cards when possible", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf("function refreshLibraryResults()");
+  const end = app.indexOf("function toggleLibrarySearch()", start);
+  const fastStart = app.indexOf("function attachFastLibrarySearchPanel(");
+  const fastEnd = app.indexOf("function attachHandlers(", fastStart);
+  assert.ok(start >= 0 && end > start && fastStart > end && fastEnd > fastStart);
+  const refresh = app.slice(start, end);
+  const fast = app.slice(fastStart, fastEnd);
+  assert.match(refresh, /cards\.forEach\(function\(card,id\)\{card\.hidden=!visible\.has\(id\);\}\)/);
+  assert.match(refresh, /if\(list\.some\(function\(m\)\{return !cards\.has\(m\.id\);\}\)\)return false/);
+  assert.match(refresh, /refreshLibrarySearchChrome\(\)/);
+  assert.match(fast, /if\(!refreshLibraryResults\(\)\)render\(\)/);
+  assert.match(fast, /sortPicker\.ontoggle/);
+});
