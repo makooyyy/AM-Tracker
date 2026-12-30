@@ -2105,7 +2105,7 @@
     return (wasRerated ? m.lastRatedAt : getCreatedAt(m)) || 0;
   }
 
-  function sortedManhwas() {
+  function sortedManhwas(skipSearch) {
     var arr = state.manhwas.slice();
     if(state.sortMode==='favorite')arr=arr.filter(function(m){return m.favorite===true;});
     if (state.filterStatus !== "all") {
@@ -2114,7 +2114,7 @@
     if (state.filterGenre !== "all") {
       arr = arr.filter(function (m) { return (m.genres || []).indexOf(state.filterGenre) !== -1; });
     }
-    if (state.searchQuery.trim()) {
+    if (!skipSearch && state.searchQuery.trim()) {
       var q = state.searchQuery.trim().toLowerCase();
       arr = arr.filter(function (m) { return matchesQuery(m, q); });
     }
@@ -3289,7 +3289,11 @@
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
     var list = sortedManhwas();
-    if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    var renderedList=state.searchQuery.trim()?sortedManhwas(true):list;
+    if(libraryUI.collection){
+      list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+      renderedList=renderedList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    }
     var html = renderHeader(list) + renderErrorBanner() + (winterAppearance()?'':renderWinterWidget());
 
     html += '<div class="mt-list">'+renderLibraryTools(list)+libraryFiltersHtml();
@@ -3308,8 +3312,8 @@
         : libraryNoResults();
     }
 
-    if (list.length > 0) {
-      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'">';
+    if (renderedList.length > 0) {
+      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'"'+(list.length?'':' hidden')+'>';
       var winterCovers = winterAppearance();
       var winners = new Set();
       Object.values(state.awardWinners).forEach(function(picks){
@@ -3317,7 +3321,9 @@
           if(key!=='worst')winners.add(winnerId(picks[key]));
         });
       });
-      list.forEach(function (m, gridIdx) {
+      var activeQuery=state.searchQuery.trim().toLowerCase();
+      renderedList.forEach(function (m, gridIdx) {
+        var hiddenBySearch=!!activeQuery&&!matchesQuery(m,activeQuery);
         var avg = ratedScore(m);
         var st = statusById(m.status);
         var ty = typeById(m.type || "manhwa");
@@ -3329,7 +3335,7 @@
 
         var title = displayTitle(m);
         html +=
-          '<div class="mt-grid-card" style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
+          '<div class="mt-grid-card"'+(hiddenBySearch?' hidden':'')+' style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
           (libraryUI.bulk?'<button class="mt-select-title" aria-label="Выбрать '+attrEsc(title)+'" data-select-title="'+escapeHtml(m.id)+'" aria-pressed="'+libraryUI.selected.includes(m.id)+'">'+(libraryUI.selected.includes(m.id)?'✓':'')+'</button>':'')+
           '<button class="mt-cover' + (m.coverUrl ? "" : " mt-cover-empty") + (isWinnerTitle ? " mt-cover-winner" : "") +
           '" style="' + coverStyle + '" data-open-id="' + m.id + '" aria-label="Открыть: ' + escapeHtml(title) + '">' +
@@ -8206,6 +8212,8 @@
     var status=document.querySelector('#library-inline-search .mt-search-head [role=status]');
     var heading=document.querySelector('.mt-collection-heading');
     var cards,empty;
+    var baseList=sortedManhwas(true);
+    if(libraryUI.collection)baseList=baseList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
     function applyQuery(){
       if(state.searchQuery===input.value)return;
       state.searchQuery=input.value;
@@ -8213,20 +8221,21 @@
       if(!cards){
         cards=new Map();
         Array.from(grid.children).forEach(function(card){
-          cards.set(card.querySelector('.mt-cover').dataset.openId,card);
+          var cover=card.querySelector('.mt-cover');
+          if(cover)cards.set(cover.dataset.openId,card);
         });
+        empty=grid.parentNode.querySelector('.mt-empty');
       }
-      var list=sortedManhwas();
-      if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
-      // Reopening a filtered library can require cards that were never mounted.
+      var query=state.searchQuery.trim().toLowerCase();
+      var list=query?baseList.filter(function(m){return matchesQuery(m,query);}):baseList;
       if(list.some(function(m){return !cards.has(m.id);})){render();return;}
       var visible=new Set(list.map(function(m){return m.id;}));
       // Keep every card mounted. Hiding non-matches avoids detach/reinsert work
       // and lets the next query reuse the same nodes and event handlers.
       cards.forEach(function(card,id){card.hidden=!visible.has(id);});
       if(!list.length&&!empty){
-        grid.insertAdjacentHTML('afterend',libraryNoResults());
-        empty=grid.nextElementSibling;
+        grid.insertAdjacentHTML('beforebegin',libraryNoResults());
+        empty=grid.previousElementSibling;
       }
       grid.hidden=!list.length;
       if(empty)empty.hidden=!!list.length;
@@ -8304,7 +8313,14 @@
   }
   function attachFastLibrarySearchPanel(root,winter){
     var searchInput=root.querySelector('#search-input');
-    if(searchInput)bindLibrarySearch(searchInput);
+    if(searchInput){
+      bindLibrarySearch(searchInput);
+      searchInput.addEventListener('keydown',function(event){
+        if(event.isComposing)return;
+        if(event.key==='Enter'){event.preventDefault();searchInput.blur();return;}
+        if(event.key==='Escape'){event.preventDefault();toggleLibrarySearch();}
+      });
+    }
     var close=root.querySelector('#library-search-close');
     if(close)close.onclick=toggleLibrarySearch;
     var toggle=root.querySelector('#toggle-search');
