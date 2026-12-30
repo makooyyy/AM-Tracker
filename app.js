@@ -8203,7 +8203,7 @@
   function bindLibrarySearch(input){
     var grid=document.getElementById('library-titles');
     var clear=document.getElementById('search-clear-btn');
-    var status=document.querySelector('#library-inline-search .mt-search-head [role=status]');
+    var status=document.getElementById('library-search-result-count')||document.querySelector('#library-inline-search .mt-search-head [role=status]');
     var heading=document.querySelector('.mt-collection-heading');
     var cards,empty;
     function applyQuery(){
