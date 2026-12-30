@@ -3312,7 +3312,7 @@
         : libraryNoResults();
     }
 
-    if (renderedList.length > 0) {
+    if (renderedList.length > 0 || state.searchQuery.trim()) {
       html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'"'+(list.length?'':' hidden')+'>';
       var winterCovers = winterAppearance();
       var winners = new Set();
