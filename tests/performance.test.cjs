@@ -111,6 +111,7 @@ test("library search toggle refreshes only the original controls and keeps title
   const libraryEnd = app.indexOf("/* ---------- view: detail", libraryStart);
   const library = app.slice(libraryStart, libraryEnd);
   assert.doesNotMatch(library, /renderedList/);
+  assert.match(library, /if \(list\.length > 0 \|\| state\.showSearch\)/);
   assert.match(bind, /var baseList=sortedManhwas\(true\)/);
 });
 
