@@ -8259,7 +8259,9 @@
     var shell=document.querySelector('#app .mt-shell[data-view="library"]');
     if(!shell||state.selectedId||libraryUI.compare||libraryUI.bulk)return false;
     var holder=document.createElement('div');
-    holder.innerHTML=renderHeader(sortedManhwas());
+    var headerList=sortedManhwas();
+    if(libraryUI.collection)headerList=headerList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    holder.innerHTML=renderHeader(headerList);
     if(winterAppearance()){
       var current=shell.querySelector('#library-inline-search');
       var next=holder.querySelector('#library-inline-search');
