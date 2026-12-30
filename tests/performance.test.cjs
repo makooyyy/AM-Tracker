@@ -146,3 +146,17 @@ test("library sorting and filters reuse mounted cards when possible", () => {
   assert.match(fast, /if\(!refreshLibraryResults\(\)\)render\(\)/);
   assert.match(fast, /sortPicker\.ontoggle/);
 });
+
+
+test("library partial filter refresh keeps collection controls and active chips in sync", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf("function refreshLibraryResults()");
+  const end = app.indexOf("function toggleLibrarySearch()", start);
+  const refresh = app.slice(start, end);
+  assert.match(refresh, /mt-collection-filter-hint/);
+  assert.match(refresh, /data-shelf/);
+  assert.match(app, /if\(nextFilter\)attachLibraryExtras\(nextFilter\)/);
+  assert.match(app, /if\(!refreshLibraryResults\(\)\)render\(\)/);
+});
