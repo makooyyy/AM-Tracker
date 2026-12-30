@@ -8313,6 +8313,19 @@
       next=card;
     }
     var listRoot=shell.querySelector('.mt-list');
+    var tools=listRoot&&listRoot.querySelector('.mt-library-tools');
+    if(tools){
+      var hint=tools.querySelector('.mt-collection-filter-hint');
+      if(libraryUI.collection&&!hint){
+        hint=document.createElement('p');
+        hint.className='mt-collection-filter-hint';
+        hint.textContent='Нажми на выбранную коллекцию ещё раз, чтобы снять фильтр.';
+        tools.appendChild(hint);
+      }else if(!libraryUI.collection&&hint)hint.remove();
+      tools.querySelectorAll('[data-shelf]').forEach(function(btn){
+        btn.setAttribute('aria-pressed',String(btn.dataset.shelf===libraryUI.collection));
+      });
+    }
     var empty=listRoot&&listRoot.querySelector('.mt-empty');
     if(!list.length&&!empty){
       grid.insertAdjacentHTML('beforebegin',libraryNoResults());
