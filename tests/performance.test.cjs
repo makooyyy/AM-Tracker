@@ -143,6 +143,7 @@ test("library sorting and filters reuse mounted cards when possible", () => {
   assert.match(refresh, /cards\.forEach\(function\(card,id\)\{card\.hidden=!visible\.has\(id\);\}\)/);
   assert.match(refresh, /if\(list\.some\(function\(m\)\{return !cards\.has\(m\.id\);\}\)\)return false/);
   assert.match(refresh, /refreshLibrarySearchChrome\(\)/);
+  assert.match(app, /var headerList=sortedManhwas\(\)/);
   assert.match(fast, /if\(!refreshLibraryResults\(\)\)render\(\)/);
   assert.match(fast, /sortPicker\.ontoggle/);
 });
