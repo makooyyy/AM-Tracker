@@ -8484,26 +8484,65 @@
     var toggleSearchBtn = document.getElementById("toggle-search");
     if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", function () {
       state.showSearch = !state.showSearch;
+      var panel = document.getElementById('library-inline-search');
+      var winterPanel = !!panel;
       if (!state.showSearch) {
         libraryUI.menuOpen=false;
         state.showGenreFilter=false;
         libraryUI.sortOpen=false;
       }
-      render();
-      var next=document.getElementById(state.showSearch?'search-input':'toggle-search');
-      if(next){
-        next.focus({preventScroll:true});
-        if(state.showSearch&&window.innerWidth<=600)next.closest('#library-inline-search').scrollIntoView({block:'start'});
+      // Search is a local library interaction: keep the title grid and its
+      // listeners mounted instead of rebuilding the whole application tree.
+      var host = winterPanel ? panel : document.querySelector('.mt-library-controls');
+      var wrap = document.getElementById('library-fast-search');
+      if (state.showSearch && !wrap && host) {
+        wrap = document.createElement('div');
+        wrap.id = 'library-fast-search';
+        wrap.className = 'mt-search-wrap';
+        wrap.innerHTML = ICON_SEARCH +
+          '<input class="mt-input mt-search-input" id="search-input" enterkeyhint="search" autocomplete="off" placeholder="Название, жанр или автор" aria-label="Поиск по названию, жанру или автору" />' +
+          '<button class="mt-search-clear" id="search-clear-btn" aria-label="Очистить поиск" style="display:none">✕</button>' +
+          '<span class="mt-search-result-count" id="library-search-result-count" role="status"></span>';
+        host.appendChild(wrap);
+        var field = wrap.querySelector('#search-input');
+        field.value = state.searchQuery || '';
+        var clear = wrap.querySelector('#search-clear-btn');
+        clear.addEventListener('click', function () {
+          field.value = '';
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.focus({ preventScroll: true });
+        });
+        bindLibrarySearch(field);
+        field.addEventListener('keydown', function (event) {
+          if (event.isComposing) return;
+          if (event.key === 'Enter') { event.preventDefault(); field.blur(); return; }
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            toggleSearchBtn.click();
+          }
+        });
+      }
+      if (wrap) wrap.hidden = !state.showSearch;
+      if (panel) panel.hidden = !state.showSearch;
+      toggleSearchBtn.setAttribute('aria-expanded', String(state.showSearch));
+      if (state.showSearch) {
+        var next = document.getElementById('search-input');
+        if (next) {
+          next.focus({ preventScroll: true });
+          if (window.innerWidth <= 600 && panel) panel.scrollIntoView({ block: 'start' });
+        }
+      } else {
+        toggleSearchBtn.focus({ preventScroll: true });
       }
     });
     var searchClose=document.getElementById('library-search-close');
-    if(searchClose)searchClose.onclick=function(){toggleSearchBtn.click();};
+    if(searchClose)searchClose.onclick=function(){if(toggleSearchBtn)toggleSearchBtn.click();};
     if(searchInput)searchInput.addEventListener('keydown',function(event){
       if(event.isComposing)return;
       if(event.key==='Enter'){event.preventDefault();searchInput.blur();return;}
       if(event.key!=='Escape')return;
       event.preventDefault();
-      toggleSearchBtn.click();
+      if(toggleSearchBtn)toggleSearchBtn.click();
     });
 
     if(!libraryUI.bulk)app.querySelectorAll('#library-titles [data-open-id]').forEach(bindTitleHold);
