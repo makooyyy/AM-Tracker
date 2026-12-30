@@ -2105,7 +2105,7 @@
     return (wasRerated ? m.lastRatedAt : getCreatedAt(m)) || 0;
   }
 
-  function sortedManhwas() {
+  function sortedManhwas(skipSearch) {
     var arr = state.manhwas.slice();
     if(state.sortMode==='favorite')arr=arr.filter(function(m){return m.favorite===true;});
     if (state.filterStatus !== "all") {
@@ -2114,7 +2114,7 @@
     if (state.filterGenre !== "all") {
       arr = arr.filter(function (m) { return (m.genres || []).indexOf(state.filterGenre) !== -1; });
     }
-    if (state.searchQuery.trim()) {
+    if (!skipSearch && state.searchQuery.trim()) {
       var q = state.searchQuery.trim().toLowerCase();
       arr = arr.filter(function (m) { return matchesQuery(m, q); });
     }
@@ -3289,7 +3289,11 @@
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
     var list = sortedManhwas();
-    if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    var renderedList=state.searchQuery.trim()?sortedManhwas(true):list;
+    if(libraryUI.collection){
+      list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+      renderedList=renderedList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
+    }
     var html = renderHeader(list) + renderErrorBanner() + (winterAppearance()?'':renderWinterWidget());
 
     html += '<div class="mt-list">'+renderLibraryTools(list)+libraryFiltersHtml();
@@ -3308,8 +3312,8 @@
         : libraryNoResults();
     }
 
-    if (list.length > 0) {
-      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'">';
+    if (renderedList.length > 0 || state.searchQuery.trim()) {
+      html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'"'+(list.length?'':' hidden')+'>';
       var winterCovers = winterAppearance();
       var winners = new Set();
       Object.values(state.awardWinners).forEach(function(picks){
@@ -3317,7 +3321,9 @@
           if(key!=='worst')winners.add(winnerId(picks[key]));
         });
       });
-      list.forEach(function (m, gridIdx) {
+      var activeQuery=state.searchQuery.trim().toLowerCase();
+      renderedList.forEach(function (m, gridIdx) {
+        var hiddenBySearch=!!activeQuery&&!matchesQuery(m,activeQuery);
         var avg = ratedScore(m);
         var st = statusById(m.status);
         var ty = typeById(m.type || "manhwa");
@@ -3329,7 +3335,7 @@
 
         var title = displayTitle(m);
         html +=
-          '<div class="mt-grid-card" style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
+          '<div class="mt-grid-card"'+(hiddenBySearch?' hidden':'')+' style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
           (libraryUI.bulk?'<button class="mt-select-title" aria-label="Выбрать '+attrEsc(title)+'" data-select-title="'+escapeHtml(m.id)+'" aria-pressed="'+libraryUI.selected.includes(m.id)+'">'+(libraryUI.selected.includes(m.id)?'✓':'')+'</button>':'')+
           '<button class="mt-cover' + (m.coverUrl ? "" : " mt-cover-empty") + (isWinnerTitle ? " mt-cover-winner" : "") +
           '" style="' + coverStyle + '" data-open-id="' + m.id + '" aria-label="Открыть: ' + escapeHtml(title) + '">' +
@@ -5805,14 +5811,14 @@
     }).join('')+'<div class="mt-compare-row"><span>Главы · средняя</span>'+items.map(function(m){var entries=runJournal(m).filter(function(e){return e.rating;});return '<strong>'+(entries.length?(entries.reduce(function(s,e){return s+e.rating;},0)/entries.length).toFixed(1)+'/10':'—')+'</strong>';}).join('')+'</div></div></section>';
     return html;
   }
-  function attachLibraryExtras(){
-    var app=document.getElementById('app');
-    function bind(id,event,fn){var el=document.getElementById(id);if(el)el.addEventListener(event,fn);}
+  function attachLibraryExtras(root){
+    var app=root||document.getElementById('app');
+    function bind(id,event,fn){var el=app.querySelector('#'+id);if(el)el.addEventListener(event,fn);}
     function each(selector,event,fn){app.querySelectorAll(selector).forEach(function(el){el.addEventListener(event,function(e){fn(el,e);});});}
     each('[data-library-clear]','click',function(el){var key=el.dataset.libraryClear;if(key==='all'||key==='search')state.searchQuery='';if(key==='all'||key==='status')state.filterStatus='all';if(key==='all'||key==='genre')state.filterGenre='all';if(key==='all'||key==='collection')libraryUI.collection='';if((key==='favorite'||key==='all')&&state.sortMode==='favorite')state.sortMode='recent';render();});
     function selected(){return state.manhwas.filter(function(m){return libraryUI.selected.includes(m.id);});}
     bind('collection-filter','change',function(e){libraryUI.collection=e.target.value;render();});
-    bind('collection-create','submit',function(e){e.preventDefault();var input=document.getElementById('collection-name'),name=input.value.trim(),d=libraryData();if(!name)return;if(d.collections.length>=40||d.collections.some(function(c){return c.name.toLowerCase()===name.toLowerCase();})){input.setCustomValidity('Такое имя уже есть или достигнут лимит 40 коллекций.');input.reportValidity();return;}d.collections.push({id:uid(),name:name});saveLibraryData(d);render();});
+    bind('collection-create','submit',function(e){e.preventDefault();var input=app.querySelector('#collection-name'),name=input.value.trim(),d=libraryData();if(!name)return;if(d.collections.length>=40||d.collections.some(function(c){return c.name.toLowerCase()===name.toLowerCase();})){input.setCustomValidity('Такое имя уже есть или достигнут лимит 40 коллекций.');input.reportValidity();return;}d.collections.push({id:uid(),name:name});saveLibraryData(d);render();});
     bind('collection-name','input',function(e){e.target.setCustomValidity('');});
     each('[data-collection-rename]','click',function(el){var id=el.dataset.collectionRename,d=libraryData(),input=Array.from(app.querySelectorAll('[data-collection-name]')).find(function(x){return x.dataset.collectionName===id;}),name=input.value.trim();if(!name||d.collections.some(function(c){return c.id!==id&&c.name.toLowerCase()===name.toLowerCase();})){input.setCustomValidity('Укажи непустое уникальное имя.');input.reportValidity();return;}d.collections.find(function(c){return c.id===id;}).name=name;saveLibraryData(d);render();});
     each('[data-collection-name]','input',function(el){el.setCustomValidity('');});
@@ -5822,9 +5828,9 @@
     each('[data-select-title]','click',function(el){var id=el.dataset.selectTitle;libraryUI.selected=libraryUI.selected.includes(id)?libraryUI.selected.filter(function(x){return x!==id;}):libraryUI.selected.concat(id);render();});
     bind('bulk-all','click',function(){libraryUI.selected=sortedManhwas().filter(function(m){return !libraryUI.collection||(m.collectionIds||[]).includes(libraryUI.collection);}).map(function(m){return m.id;});render();});
     bind('bulk-none','click',function(){libraryUI.selected=[];render();});
-    bind('bulk-status-apply','click',function(){var value=document.getElementById('bulk-status').value,items=selected();if(!items.length)return;if(!window.confirm('Изменить статус у '+items.length+' тайтлов?'))return;items.forEach(function(m){if(m.status===value)return;m.status=value;if(value==='done'){m.completedAt=Date.now();}m.updatedAt=Date.now();logActivity('status',m.id,displayTitle(m),{status:value});});save();render();});
-    bind('bulk-genre-apply','click',function(){var g=document.getElementById('bulk-genre').value.trim();if(!g||!selected().length)return;selected().forEach(function(m){m.genres=Array.from(new Set((m.genres||[]).concat(g)));});save();render();});
-    ['add','remove'].forEach(function(action){bind('bulk-collection-'+action,'click',function(){var id=document.getElementById('bulk-collection').value;if(!id||!selected().length)return;selected().forEach(function(m){m.collectionIds=action==='add'?Array.from(new Set((m.collectionIds||[]).concat(id))):(m.collectionIds||[]).filter(function(x){return x!==id;});});save();render();});});
+    bind('bulk-status-apply','click',function(){var value=app.querySelector('#bulk-status').value,items=selected();if(!items.length)return;if(!window.confirm('Изменить статус у '+items.length+' тайтлов?'))return;items.forEach(function(m){if(m.status===value)return;m.status=value;if(value==='done'){m.completedAt=Date.now();}m.updatedAt=Date.now();logActivity('status',m.id,displayTitle(m),{status:value});});save();render();});
+    bind('bulk-genre-apply','click',function(){var g=app.querySelector('#bulk-genre').value.trim();if(!g||!selected().length)return;selected().forEach(function(m){m.genres=Array.from(new Set((m.genres||[]).concat(g)));});save();render();});
+    ['add','remove'].forEach(function(action){bind('bulk-collection-'+action,'click',function(){var id=app.querySelector('#bulk-collection').value;if(!id||!selected().length)return;selected().forEach(function(m){m.collectionIds=action==='add'?Array.from(new Set((m.collectionIds||[]).concat(id))):(m.collectionIds||[]).filter(function(x){return x!==id;});});save();render();});});
     bind('bulk-trash','click',function(){var ids=selected().map(function(m){return m.id;});if(!ids.length||!window.confirm('Переместить '+ids.length+' тайтлов в корзину?'))return;if(moveToTrash(ids)){ids.forEach(function(id){cancelRerating(id);purgeAwardReferences(id);});state.manhwas=state.manhwas.filter(function(m){return !ids.includes(m.id);});libraryUI.selected=[];save();}render();});
     each('[data-trash-restore]','click',function(el){restoreTitles([el.dataset.trashRestore]);});
     each('[data-trash-delete]','click',function(el){if(!window.confirm('Удалить этот тайтл из корзины навсегда? Восстановление будет невозможно.'))return;var d=libraryData();d.trash=d.trash.filter(function(t){return t.title.id!==el.dataset.trashDelete;});saveLibraryData(d);if(lastUndo&&lastUndo.kind==='titles')lastUndo=null;render();});
@@ -6705,9 +6711,9 @@
       var trigger=document.getElementById('journal-quick');if(trigger)trigger.focus({preventScroll:true});
     };
   }
-  function attachPolishHandlers(selected){
-    var app=document.getElementById('app');
-    function bind(id,event,fn){var el=document.getElementById(id);if(el)el.addEventListener(event,fn);}
+  function attachPolishHandlers(selected,root){
+    var app=root||document.getElementById('app');
+    function bind(id,event,fn){var el=app.querySelector('#'+id);if(el)el.addEventListener(event,fn);}
     [['.mt-library-menu','menuOpen'],['.mt-collection-tools','collectionsOpen'],['.mt-trash','trashOpen'],['.mt-bulk-dock>details','bulkOpen']].forEach(function(pair){var el=app.querySelector(pair[0]);if(el)el.addEventListener('toggle',function(){if(el.isConnected)libraryUI[pair[1]]=el.open;});});
     app.querySelectorAll('[data-shelf]').forEach(function(el){el.addEventListener('click',function(){libraryUI.collection=libraryUI.collection===el.dataset.shelf?'':el.dataset.shelf;render();});});
     bind('library-menu-close','click',function(){
@@ -8206,6 +8212,8 @@
     var status=document.querySelector('#library-inline-search .mt-search-head [role=status]');
     var heading=document.querySelector('.mt-collection-heading');
     var cards,empty;
+    var baseList=sortedManhwas(true);
+    if(libraryUI.collection)baseList=baseList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
     function applyQuery(){
       if(state.searchQuery===input.value)return;
       state.searchQuery=input.value;
@@ -8213,31 +8221,24 @@
       if(!cards){
         cards=new Map();
         Array.from(grid.children).forEach(function(card){
-          cards.set(card.querySelector('.mt-cover').dataset.openId,card);
+          var cover=card.querySelector('.mt-cover');
+          if(cover)cards.set(cover.dataset.openId,card);
         });
+        empty=grid.parentNode.querySelector('.mt-empty');
       }
-      var list=sortedManhwas();
-      if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
-      // Reopening a filtered library can require cards that were never mounted.
+      var query=state.searchQuery.trim().toLowerCase();
+      var list=query?baseList.filter(function(m){return matchesQuery(m,query);}):baseList;
       if(list.some(function(m){return !cards.has(m.id);})){render();return;}
       var visible=new Set(list.map(function(m){return m.id;}));
-      cards.forEach(function(card,id){
-        if(card.parentNode&&!visible.has(id))card.remove();
-      });
-      var next=null;
-      for(var i=list.length-1;i>=0;i--){
-        var card=cards.get(list[i].id);
-        if(!card.parentNode||card.nextSibling!==next)grid.insertBefore(card,next);
-        next=card;
-      }
+      // Keep every card mounted. Hiding non-matches avoids detach/reinsert work
+      // and lets the next query reuse the same nodes and event handlers.
+      cards.forEach(function(card,id){card.hidden=!visible.has(id);});
       if(!list.length&&!empty){
-        grid.style.display='none';
-        grid.insertAdjacentHTML('afterend',libraryNoResults());
-        empty=grid.nextElementSibling;
-      }else if(list.length&&empty){
-        empty.remove();empty=null;
-        grid.style.display='';
+        grid.insertAdjacentHTML('beforebegin',libraryNoResults());
+        empty=grid.previousElementSibling;
       }
+      grid.hidden=!list.length;
+      if(empty)empty.hidden=!!list.length;
       if((clear.style.display==='none')===!!input.value)clear.style.display=input.value?'':'none';
       var found='Найдено: '+list.length;
       if(status.textContent!==found)status.textContent=found;
@@ -8256,6 +8257,103 @@
       var field=document.getElementById('search-input');
       if(field)field.focus({preventScroll:true});
     });
+  }
+
+  // Search open/close changes only the library controls. Keep the title grid,
+  // cover nodes, and their event handlers mounted instead of rebuilding #app.
+  function refreshLibrarySearchChrome(){
+    var shell=document.querySelector('#app .mt-shell[data-view="library"]');
+    if(!shell||state.selectedId||libraryUI.compare||libraryUI.bulk)return false;
+    var holder=document.createElement('div');
+    holder.innerHTML=renderHeader(sortedManhwas());
+    if(winterAppearance()){
+      var current=shell.querySelector('#library-inline-search');
+      var next=holder.querySelector('#library-inline-search');
+      if(!current||!next)return false;
+      current.replaceWith(next);
+      attachFastLibrarySearchPanel(next,true);
+    }else{
+      var currentControls=Array.from(shell.children).find(function(node){return node.classList&&node.classList.contains('mt-library-controls');});
+      var nextControls=holder.querySelector('.mt-library-controls');
+      if(!currentControls||!nextControls)return false;
+      currentControls.replaceWith(nextControls);
+      attachFastLibrarySearchPanel(nextControls,false);
+    }
+    var listRoot=shell.querySelector('.mt-list');
+    if(listRoot){
+      var filterHolder=document.createElement('div');
+      filterHolder.innerHTML=libraryFiltersHtml();
+      var nextFilter=filterHolder.firstElementChild;
+      var currentFilter=Array.from(listRoot.children).find(function(node){return node.classList&&node.classList.contains('mt-active-filters');});
+      if(currentFilter&&nextFilter)currentFilter.replaceWith(nextFilter);
+      else if(currentFilter)currentFilter.remove();
+      else if(nextFilter){
+        var heading=listRoot.querySelector('.mt-collection-heading');
+        listRoot.insertBefore(nextFilter,heading||listRoot.firstElementChild);
+      }
+    }
+    return true;
+  }
+  function toggleLibrarySearch(){
+    state.showSearch=!state.showSearch;
+    if(!state.showSearch){
+      libraryUI.menuOpen=false;
+      state.showGenreFilter=false;
+      libraryUI.sortOpen=false;
+    }
+    if(!refreshLibrarySearchChrome()){render();}
+    var next=document.getElementById(state.showSearch?'search-input':'toggle-search');
+    if(next){
+      next.focus({preventScroll:true});
+      if(state.showSearch&&window.innerWidth<=600){
+        var panel=next.closest('#library-inline-search');
+        if(panel)panel.scrollIntoView({block:'start'});
+      }
+    }
+  }
+  function attachFastLibrarySearchPanel(root,winter){
+    var searchInput=root.querySelector('#search-input');
+    if(searchInput){
+      bindLibrarySearch(searchInput);
+      searchInput.addEventListener('keydown',function(event){
+        if(event.isComposing)return;
+        if(event.key==='Enter'){event.preventDefault();searchInput.blur();return;}
+        if(event.key==='Escape'){event.preventDefault();toggleLibrarySearch();}
+      });
+    }
+    var close=root.querySelector('#library-search-close');
+    if(close)close.onclick=toggleLibrarySearch;
+    var toggle=root.querySelector('#toggle-search');
+    if(toggle)toggle.addEventListener('click',toggleLibrarySearch);
+    root.querySelectorAll('[data-sort]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        libraryUI.sortOpen=false;
+        state.sortMode=btn.getAttribute('data-sort');
+        render();
+      });
+    });
+    root.querySelectorAll('[data-filter]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=btn.getAttribute('data-filter');
+        state.filterStatus=state.filterStatus===id?'all':id;
+        render();
+      });
+    });
+    var genreToggle=root.querySelector('#genre-filter-toggle');
+    if(genreToggle)genreToggle.addEventListener('click',function(){
+      libraryUI.sortOpen=false;
+      state.showGenreFilter=!state.showGenreFilter;
+      render();
+    });
+    root.querySelectorAll('[data-genre-filter]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        state.filterGenre=btn.getAttribute('data-genre-filter');
+        state.showGenreFilter=false;
+        render();
+      });
+    });
+    attachLibraryExtras(root);
+    attachPolishHandlers(null,root);
   }
 
   function attachHandlers(selected) {
@@ -8482,20 +8580,7 @@
     if(searchInput)bindLibrarySearch(searchInput);
 
     var toggleSearchBtn = document.getElementById("toggle-search");
-    if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", function () {
-      state.showSearch = !state.showSearch;
-      if (!state.showSearch) {
-        libraryUI.menuOpen=false;
-        state.showGenreFilter=false;
-        libraryUI.sortOpen=false;
-      }
-      render();
-      var next=document.getElementById(state.showSearch?'search-input':'toggle-search');
-      if(next){
-        next.focus({preventScroll:true});
-        if(state.showSearch&&window.innerWidth<=600)next.closest('#library-inline-search').scrollIntoView({block:'start'});
-      }
-    });
+    if (toggleSearchBtn) toggleSearchBtn.addEventListener("click", toggleLibrarySearch);
     var searchClose=document.getElementById('library-search-close');
     if(searchClose)searchClose.onclick=function(){toggleSearchBtn.click();};
     if(searchInput)searchInput.addEventListener('keydown',function(event){
