@@ -3289,11 +3289,7 @@
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
     var list = sortedManhwas();
-    var renderedList=state.searchQuery.trim()?sortedManhwas(true):list;
-    if(libraryUI.collection){
-      list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
-      renderedList=renderedList.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
-    }
+    if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
     var html = renderHeader(list) + renderErrorBanner() + (winterAppearance()?'':renderWinterWidget());
 
     html += '<div class="mt-list">'+renderLibraryTools(list)+libraryFiltersHtml();
@@ -3312,7 +3308,7 @@
         : libraryNoResults();
     }
 
-    if (renderedList.length > 0 || state.searchQuery.trim()) {
+    if (list.length > 0 || state.showSearch) {
       html += '<div id="library-titles" class="mt-grid'+(usability.list?' mt-library-list':'')+'"'+(list.length?'':' hidden')+'>';
       var winterCovers = winterAppearance();
       var winners = new Set();
@@ -3321,9 +3317,7 @@
           if(key!=='worst')winners.add(winnerId(picks[key]));
         });
       });
-      var activeQuery=state.searchQuery.trim().toLowerCase();
-      renderedList.forEach(function (m, gridIdx) {
-        var hiddenBySearch=!!activeQuery&&!matchesQuery(m,activeQuery);
+      list.forEach(function (m, gridIdx) {
         var avg = ratedScore(m);
         var st = statusById(m.status);
         var ty = typeById(m.type || "manhwa");
@@ -3335,7 +3329,7 @@
 
         var title = displayTitle(m);
         html +=
-          '<div class="mt-grid-card"'+(hiddenBySearch?' hidden':'')+' style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
+          '<div class="mt-grid-card" style="--g:' + glowColor(m) + ';animation-delay:' + Math.min(gridIdx * 30, 240) + 'ms"'+(libraryUI.bulk?' data-bulk-selected="'+libraryUI.selected.includes(m.id)+'"':'')+'>' +
           (libraryUI.bulk?'<button class="mt-select-title" aria-label="Выбрать '+attrEsc(title)+'" data-select-title="'+escapeHtml(m.id)+'" aria-pressed="'+libraryUI.selected.includes(m.id)+'">'+(libraryUI.selected.includes(m.id)?'✓':'')+'</button>':'')+
           '<button class="mt-cover' + (m.coverUrl ? "" : " mt-cover-empty") + (isWinnerTitle ? " mt-cover-winner" : "") +
           '" style="' + coverStyle + '" data-open-id="' + m.id + '" aria-label="Открыть: ' + escapeHtml(title) + '">' +
