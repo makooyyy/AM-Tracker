@@ -82,3 +82,18 @@ test("startup defers changelog, optional artwork and Supabase-unused Firestore c
   assert.match(sw, /OPTIONAL_ASSETS\.slice\(index, index \+ 6\)/);
   assert.match(app, /type:'CACHE_OPTIONAL_ASSETS'/);
 });
+
+
+test("library search toggle preserves the mounted app instead of calling full render", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf('var toggleSearchBtn = document.getElementById("toggle-search")');
+  const end = app.indexOf("var statusPickerToggle", start);
+  assert.ok(start >= 0 && end > start, "library search handler is present");
+  const handler = app.slice(start, end);
+  assert.match(handler, /library-fast-search/);
+  assert.match(handler, /bindLibrarySearch\(field\)/);
+  assert.match(handler, /wrap\.hidden = !state\.showSearch/);
+  assert.doesNotMatch(handler, /\brender\(\)/, "opening search must not trigger a full application render");
+});
