@@ -664,7 +664,7 @@
   ];
 
   // The list of releases lives in changelog.js (newest first).
-  var CURRENT_CHANGELOG_VERSION = "153";
+  var CURRENT_CHANGELOG_VERSION = "154";
   var CHANGELOG = window.AM_CHANGELOG || [];
   var changelogLoadPromise = null;
 
