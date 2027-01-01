@@ -185,3 +185,26 @@ test("library cover URLs are escaped before use in CSS background images", () =>
   assert.ok(library.includes('replace(/"/g'));
   assert.ok(library.includes("replace(/[\\n\\r\\f]/g"));
 });
+
+
+test("new app versions show a bottom update action and activate only after saves finish", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "..");
+  const read = file => fs.readFileSync(path.join(root, file), "utf8");
+  const app = read("app.js");
+  const css = read("styles.css");
+  const sw = read("service-worker.js");
+  const changelog = read("changelog.js");
+
+  assert.match(app, /id="apply-update"[^>]*>Обновить сейчас/);
+  assert.match(app, /updateRequested=true;updateMessage='Устанавливаю обновление/);
+  assert.match(app, /waitingWorker\.postMessage\(\{type:'SKIP_WAITING'\}\)/);
+  assert.match(app, /controllerchange',function\(\)\{if\(updateRequested\)window\.location\.reload\(\);\}/);
+  assert.match(app, /Object\.keys\(failedWrites\)\.length\|\|chapterDraftSaveFailed\|\|pendingStorageWrites/);
+  assert.match(css, /#update-notice\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.mt-shell-tabs #update-notice\s*\{[^}]*bottom:/);
+  assert.match(sw, /CACHE_PREFIX \+ "277"/);
+  assert.match(app, /CURRENT_CHANGELOG_VERSION = "154"/);
+  assert.match(changelog, /\{version:"154",type:"feature"/);
+});
