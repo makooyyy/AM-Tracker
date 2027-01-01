@@ -992,3 +992,6 @@ select.mt-input { color-scheme: dark; width: 100%; }
 .mt-list-import-summary strong{font-size:15px}
 .mt-list-import-summary span,.mt-list-import-summary small{font-size:13px;line-height:1.45;opacity:.82}
 .mt-list-import-error{margin:12px 0 0;color:#e7a0a8;font-size:13.5px;line-height:1.45}
+
+/* Author display rules for library cards must not override the native hidden state. */
+#library-titles > [hidden] { display: none !important; }
