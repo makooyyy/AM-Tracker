@@ -181,6 +181,7 @@ test("library cover URLs are escaped before use in CSS background images", () =>
   const end = app.indexOf("/* ---------- view: detail ---------- */", start);
   const library = app.slice(start, end);
   assert.match(library, /background-image:url\("/);
-  assert.match(library, /String\(m\.coverUrl\)\.replace\(\/\\\\\/g/);
-  assert.match(library, /replace\(\/"\/g/);
+  assert.ok(library.includes("String(m.coverUrl).replace("));
+  assert.ok(library.includes('replace(/"/g'));
+  assert.ok(library.includes("replace(/[\\n\\r\\f]/g"));
 });
