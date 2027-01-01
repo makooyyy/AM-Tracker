@@ -161,3 +161,13 @@ test("library partial filter refresh keeps collection controls and active chips 
   assert.match(app, /if\(nextFilter\)attachLibraryExtras\(nextFilter\)/);
   assert.match(app, /if\(!refreshLibraryResults\(\)\)render\(\)/);
 });
+
+
+test("library search hidden cards stay hidden despite author display rules", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /card\.hidden=!visible\.has\(id\)/);
+  assert.match(css, /#library-titles\s*>\s*\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;?\s*\}/);
+});
