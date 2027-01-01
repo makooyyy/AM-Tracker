@@ -3324,7 +3324,7 @@
         var isWinnerTitle = winners.has(m.id);
         var isRockBottom = m.rated === true && m.criteria.length > 0 && m.criteria.every(function (c) { return c.score === 1; });
         var coverStyle = m.coverUrl
-          ? "background-image:url('" + escapeHtml(m.coverUrl).replace(/'/g, "%27") + "')"
+          ? escapeHtml('background-image:url("' + String(m.coverUrl).replace(/\\/g, "\\\\").replace(/"/g, '\\\"').replace(/[\\n\\r\\f]/g, " ") + '")')
           : "";
 
         var title = displayTitle(m);
