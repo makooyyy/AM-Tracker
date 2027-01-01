@@ -171,3 +171,16 @@ test("library search hidden cards stay hidden despite author display rules", () 
   assert.match(app, /card\.hidden=!visible\.has\(id\)/);
   assert.match(css, /#library-titles\s*>\s*\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;?\s*\}/);
 });
+
+
+test("library cover URLs are escaped before use in CSS background images", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf("function renderLibrary");
+  const end = app.indexOf("/* ---------- view: detail ---------- */", start);
+  const library = app.slice(start, end);
+  assert.match(library, /background-image:url\("/);
+  assert.match(library, /String\(m\.coverUrl\)\.replace\(\/\\\\\/g/);
+  assert.match(library, /replace\(\/"\/g/);
+});
