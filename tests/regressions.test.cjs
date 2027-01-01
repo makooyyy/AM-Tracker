@@ -469,7 +469,7 @@ test('reading progress and recommendation feedback survive backup normalization 
  assert.equal(J.cleanFeedback([{id:1,action:'hide',ts:1},{id:1,action:'read',ts:2},{id:2,action:'invalid',ts:3}]).length,1);
 });
 test('annual personal recap spans months and appears only for completed years, never in profile',()=>{
- const a=harness().api,y=new Date().getFullYear()-1,m=a.newManhwa('Year test');
+ const a=harness().api,y=2025,m=a.newManhwa('Year test');
  m.createdAt=new Date(y,0,1).getTime();m.journal=[{id:'a',chapter:1,text:'one',ts:new Date(y,0,5).getTime()},{id:'b',chapter:1,text:'again',ts:new Date(y,8,5).getTime()},{id:'c',chapter:2,rating:9,ts:new Date(y,11,31,23).getTime()},{id:'d',chapter:3,rating:10,ts:new Date(y+1,0,1).getTime()}];
  a.state.manhwas=[m];a.state.awardsYear=y;
  const d=J.monthlyRecap(String(y),[m],[],{},[],{},()=>0);assert.equal(d.chapters,2);assert.equal(d.chapterBest.rating,9);

@@ -992,3 +992,63 @@ select.mt-input { color-scheme: dark; width: 100%; }
 .mt-list-import-summary strong{font-size:15px}
 .mt-list-import-summary span,.mt-list-import-summary small{font-size:13px;line-height:1.45;opacity:.82}
 .mt-list-import-error{margin:12px 0 0;color:#e7a0a8;font-size:13.5px;line-height:1.45}
+
+/* Author display rules for library cards must not override the native hidden state. */
+#library-titles > [hidden] { display: none !important; }
+
+
+/* A pending app update stays visible at the bottom without covering navigation. */
+#update-notice {
+  position: fixed;
+  z-index: 1400;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.mt-shell-tabs #update-notice {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+}
+#update-notice .mt-update-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 12px 14px;
+  border: 1px solid rgba(190, 177, 235, .38);
+  border-radius: 17px;
+  color: #f7f5ff;
+  background: rgba(25, 23, 35, .96);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, .38), 0 0 22px rgba(151, 132, 220, .16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+#update-notice .mt-update-notice > span {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#update-notice .mt-update-action {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 12px;
+  color: #171522;
+  background: #e8e1ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#update-notice .mt-update-action:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+@media (max-width: 380px) {
+  #update-notice .mt-update-notice { gap: 8px; padding: 10px; }
+  #update-notice .mt-update-action { padding-inline: 10px; }
+}

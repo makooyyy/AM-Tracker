@@ -161,3 +161,50 @@ test("library partial filter refresh keeps collection controls and active chips 
   assert.match(app, /if\(nextFilter\)attachLibraryExtras\(nextFilter\)/);
   assert.match(app, /if\(!refreshLibraryResults\(\)\)render\(\)/);
 });
+
+
+test("library search hidden cards stay hidden despite author display rules", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const css = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(app, /card\.hidden=!visible\.has\(id\)/);
+  assert.match(css, /#library-titles\s*>\s*\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;?\s*\}/);
+});
+
+
+test("library cover URLs are escaped before use in CSS background images", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const start = app.indexOf("function renderLibrary");
+  const end = app.indexOf("/* ---------- view: detail ---------- */", start);
+  const library = app.slice(start, end);
+  assert.match(library, /background-image:url\("/);
+  assert.ok(library.includes("String(m.coverUrl).replace("));
+  assert.ok(library.includes('replace(/"/g'));
+  assert.ok(library.includes("replace(/[\\n\\r\\f]/g"));
+});
+
+
+test("new app versions show a bottom update action and activate only after saves finish", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "..");
+  const read = file => fs.readFileSync(path.join(root, file), "utf8");
+  const app = read("app.js");
+  const css = read("styles.css");
+  const sw = read("service-worker.js");
+  const changelog = read("changelog.js");
+
+  assert.match(app, /id="apply-update"[^>]*>Обновить сейчас/);
+  assert.match(app, /updateRequested=true;updateMessage='Устанавливаю обновление/);
+  assert.match(app, /waitingWorker\.postMessage\(\{type:'SKIP_WAITING'\}\)/);
+  assert.match(app, /controllerchange',function\(\)\{if\(updateRequested\)window\.location\.reload\(\);\}/);
+  assert.match(app, /Object\.keys\(failedWrites\)\.length\|\|chapterDraftSaveFailed\|\|pendingStorageWrites/);
+  assert.match(css, /#update-notice\s*\{[^}]*position:\s*fixed/);
+  assert.match(css, /\.mt-shell-tabs #update-notice\s*\{[^}]*bottom:/);
+  assert.match(sw, /CACHE_PREFIX \+ "277"/);
+  assert.match(app, /CURRENT_CHANGELOG_VERSION = "154"/);
+  assert.match(changelog, /\{version:"154",type:"feature"/);
+});

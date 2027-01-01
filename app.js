@@ -664,7 +664,7 @@
   ];
 
   // The list of releases lives in changelog.js (newest first).
-  var CURRENT_CHANGELOG_VERSION = "153";
+  var CURRENT_CHANGELOG_VERSION = "154";
   var CHANGELOG = window.AM_CHANGELOG || [];
   var changelogLoadPromise = null;
 
@@ -3324,7 +3324,7 @@
         var isWinnerTitle = winners.has(m.id);
         var isRockBottom = m.rated === true && m.criteria.length > 0 && m.criteria.every(function (c) { return c.score === 1; });
         var coverStyle = m.coverUrl
-          ? "background-image:url('" + escapeHtml(m.coverUrl).replace(/'/g, "%27") + "')"
+          ? escapeHtml('background-image:url("' + String(m.coverUrl).replace(/\\/g, "\\\\").replace(/"/g, '\\\"').replace(/[\n\r\f]/g, " ") + '")')
           : "";
 
         var title = displayTitle(m);
@@ -9991,7 +9991,7 @@
   }
   function patchUpdateNotice(){
     var el=document.getElementById('update-notice');if(!el)return;
-    el.innerHTML=waitingWorker?'<aside class="mt-update-notice" role="status"><span>'+escapeHtml(updateMessage||'Готово обновление приложения. Установи, когда закончишь ввод.')+'</span><button class="mt-ghost-btn" id="apply-update">Обновить</button></aside>':'';
+    el.innerHTML=waitingWorker?'<aside class="mt-update-notice" role="status"><span>'+escapeHtml(updateMessage||'Доступна новая версия AM-Tracker. Нажми кнопку ниже, чтобы обновиться.')+'</span><button class="mt-update-action" id="apply-update"'+(updateRequested?' disabled':'')+'>Обновить сейчас</button></aside>':'';
     var btn=document.getElementById('apply-update');if(btn)btn.onclick=applyAppUpdate;
   }
   async function applyAppUpdate(){
@@ -9999,7 +9999,7 @@
     if(profileIsDirty()||state.addingManhwa||state.acct.open||document.querySelector('#chapter-quick-dialog[open]')||state.selectedId){updateMessage='Сначала закончи ввод и вернись в библиотеку. Черновики останутся на устройстве.';patchUpdateNotice();return;}
     await Promise.all(Object.keys(storageWrites).map(function(k){return storageWrites[k].catch(function(){});}));
     if(Object.keys(failedWrites).length||chapterDraftSaveFailed||pendingStorageWrites){updateMessage='Сначала сохрани данные: есть незавершённое или неудачное сохранение.';patchUpdateNotice();return;}
-    updateRequested=true;waitingWorker.postMessage({type:'SKIP_WAITING'});
+    updateRequested=true;updateMessage='Устанавливаю обновление…';patchUpdateNotice();waitingWorker.postMessage({type:'SKIP_WAITING'});
   }
   function renderTestLogin(checking,message){
     var app=document.getElementById('app'),fromSettings=false,waiting=checking?' disabled':'';
